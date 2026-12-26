@@ -1,6 +1,6 @@
 [package]
 name = "spacelibre-zip"
-version = "0.1.19"
+version = "0.1.20"
 default-run = "spacelibre-zip"
 edition = "2024"
 license = "MIT"

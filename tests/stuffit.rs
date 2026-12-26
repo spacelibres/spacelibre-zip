@@ -40,6 +40,48 @@ fn external_forks_and_methods() {
 }
 
 #[test]
+fn classic_runs_and_sit5_forks() {
+    let t = tempfile::tempdir().unwrap();
+    let p = Progress::default();
+    let root = t.path();
+    let data = [
+        vec![0x90; 1000],
+        vec![b'Z'; 1000],
+        vec![0; 1000],
+        vec![1, 2, 0x90, 0x90],
+    ]
+    .concat();
+    let input = root.join("runs.dat");
+    fs::write(&input, &data).unwrap();
+    let path = root.join("classic.sit");
+    create(&[input], &path, 6, "", &p).unwrap();
+    assert_eq!(fs::read(&path).unwrap()[23], 1);
+    let check = |path: &std::path::Path| {
+        let cat = inspect(path, "", &p).unwrap_or_else(|e| panic!("{path:?}: {e:?}"));
+        let out = unpack(path, &cat, "", &Default::default(), Some(root), &p)
+            .unwrap_or_else(|e| panic!("{path:?}: {e:?}"))
+            .unwrap();
+        assert!(fs::read(out.join("runs.dat")).unwrap() == data);
+        out
+    };
+    check(&path);
+    let archive = stuffit::SitArchive {
+        entries: vec![stuffit::SitEntry {
+            name: "runs.dat".into(),
+            data_fork: data.clone(),
+            resource_fork: b"resource".to_vec(),
+            ..Default::default()
+        }],
+    };
+    for method in [0, 13, 14, 15] {
+        let file = root.join(format!("v5-{method}.sit"));
+        fs::write(&file, archive.serialize_with_method(method).unwrap()).unwrap();
+        let dir = check(&file);
+        assert_eq!(fs::read(dir.join("runs.dat.rsrc")).unwrap(), b"resource");
+    }
+}
+
+#[test]
 fn huffman_and_crc() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path();

@@ -143,8 +143,8 @@ impl Workspace {
                     "methods":["store","single CM order 0 or 1","zpaq 7.15 LZ77 rb=0"],"postprocessor":"recognized LZ77 only","max_block_bytes":67108864});
             }
             if f.kind == Kind::Sit {
-                row["profile"] = json!({"read_classic":[0,2,3,13,14],"read_contiguous_v5":[0,13,14],
-                    "write_classic":[0,3],"name_encoding":"Mac Roman","max_write_name_bytes":31,
+                row["profile"] = json!({"read_classic":[0,1,2,3,13,14],"read_contiguous_v5":[0,13,14,15],
+                    "write_classic":[0,1,3],"name_encoding":"Mac Roman","max_write_name_bytes":31,
                     "max_fork_bytes":67108864,"resource_fork_suffix":".rsrc","encrypted":false});
             }
             if matches!(f.kind, Kind::Fat | Kind::Msa | Kind::Imd) {

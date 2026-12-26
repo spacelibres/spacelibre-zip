@@ -41,6 +41,17 @@ fn classic_formats() {
         .arg(&extracted)
         .arg(sit));
     assert!(fs::read(extracted.join("demo.txt")).unwrap() == data);
+    let runs = root.join("runs.dat");
+    let data = [vec![0x90; 1000], vec![b'Z'; 1000], vec![0; 1000]].concat();
+    fs::write(&runs, &data).unwrap();
+    let sit = root.join("runs.sit");
+    create(&[runs], &sit, 6, "", &p).unwrap();
+    assert_eq!(fs::read(&sit).unwrap()[23], 1);
+    run(Command::new("unar")
+        .args(["-D", "-o"])
+        .arg(&extracted)
+        .arg(sit));
+    assert!(fs::read(extracted.join("runs.dat")).unwrap() == data);
 }
 
 fn check_files(path: &Path, data: &[u8]) {

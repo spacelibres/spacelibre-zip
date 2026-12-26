@@ -45,6 +45,64 @@ impl Bits {
     }
 }
 
+// Classic method 1 uses the preceding byte. The count includes that byte.
+fn unrle(mut src: &[u8], len: usize) -> Result<Vec<u8>> {
+    let mut out = Vec::with_capacity(len);
+    while let Some((&b, rest)) = src.split_first() {
+        src = rest;
+        if b == 0x90 {
+            let (&n, rest) = src.split_first().ok_or(Error::Changed)?;
+            src = rest;
+            if n == 0 {
+                out.push(b)
+            } else {
+                let last = *out.last().ok_or(Error::Changed)?;
+                let end = out.len() + n as usize - 1;
+                if end > len {
+                    return Err(Error::Changed);
+                }
+                out.resize(end, last);
+            }
+        } else {
+            out.push(b)
+        }
+        if out.len() > len {
+            return Err(Error::Changed);
+        }
+    }
+    if out.len() != len {
+        return Err(Error::Changed);
+    }
+    Ok(out)
+}
+fn rle(bytes: &[u8], best: usize, p: &Progress) -> Result<Option<Vec<u8>>> {
+    let mut out = vec![];
+    for (i, run) in bytes.chunk_by(|a, b| a == b).enumerate() {
+        if i % 65536 == 0 {
+            p.check()?;
+        }
+        let b = run[0];
+        out.push(b);
+        if b == 0x90 {
+            out.push(0);
+        }
+        let mut remaining = run.len() - 1;
+        while remaining > 0 {
+            let n = remaining.min(254);
+            if n >= 3 || b == 0x90 {
+                out.extend([0x90, (n + 1) as u8]);
+            } else {
+                out.resize(out.len() + n, b)
+            }
+            remaining -= n;
+        }
+        if out.len() >= best {
+            return Ok(None);
+        }
+    }
+    Ok((out.len() < best).then_some(out))
+}
+
 // Classic method 3 stores a preorder tree, followed by MSB-first codes.
 fn compress(bytes: &[u8], p: &Progress) -> Result<Option<Vec<u8>>> {
     if bytes.len() < 8 {
@@ -157,10 +215,18 @@ pub(super) fn write(
             let mut bytes = vec![0; e.size as usize];
             pack::input(path, e, p)?.read_exact(&mut bytes)?;
             let packed = compress(&bytes, p)?;
-            let data = packed.as_deref().unwrap_or(&bytes);
+            let best = packed.as_deref().unwrap_or(&bytes);
+            let runs = rle(&bytes, best.len(), p)?;
+            let data = runs.as_deref().unwrap_or(best);
             out.write_all(&header(
                 name,
-                if packed.is_some() { 3 } else { 0 },
+                if runs.is_some() {
+                    1
+                } else if packed.is_some() {
+                    3
+                } else {
+                    0
+                },
                 &bytes,
                 data.len(),
             )?)?;
@@ -189,7 +255,7 @@ impl Fork {
         }
         if !matches!(
             (v5, self.method),
-            (_, 0 | 13) | (false, 2 | 3 | 14) | (true, 14)
+            (_, 0 | 13 | 14) | (false, 1..=3) | (true, 15)
         ) {
             return Err(Error::Unsupported);
         }
@@ -213,6 +279,7 @@ impl Fork {
         src.read_exact(&mut raw)?;
         let bytes = match (v5, self.method) {
             (_, 0) => raw,
+            (false, 1) => unrle(&raw, self.len)?,
             (true, 14) => {
                 let mut data = vec![];
                 flate2::read::DeflateDecoder::new(raw.as_slice())
@@ -404,6 +471,17 @@ fn sit5(mut src: BufReader<File>, length: u64, p: &Progress, mode: &mut Mode<'_>
         return Err(Error::Changed);
     }
     Ok(())
+}
+
+#[test]
+fn rle90_vectors() {
+    assert_eq!(
+        unrle(&[65, 0x90, 4, 0x90, 0, 0x90, 2], 6).unwrap(),
+        [65, 65, 65, 65, 0x90, 0x90]
+    );
+    for data in [&[0x90, 4][..], &[65, 0x90], &[65, 0x90, 255]] {
+        assert!(unrle(data, 4).is_err());
+    }
 }
 
 #[test]

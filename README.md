@@ -22,7 +22,7 @@
 | 模式 | 示例 | 兼容性和限制 |
 | --- | --- | --- |
 | 通用数字分片 | `photos.7z.001`、`photos.7z.002` | 7Z、镜像等及 ZIP 默认使用。按编号串联可还原原始归档，最多 10,000 卷。另存 `.parts.json`，用于逐卷核对 SHA-256、卷数和大小。请随卷发送该清单。 |
-| 传统 ZIP 分卷 | `photos.z01`、`photos.z02`、`photos.zip` | ZIP 选择 `.z01`。总大小小于 4 GiB，少于 65,535 项。只有一卷时输出普通 ZIP。大归档请选择 `.001`。 |
+| ZIP / ZIP64 原生分卷 | `photos.z01`、`photos.z02`、`photos.zip` | `.z01` 根据大小和条目数自动升级 ZIP64。`ZIP64` 强制使用 64 位目录。支持 64 位文件大小、跨卷地址和目录计数。 |
 | SWM 原生分卷 | `install.swm`、`install2.swm` | 格式选择 SWM，按完整资源分卷。单个资源或镜像元数据可能超过目标卷大小。 |
 | RAR 原生分卷 | `photos.part01.rar`、`photos.part02.rar` | RAR 5 自动使用。也可读取传统 `.rar`、`.r00`、`.r01` 分卷。 |
 
@@ -77,7 +77,7 @@ cargo run --release --locked -- example.zip
 
 ## English
 
-A native Rust desktop archive manager for Windows, macOS and Linux. Drop one archive to browse, test or extract it. Search by extension in the Formats dialog. There are 52 base formats including containers, codecs, encodings and disk images, plus 24 TAR/CPIO combinations. Of these 76 input profiles, 55 support creation. Aliases are excluded. ZIP, 7Z and RAR 5 support optional AES-256 content encryption. WIM, SWM, solid LZMS ESD, SquashFS and CramFS support both creation and extraction of files and directories. Enable **Split into parts** to choose a size in MiB. Keep all parts in one folder. Supported layouts include numbered byte slices with an optional checksum manifest, classic split ZIP (.z01 and .zip), and native RAR volumes. The UI supports English, Simplified Chinese, Traditional Chinese and Japanese. Run `cargo build --release --locked` with stable Rust. See the [CI builds](https://github.com/spacelibres/spacelibre-zip/actions) for platform artifacts.
+A native Rust desktop archive manager for Windows, macOS and Linux. Drop one archive to browse, test or extract it. Search by extension in the Formats dialog. There are 52 base formats including containers, codecs, encodings and disk images, plus 24 TAR/CPIO combinations. Of these 76 input profiles, 55 support creation. Aliases are excluded. ZIP, 7Z and RAR 5 support optional AES-256 content encryption. WIM, SWM, solid LZMS ESD, SquashFS and CramFS support both creation and extraction of files and directories. Enable **Split into parts** to choose a size in MiB. Keep all parts in one folder. Supported layouts include numbered byte slices with an optional checksum manifest, native ZIP and ZIP64 volumes (.z01 and .zip), and native RAR volumes. The UI supports English, Simplified Chinese, Traditional Chinese and Japanese. Run `cargo build --release --locked` with stable Rust. See the [CI builds](https://github.com/spacelibres/spacelibre-zip/actions) for platform artifacts.
 
 Linux CI checks interoperability in both directions using independent archive and image tools. The app itself needs none of those utilities.
 

@@ -76,7 +76,7 @@ struct Draft {
     choosing: bool,
     split: bool,
     volume_mib: u64,
-    classic_zip: bool,
+    zip_layout: u8,
     paths: Vec<PathBuf>,
     level: usize,
     encrypt: bool,
@@ -265,12 +265,10 @@ impl App {
                         let created = if d.split
                             || archive::FORMATS[d.format].kind == archive::Kind::Swm
                         {
-                            let split = if d.classic_zip
-                                && archive::FORMATS[d.format].kind == archive::Kind::Zip
-                            {
-                                archive::create_split_zip
-                            } else {
-                                archive::create_volumes
+                            let split = match (archive::FORMATS[d.format].kind, d.zip_layout) {
+                                (archive::Kind::Zip, 1) => archive::create_split_zip,
+                                (archive::Kind::Zip, 2) => archive::create_split_zip64,
+                                _ => archive::create_volumes,
                             };
                             let parts =
                                 split(&d.paths, &path, level, &password, d.volume_mib << 20, &p)?;

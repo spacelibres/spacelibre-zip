@@ -358,7 +358,7 @@ pub fn create_volumes(
         progress,
     )
 }
-/// Produce classic PKZIP volumes (.z01 ... .zip), for archives below 4 GiB.
+/// Produce native PKZIP volumes, choosing ZIP64 automatically for large archives.
 pub fn create_split_zip(
     inputs: &[PathBuf],
     dest: &Path,
@@ -378,14 +378,38 @@ pub fn create_split_zip(
         dest,
         level,
         password,
-        Some(Split::Zip(part_bytes)),
+        Some(Split::Zip(part_bytes, false)),
+        progress,
+    )
+}
+/// Force ZIP64 end records even when the archive fits classic limits.
+pub fn create_split_zip64(
+    inputs: &[PathBuf],
+    dest: &Path,
+    level: i64,
+    password: &str,
+    part_bytes: u64,
+    progress: &Progress,
+) -> Result<Vec<PathBuf>> {
+    if !(65536..=MAX_BYTES).contains(&part_bytes) {
+        return Err(Error::Limit);
+    }
+    if !format(dest).is_some_and(|f| f.kind == Kind::Zip) {
+        return Err(Error::Unsupported);
+    }
+    create_inner(
+        inputs,
+        dest,
+        level,
+        password,
+        Some(Split::Zip(part_bytes, true)),
         progress,
     )
 }
 #[derive(Clone, Copy)]
 enum Split {
     Parts(u64),
-    Zip(u64),
+    Zip(u64, bool),
 }
 fn create_inner(
     inputs: &[PathBuf],
@@ -494,7 +518,9 @@ fn create_inner(
         return wim::split(tmp.as_file_mut(), dest, limit, progress);
     }
     match part_bytes {
-        Some(Split::Zip(bytes)) => return volumes_zip::split(tmp, dest, bytes, progress),
+        Some(Split::Zip(bytes, force)) => {
+            return volumes_zip::split(tmp, dest, bytes, progress, force);
+        }
         Some(Split::Parts(bytes)) => {
             return volumes::split(tmp.as_file_mut(), dest, bytes, progress);
         }

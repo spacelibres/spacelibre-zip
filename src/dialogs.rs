@@ -295,9 +295,11 @@ impl Draft {
                     });
                 match fmt.kind {
                     Kind::Zip => {
-                        ui.selectable_value(&mut self.classic_zip, false, ".001");
-                        ui.selectable_value(&mut self.classic_zip, true, ".z01")
+                        ui.selectable_value(&mut self.zip_layout, 0, ".001");
+                        ui.selectable_value(&mut self.zip_layout, 1, ".z01")
                             .on_hover_text(t(Classic));
+                        ui.selectable_value(&mut self.zip_layout, 2, "ZIP64")
+                            .on_hover_text(t(Force64));
                     }
                     Kind::Swm => {
                         ui.weak(".swm · 2.swm");

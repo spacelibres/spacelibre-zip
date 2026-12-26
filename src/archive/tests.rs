@@ -223,7 +223,7 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 86);
+    assert_eq!(count, 87);
     assert_eq!(FORMATS.len(), 99);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
@@ -266,6 +266,8 @@ fn external_archives() {
         "dms/modes.dms",
         "fat/pc360.img",
         "ha/asc.ha",
+        "ha/copy.ha",
+        "ha/hsc.ha",
         "hyp/license.hyp",
         "ice/license_lha.ice",
         "jar/license_m1.j",
@@ -319,6 +321,12 @@ fn external_archives() {
             .unwrap();
             for e in cat.entries.iter().filter(|e| !e.dir) {
                 assert_eq!(fs::metadata(dest.join(&e.name))?.len(), e.size);
+            }
+            if file.starts_with("ha/") {
+                assert_eq!(
+                    fs::read(dest.join("license"))?,
+                    fs::read(fixtures.parent().unwrap().join("LICENSE"))?
+                );
             }
             if file == "lzx/multi.lzx" {
                 assert_eq!(cat.entries.len(), 8);
@@ -448,7 +456,7 @@ fn nested_and_encrypted_archives() {
         let password = if f.password() { "sample" } else { "" };
         let run = || -> Result<()> {
             let path = root.path().join(format!("test.{}", f.suffix));
-            let (input, name) = if matches!(f.kind, Kind::Arj | Kind::Sit | Kind::Lzx) {
+            let (input, name) = if matches!(f.kind, Kind::Arj | Kind::Sit | Kind::Lzx | Kind::Ha) {
                 assert!(matches!(
                     create(
                         std::slice::from_ref(&input),
@@ -457,7 +465,7 @@ fn nested_and_encrypted_archives() {
                         "",
                         &Progress::default()
                     ),
-                    Err(Error::LatinOnly(_) | Error::MacName(_))
+                    Err(Error::LatinOnly(_) | Error::MacName(_) | Error::HaName(_))
                 ));
                 assert!(!path.exists());
                 (latin.clone(), "files/file.bin")

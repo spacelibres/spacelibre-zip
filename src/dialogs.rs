@@ -260,6 +260,9 @@ impl Draft {
         if fmt.kind == Kind::Lzx {
             ui.label(t(AmigaLzx));
         }
+        if fmt.kind == Kind::Ha {
+            ui.label(t(HaHint));
+        }
         if fmt.kind == Kind::Cram {
             ui.label(t(CramLimit));
         }

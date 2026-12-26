@@ -43,6 +43,7 @@ impl From<Error> for Failure {
             Error::PrgName(_) => "t64_prg_name",
             Error::D64Name(_) => "d64_cbm_name",
             Error::AtrName(_) => "atr_dos_name",
+            Error::HaName(_) => "ha_ascii_name",
             Error::PrgAddress(_) => "t64_prg_address",
             Error::LatinOnly(_) => "latin1_only",
             Error::MacName(_) => "mac_roman_31_bytes",
@@ -121,7 +122,7 @@ pub struct Create {
     inputs: Vec<String>,
     /// Relative logical output name with a canonical suffix, e.g. photos.zip.
     output: String,
-    /// ZIP, 7Z, RAR, ARC, ZOO, Amiga LZX or TD0. 0 store, 1 fast, 6 normal, 9 best (TeleDisk 2.x LZHUF for TD0).
+    /// ZIP, 7Z, RAR, ARC, ZOO, Amiga LZX, HA or TD0. 0 store, 1 fast, 6 normal, 9 best (TeleDisk 2.x LZHUF for TD0).
     level: Option<i64>,
     /// Omit for one archive. Minimum 4096 bytes, 65536 for z01 and zip64.
     part_bytes: Option<u64>,
@@ -158,6 +159,12 @@ impl Workspace {
                 "name":f.label, "suffix":f.suffix, "create":f.writable(),
                 "single_file":f.single(), "levels":f.levels(), "split":modes
             });
+            if f.kind == Kind::Ha {
+                row["profile"] = json!({"read":[0,1,2,14],"write":[0,1,14],"write_names":"ASCII",
+                    "max_path_bytes":255,"max_entry_bytes":256<<20,"max_asc_write_bytes":16<<20,
+                    "max_write_entries":65535,"checksum":"CRC-32","encrypted":false,
+                    "levels":{"0":[0],"1":[0,1],"6":[0,1],"9":[0,1]},"default_level":6});
+            }
             if f.kind == Kind::Lzx {
                 row["profile"] = json!({"read":[0,2],"write":[0,2],"read_merged":true,"write_merged":false,
                     "write_names":"Latin-1 paths with / separators, directory paths include trailing /",

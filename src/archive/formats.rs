@@ -19,6 +19,7 @@ pub enum Kind {
     D64,
     Atr,
     Lzx,
+    Ha,
     Wim,
     Swm,
     Esd,
@@ -91,7 +92,14 @@ impl Format {
     pub fn levels(self) -> bool {
         matches!(
             self.kind,
-            Kind::Zip | Kind::Seven | Kind::Rar | Kind::Td0 | Kind::Arc | Kind::Zoo | Kind::Lzx
+            Kind::Zip
+                | Kind::Seven
+                | Kind::Rar
+                | Kind::Td0
+                | Kind::Arc
+                | Kind::Zoo
+                | Kind::Lzx
+                | Kind::Ha
         )
     }
     pub fn matches(self, path: &Path) -> bool {
@@ -145,7 +153,7 @@ formats! {
     Zoo "zoo" "ZOO",
     Legacy "ace" "ACE",
     Lzx "lzx" "Amiga LZX",
-    Legacy "ha" "HA",
+    Ha "ha" "HA",
     Legacy "j" "DOS JAR",
     Legacy "uc2" "UC2",
     Sq "sq" "SQ",

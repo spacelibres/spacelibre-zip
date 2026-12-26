@@ -137,6 +137,7 @@ pub(super) fn visit(
         Kind::D64 => d64::visit(file, p, mode)?,
         Kind::Atr => atr::visit(file, p, mode)?,
         Kind::Lzx => lzx::visit(file, p, mode)?,
+        Kind::Ha => ha::visit(file, p, mode)?,
         Kind::Zpaq => zpaq::visit(file, p, mode, snapshot)?,
         Kind::Rpm => {
             let mut file = file;

@@ -28,7 +28,7 @@ ARC	arc	archive	yes	yes	yes	yes	001
 ZOO	zoo	archive	yes	yes	yes	yes	001
 ACE	ace	legacy	yes	yes	yes	no	-
 Amiga LZX	lzx	archive	yes	yes	yes	yes	001
-HA	ha	legacy	yes	yes	yes	no	-
+HA	ha	archive	yes	yes	yes	yes	001
 DOS JAR	j	legacy	yes	yes	yes	no	-
 UC2	uc2	legacy	yes	yes	yes	no	-
 SQ	sq	legacy	yes	yes	yes	yes	001

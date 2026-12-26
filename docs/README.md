@@ -55,13 +55,21 @@
 
 运行 `cargo test --release --locked --test t64` 使用 unarc-rs 0.8.1 提取并核对每个字节。运行 `cargo test --release --locked --lib external_archives` 交叉比对该依赖的 `test.t64` 和 `c3c6.t64`，两者数据排列顺序不同。Linux 通过 `cargo test --release --locked --test interoperability t64_programs -- --ignored` 调用 [cbmconvert](https://manpages.debian.org/testing/cbmconvert/cbmconvert.1.en.html) 的 `-N -t` 模式核对 PRG。
 
+### HA
+
+[HA 容器](../src/archive/ha.rs)和 [ASC 编解码器](../src/archive/ha/asc.rs)采用 Rust 实现。参考 [HA 文件头布局](https://github.com/val-khokhlov/ha/blob/f112fbeb282c2393639393f759a11887c0dad3b5/format)和原版 HA 0.999 的互读结果。支持写入版本字段 2，方法 0 为 CPY 存储，1 为 ASC 压缩，14 为目录。最多 65,535 项。写入完整路径限 255 个 ASCII 字节。内部目录分隔符为 0xff。特殊文件和链接拒绝处理。支持数字分片。
+
+单文件和压缩数据分别限 256 MiB。级别 0 直接存储。级别 1、6、9 在 31,200 字节窗口内分别尝试至多 1、8、64 个匹配位置，使用自适应算术编码。小于 4 字节、超过 16 MiB 或压缩没有变小的文件按 CPY 写入。CPY 可以流式读写。ASC 解码限制输出长度，最多补 16 位尾部零，检查回溯位置及 CRC-32。HSC 只读，沿用 unarc-rs 0.8.1，能核对声明长度与最终 CRC，解码过程中尚无独立的硬性输出上限。处理来源不明的 HSC 包仍有内存风险。
+
+`cargo test --locked --release --test ha` 检查由 HA 0.999 写出的样本、独立读取器、滑动窗口跨界、模型缩放、损坏、分片及路径。设置 `HA_BIN` 为 [HA 0.999 参考工具](https://github.com/val-khokhlov/ha/tree/f112fbeb282c2393639393f759a11887c0dad3b5) 的绝对路径，执行 `cargo test --locked --release --test ha -- --ignored`。测试对四种每份 320,000 字节的输入读取参考工具 `a1q` 创建的文件并逐字节比对，再以参考工具 `tq` 检查本项目四档共 16 份输出。Windows 参考工具的提取命令在本机异常退出，因此此方向仅记录独立测试命令和 CRC 结果。发布程序不调用该工具。
+
 ### Amiga LZX
 
 [Amiga LZX 实现](../src/archive/lzx.rs)使用 [amiga-lzx 0.1.5](https://github.com/bitplane/amiga-lzx/tree/daf42aeac50a1e4854b9b6cda286b02df309abf5) 的 Rust 匹配器及编码器，许可证标识为 WTFPL。[算法说明](https://github.com/bitplane/amiga-lzx/blob/master/ALGORITHM.md)适用于 Amiga 归档。CAB 和 WIM 使用微软的另一种 LZX 数据流。
 
 写入级别 0 使用模式 0 直接存储。级别 1、6、9 依次使用 Quick、Normal、Max，产生模式 2 的第二类块。每个文件单独编码，每 256 KiB 重新建立匹配索引，跨块保留编码树的差分状态。文件不超过 64 字节或压缩后未缩小时存储。回退时从同一句柄重新读取并复核长度与 CRC。0.1.34 的 [Linux 互读测试](https://github.com/spacelibres/spacelibre-zip/actions/runs/52018785034/job/160837975662) 发现 unar 将显式父目录当作同名空文件，导致子文件提取失败。从 0.1.35 起非空目录由子项路径表示。如有末尾空文件，将最后一个非空成员移到末尾，以便读取器提交缓冲的记录。SpaceLibre ZIP 保留空目录和空文件。部分工具会将空目录当作文件，或忽略仅含空文件的包。完整路径最长 255 个 Latin-1 字节，目录计入末尾的斜杠。单文件、读取时的单组合并流和每组压缩数据分别限 256 MiB。加密、合并流写入和原生分卷未实现。
 
-`cargo test --locked --release --test lzx` 用 unarc-rs 0.8.1 核对压缩模式、CRC 和还原字节，另测跨块、不易压缩的数据、损坏记录头、内容损坏、首块声明过长、路径、取消和数字分片。`cargo test --locked --release --lib external_archives` 读取 unarc-rs 样本 license.lzx 和 multi.lzx，后者含四个共用数据流的文件，单独提取末项并核对 40,960 字节。样本说明记录了 unlzx 和 unar 的验证。Linux 安装 unar 后，运行 `cargo test --locked --release --test interoperability amiga_lzx -- --ignored` 交叉解码四档输出。
+`cargo test --locked --release --test lzx` 用 unarc-rs 0.8.1 核对压缩模式、CRC 和还原字节，另测跨块、不易压缩的数据、损坏记录头、内容损坏、首块声明过长、路径、取消和数字分片。`cargo test --locked --release --lib external_archives` 读取 unarc-rs 样本 license.lzx 和 multi.lzx，后者含四个共用数据流的文件，单独提取末项并核对 40,960 字节。样本说明记录了 unlzx 和 unar 的验证。Linux 安装 unar 后，运行 `cargo test --locked --release --test interoperability amiga_lzx -- --ignored` 交叉解码四档输出。[0.1.35 Linux 互读记录](https://github.com/spacelibres/spacelibre-zip/actions/runs/52020266386/job/160842752482)中四档文件、子目录和末尾空文件均通过 unar 提取检查。
 
 ### ATR
 

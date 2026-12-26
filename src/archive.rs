@@ -10,6 +10,7 @@ mod dos;
 mod extended;
 mod floppy;
 mod formats;
+mod ha;
 mod images;
 mod lzx;
 mod macbinary;
@@ -60,6 +61,7 @@ pub enum Error {
     PrgName(String),
     D64Name(String),
     AtrName(String),
+    HaName(String),
     PrgAddress(String),
     LatinOnly(String),
     MacName(String),

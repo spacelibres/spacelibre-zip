@@ -222,6 +222,8 @@ fn every_writable_suffix_round_trips_over_stdio() {
         ("atr", "write_layouts", json!(["dos20s", "dos25", "dos20d"])),
         ("atr", "default_layout", json!("auto")),
         ("lzx", "write", json!([0, 2])),
+        ("ha", "write", json!([0, 1, 14])),
+        ("ha", "read", json!([0, 1, 2, 14])),
         ("lzx", "read_merged", json!(true)),
         ("lzx", "write_merged", json!(false)),
         ("t64", "compressed", json!(false)),

@@ -14,11 +14,12 @@ fn independent_floppy_decoders_and_failures() {
     let mut data: Vec<_> = (0..=255u8).cycle().take(22703).collect();
     data[1024..2048].fill(0xe5);
     fs::write(dir.join("hello.txt"), &data).unwrap();
-    for ext in ["img", "msa", "imd"] {
+    for ext in ["img", "msa", "imd", "d88"] {
         let path = root.join(format!("disk.{ext}"));
         create(std::slice::from_ref(&dir), &path, 6, "", &p).unwrap();
         let bytes = fs::read(&path).unwrap();
         let raw = match ext {
+            "d88" => dsk_floppy::d88::decode_d88_bytes(&bytes).unwrap(),
             "msa" => dsk_floppy::msa::decode_msa_bytes(&bytes).unwrap(),
             "imd" => {
                 let image = dsk_floppy::imd::decode_imd_bytes(&bytes).unwrap();
@@ -29,13 +30,15 @@ fn independent_floppy_decoders_and_failures() {
         };
         assert_eq!(
             raw.len(),
-            if ext == "msa" {
+            if matches!(ext, "msa" | "d88") {
                 720 * 1024
             } else {
                 1440 * 1024
             }
         );
-        if ext != "img" {
+        if ext == "d88" {
+            assert_eq!(bytes.len(), 688 + 80 * 2 * 9 * (512 + 16));
+        } else if ext != "img" {
             assert!(bytes.len() < raw.len());
         }
         let fat = fatfs::FileSystem::new(Cursor::new(raw), fatfs::FsOptions::new()).unwrap();
@@ -57,7 +60,9 @@ fn independent_floppy_decoders_and_failures() {
             fs::write(&path, &bytes[..bytes.len() - 1]).unwrap();
             assert!(inspect(&path, "", &p).is_err());
             let mut bad = bytes;
-            if ext == "imd" {
+            if ext == "d88" {
+                bad[688 + 8] = 0xb0;
+            } else if ext == "imd" {
                 let at = bad.iter().position(|&b| b == 26).unwrap() + 1 + 5 + 18;
                 bad[at] = 5; // data error
             } else {
@@ -72,6 +77,61 @@ fn independent_floppy_decoders_and_failures() {
     assert!(create(&[dir], &output, 6, "", &p).is_err());
     assert!(!output.exists());
 }
+#[test]
+fn independent_d88_interleaving_and_rejections() {
+    use dsk_floppy::d88::{D88Media, encode_d88_bytes};
+    let t = tempfile::tempdir().unwrap();
+    let p = Progress::default();
+    let path = t.path().join("external.d88");
+    let img = t.path().join("disk.img");
+    let input = t.path().join("dir.bin");
+    let data = b"portable".repeat(1000);
+    fs::write(&input, &data).unwrap();
+    create(&[input], &img, 6, "", &p).unwrap();
+    let raw = fs::read(img).unwrap();
+    let mut encoded = encode_d88_bytes(&raw, 80, 2, 18, 512, D88Media::Dd2hd).unwrap();
+    const START: usize = 688;
+    const SECTOR: usize = 528;
+    encoded[START..START + 2 * SECTOR].rotate_left(SECTOR);
+    fs::write(&path, &encoded).unwrap();
+    let cat = inspect(&path, "", &p).unwrap();
+    let dir = unpack(&path, &cat, "", &Default::default(), Some(t.path()), &p)
+        .unwrap()
+        .unwrap();
+    assert_eq!(fs::read(dir.join("dir.bin")).unwrap(), data);
+    for (pos, value) in [
+        (32, 0),
+        (36, 0),
+        (START, 1),
+        (START + 1, 1),
+        (START + 2, 1),
+        (START + 2, 0),
+        (START + 3, 3),
+        (START + 4, 17),
+        (START + 6, 0x40),
+        (START + 7, 0x10),
+        (START + 8, 0xb0),
+        (START + 15, 1),
+        (START + SECTOR + 16 + 24, 9),
+    ] {
+        let mut bad = encoded.clone();
+        bad[pos] = value;
+        fs::write(&path, bad).unwrap();
+        assert!(inspect(&path, "", &p).is_err(), "offset {pos}");
+    }
+    // 160-entry legacy track table.
+    encoded.drain(672..688);
+    for pos in (28..672).step_by(4) {
+        let n = u32::from_le_bytes(encoded[pos..pos + 4].try_into().unwrap());
+        encoded[pos..pos + 4].copy_from_slice(&(n - 16).to_le_bytes());
+    }
+    fs::write(&path, &encoded).unwrap();
+    inspect(&path, "", &p).unwrap();
+    encoded.extend_from_within(..);
+    fs::write(&path, encoded).unwrap();
+    assert!(inspect(&path, "", &p).is_err());
+}
+
 #[test]
 fn foreign_msa_over_existing_pc_image() {
     let t = tempfile::tempdir().unwrap();

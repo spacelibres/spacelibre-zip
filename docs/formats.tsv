@@ -45,6 +45,7 @@ DMS	dms	legacy	yes	yes	yes	no	-
 FAT12	img	image	yes	yes	yes	yes	001
 Atari MSA	msa	image	yes	yes	yes	yes	001
 ImageDisk IMD	imd	image	yes	yes	yes	yes	001
+D88	d88	image	yes	yes	yes	yes	001
 ATR	atr	legacy	yes	yes	yes	no	-
 TAR + Gzip	tar.gz	combination	yes	yes	yes	yes	001
 TAR + Bzip2	tar.bz2	combination	yes	yes	yes	yes	001

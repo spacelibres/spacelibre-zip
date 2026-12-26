@@ -17,7 +17,7 @@ Use the user's language. Discover the five archive tools on the configured local
 
 ## Format limits
 
-For IMG, MSA and IMD, check the FAT12 profile. The raw image size includes filesystem overhead. Do not promise that input bytes equal to that size will fit. Only ordinary files and directories are restored. This is not a raw disk cloning tool.
+For IMG, MSA, IMD and D88, check the FAT12 profile. D88 writes one uncompressed 720 KiB 2DD disk. Read only complete double-sided disks with uniform 512-byte sectors and no error or deletion flags. The raw image size includes filesystem overhead. Do not promise that input bytes equal to that size will fit. Only ordinary files and directories are restored. This is not a raw disk cloning tool.
 
 BinHex 4 (.hqx) supports a single Mac Roman input name up to 31 bytes and up to 64 MiB of combined fork data. Inspect and report .rsrc sidecars.
 

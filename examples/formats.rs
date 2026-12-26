@@ -12,6 +12,7 @@ fn main() {
                 | Kind::Fat
                 | Kind::Msa
                 | Kind::Imd
+                | Kind::D88
                 | Kind::Esd
                 | Kind::Swm
                 | Kind::Squash

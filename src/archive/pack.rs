@@ -75,7 +75,9 @@ pub(super) fn write(
         Kind::Sit => sit::write(out, entries, paths, p)?,
         Kind::MacBinary => macbinary::write(out, &entries[0], &paths[0], p)?,
         Kind::BinHex => binhex::write(out, &entries[0], &paths[0], p)?,
-        Kind::Fat | Kind::Msa | Kind::Imd => floppy::write(out, fmt.kind, entries, paths, p)?,
+        Kind::Fat | Kind::Msa | Kind::Imd | Kind::D88 => {
+            floppy::write(out, fmt.kind, entries, paths, p)?
+        }
         Kind::Zpaq => zpaq::write(out, entries, paths, p)?,
         Kind::Seven => {
             use sevenz_rust2::{

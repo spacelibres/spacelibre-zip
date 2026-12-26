@@ -30,6 +30,7 @@ pub enum Kind {
     Fat,
     Msa,
     Imd,
+    D88,
     Rpm,
     Xar,
     Pna,
@@ -128,6 +129,7 @@ formats! {
     Fat "img" "FAT12",
     Msa "msa" "Atari MSA",
     Imd "imd" "ImageDisk IMD",
+    D88 "d88" "D88",
     Legacy "atr" "ATR",
     ;
     "gzip" "gz" "Gzip",

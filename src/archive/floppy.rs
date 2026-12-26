@@ -14,7 +14,7 @@ pub(super) fn write(
     paths: &[PathBuf],
     p: &Progress,
 ) -> Result<()> {
-    let dd = kind == Kind::Msa;
+    let dd = matches!(kind, Kind::Msa | Kind::D88);
     let spt: u16 = if dd { 9 } else { 18 };
     let capacity = 80 * 2 * usize::from(spt) * SECTOR;
     if entries.iter().map(|e| e.size).sum::<u64>() > capacity as u64 {
@@ -52,6 +52,7 @@ pub(super) fn write(
     let raw = disk.into_inner();
     match kind {
         Kind::Fat => out.write_all(&raw)?,
+        Kind::D88 => write_d88(out, &raw, spt, p)?,
         Kind::Msa => {
             for n in [0x0e0f, spt, 1, 0, 79] {
                 out.write_all(&n.to_be_bytes())?;
@@ -111,6 +112,104 @@ pub(super) fn write(
 
 fn take<'a>(data: &mut &'a [u8], len: usize) -> Result<&'a [u8]> {
     data.split_off(..len).ok_or(Error::Changed)
+}
+
+// D88 stores one 16-byte descriptor per physical sector. We write one
+// 2DD disk with 164 offset slots, 80 cylinders and two sides.
+fn write_d88(out: &mut File, raw: &[u8], spt: u16, p: &Progress) -> Result<()> {
+    let mut header = [0u8; 688];
+    header[27] = 0x10;
+    let stride = (16 + SECTOR) * usize::from(spt);
+    header[28..32].copy_from_slice(&((688 + 160 * stride) as u32).to_le_bytes());
+    for (i, slot) in header[32..672]
+        .as_chunks_mut::<4>()
+        .0
+        .iter_mut()
+        .enumerate()
+    {
+        slot.copy_from_slice(&((688 + i * stride) as u32).to_le_bytes());
+    }
+    out.write_all(&header)?;
+    let mut desc = [0u8; 16];
+    desc[3] = 2;
+    desc[4..6].copy_from_slice(&spt.to_le_bytes());
+    desc[14..].copy_from_slice(&(SECTOR as u16).to_le_bytes());
+    let mut dst = io::BufWriter::new(out);
+    for (i, track) in raw.chunks_exact(usize::from(spt) * SECTOR).enumerate() {
+        p.check()?;
+        desc[0] = (i / 2) as u8;
+        desc[1] = (i % 2) as u8;
+        for (s, sector) in track.as_chunks::<SECTOR>().0.iter().enumerate() {
+            desc[2] = (s + 1) as u8;
+            dst.write_all(&desc)?;
+            dst.write_all(sector)?;
+        }
+    }
+    dst.flush()?;
+    Ok(())
+}
+
+fn d88(data: &[u8], p: &Progress) -> Result<Vec<u8>> {
+    if data.len() < 672 || !matches!(data[27], 0 | 0x10 | 0x20) {
+        return Err(Error::Unsupported);
+    }
+    let dword = |pos: usize| u32::from_le_bytes(data[pos..pos + 4].try_into().unwrap()) as usize;
+    let start = dword(32);
+    if dword(28) != data.len() || !matches!(start, 672 | 688) || start >= data.len() {
+        return Err(Error::Changed);
+    }
+    let mut src = &data[start..];
+    let mut raw = Vec::new();
+    let mut spt = 0;
+    let mut ended = false;
+    let mut tracks = 0;
+    for (i, pos) in (32..start).step_by(4).enumerate() {
+        p.check()?;
+        let offset = dword(pos);
+        if offset == 0 {
+            ended = true;
+            continue;
+        }
+        if ended || offset != data.len() - src.len() || src.len() < 16 {
+            return Err(Error::Changed);
+        }
+        let count = u16::from_le_bytes([src[4], src[5]]) as usize;
+        if !(1..=MAX_SPT).contains(&count) || (i > 0 && count != spt) {
+            return Err(Error::Unsupported);
+        }
+        spt = count;
+        let base = raw.len();
+        raw.resize(base + spt * SECTOR, 0);
+        let mut seen = [false; MAX_SPT];
+        for _ in 0..spt {
+            let h = take(&mut src, 16)?;
+            let id = h[2] as usize;
+            if h[0] as usize != i / 2
+                || h[1] as usize != i % 2
+                || h[3] != 2
+                || h[4..6] != (spt as u16).to_le_bytes()
+                || h[6..9] != [0, 0, 0]
+                || h[14..16] != (SECTOR as u16).to_le_bytes()
+                || !(1..=spt).contains(&id)
+                || seen[id - 1]
+            {
+                return Err(Error::Changed);
+            }
+            seen[id - 1] = true;
+            let off = base + (id - 1) * SECTOR;
+            raw[off..off + SECTOR].copy_from_slice(take(&mut src, SECTOR)?);
+        }
+        tracks += 1;
+    }
+    if !src.is_empty()
+        || tracks == 0
+        || tracks % 2 != 0
+        || raw[24..26] != (spt as u16).to_le_bytes()
+        || raw[26..28] != 2u16.to_le_bytes()
+    {
+        return Err(Error::Changed);
+    }
+    Ok(raw)
 }
 
 fn msa(mut src: &[u8], p: &Progress) -> Result<Vec<u8>> {
@@ -245,6 +344,7 @@ pub(super) fn decode(file: File, kind: Kind, p: &Progress) -> Result<File> {
     let raw = match kind {
         Kind::Msa => msa(&src, p)?,
         Kind::Imd => imd(&src, p)?,
+        Kind::D88 => d88(&src, p)?,
         _ => return Err(Error::Unsupported),
     };
     // A missing final track must not be mistaken for unused space.

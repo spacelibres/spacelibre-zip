@@ -118,6 +118,9 @@ enum AtrLayout {
 pub struct Create {
     /// ATR only. Auto selects the smallest DOS 2 image that fits.
     atr_layout: Option<AtrLayout>,
+    /// HA only. Force HSC on nonempty files up to 16 MiB. Omit level.
+    #[serde(default)]
+    ha_hsc: bool,
     /// One or more files or directories under the workspace.
     inputs: Vec<String>,
     /// Relative logical output name with a canonical suffix, e.g. photos.zip.
@@ -160,10 +163,11 @@ impl Workspace {
                 "single_file":f.single(), "levels":f.levels(), "split":modes
             });
             if f.kind == Kind::Ha {
-                row["profile"] = json!({"read":[0,1,2,14],"write":[0,1,14],"write_names":"ASCII",
+                row["profile"] = json!({"read":[0,1,2,14],"write":[0,1,2,14],"write_names":"ASCII",
+                    "ha_hsc":true,"max_hsc_write_bytes":16<<20,"max_auto_hsc_bytes":4<<20,
                     "max_path_bytes":255,"max_entry_bytes":256<<20,"max_asc_write_bytes":16<<20,
                     "max_write_entries":65535,"checksum":"CRC-32","encrypted":false,
-                    "levels":{"0":[0],"1":[0,1],"6":[0,1],"9":[0,1]},"default_level":6});
+                    "levels":{"0":[0],"1":[0,1],"6":[0,1],"9":[0,1,2]},"default_level":6});
             }
             if f.kind == Kind::Lzx {
                 row["profile"] = json!({"read":[0,2],"write":[0,2],"read_merged":true,"write_merged":false,
@@ -423,6 +427,9 @@ impl Workspace {
         if q.atr_layout.is_some() && fmt.kind != Kind::Atr {
             return Err(fail("invalid_atr_format"));
         }
+        if q.ha_hsc && (fmt.kind != Kind::Ha || q.level.is_some()) {
+            return Err(fail("invalid_ha_hsc"));
+        }
         let mode = q.split.unwrap_or(Split::Auto);
         if q.split.is_some() && q.part_bytes.is_none()
             || matches!(mode, Split::Z01 | Split::Zip64) && fmt.kind != Kind::Zip
@@ -458,6 +465,11 @@ impl Workspace {
                 manifest = Some(format!("{}.parts.json", self.relative(&dest)?));
             }
             ar::create_solid_pna(&inputs, &dest, q.part_bytes, p)?
+        } else if q.ha_hsc {
+            if q.part_bytes.is_some() {
+                manifest = Some(format!("{}.parts.json", self.relative(&dest)?));
+            }
+            ar::create_ha_hsc(&inputs, &dest, q.part_bytes, p)?
         } else if let Some(layout) = q.atr_layout {
             if q.part_bytes.is_some() {
                 manifest = Some(format!("{}.parts.json", self.relative(&dest)?));

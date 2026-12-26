@@ -432,6 +432,31 @@ pub fn create_split_pna(
     )
 }
 
+/// Force HSC for every nonempty HA file, even when storage would be smaller.
+/// Empty files use CPY. Reject any input larger than 16 MiB.
+pub fn create_ha_hsc(
+    inputs: &[PathBuf],
+    dest: &Path,
+    part_bytes: Option<u64>,
+    progress: &Progress,
+) -> Result<Vec<PathBuf>> {
+    if !format(dest).is_some_and(|f| f.kind == Kind::Ha) {
+        return Err(Error::Unsupported);
+    }
+    if part_bytes.is_some_and(|n| !(4096..=MAX_BYTES).contains(&n)) {
+        return Err(Error::Limit);
+    }
+    create_inner(
+        inputs,
+        dest,
+        9,
+        "",
+        part_bytes.map(Split::Parts),
+        Layout::Hsc,
+        progress,
+    )
+}
+
 /// Atari DOS 2 data disk, optionally split into numbered slices.
 pub fn create_atr(
     inputs: &[PathBuf],
@@ -561,6 +586,7 @@ enum Split {
     Zip(u64, bool),
 }
 enum Layout<'a> {
+    Hsc,
     Atr(AtrLayout),
     Normal,
     Solid,
@@ -651,6 +677,8 @@ fn create_inner(
         zpaq::journal::write(tmp.as_file_mut(), &entries, &paths, previous, progress)
     } else if matches!(layout, Layout::Solid) {
         pna::write(tmp.as_file_mut(), &entries, &paths, progress, true)
+    } else if matches!(layout, Layout::Hsc) {
+        ha::write(tmp.as_file_mut(), &entries, &paths, level, true, progress)
     } else if fmt.kind == Kind::Atr {
         let density = if let Layout::Atr(v) = layout {
             v

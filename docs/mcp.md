@@ -33,7 +33,7 @@ codex mcp add spacelibre_zip -- /opt/spacelibre-zip/spacelibre-zip-mcp --root "$
 | archive_create | `{"inputs":["资料"],"output":"sample.zip","level":6,"split":"zip64","part_bytes":67108864}` | open_path 用于重新打开，另有卷数、卷序列末项和可选的校验清单。创建后应再调用 archive_test |
 | archive_extract | `{"archive":"sample.zip","entries":["资料/a.txt"]}` | directory 为实际新建的子目录。完整提取用 `{"archive":"sample.zip","all":true}` |
 
-HA 可用 `{"inputs":["docs","data.bin"],"output":"sample.ha","level":6}`。最多 65,535 个条目，完整路径最多 255 个 ASCII 字节。级别 0 存储，1、6、9 尝试 ASC。文件超过 16 MiB 时仅存储，最大 256 MiB。HSC 只读，解码过程尚无独立的输出上限，不宜处理不可信的 HSC 数据。
+HA 可用 `{"inputs":["docs","data.bin"],"output":"sample.ha","level":6}`。最多 65,535 个条目，完整路径最多 255 个 ASCII 字节。级别 0 存储，1、6、9 尝试 ASC。文件超过 16 MiB 时仅存储，最大 256 MiB。级别 9 还会对 4 字节至 4 MiB 的文件尝试 HSC，并保留较短的结果。使用 `{"inputs":["docs"],"output":"model.ha","ha_hsc":true}` 可强制对非空文件采用 HSC，单文件最多 16 MiB。此时不能传 `level`，超限报错，允许数字分片。
 
 Amiga LZX 可用 `{"inputs":["docs","readme.txt"],"output":"work.lzx","level":6}`。级别 0 直接存储，1、6、9 分别尝试快速、普通、最高压缩。至多 64 字节或压缩后未变小的文件原样存储。路径为 Latin-1，目录末尾斜杠也计入 255 字节上限。单文件上限 256 MiB。合并流只读，每组压缩前后均限 256 MiB。非空目录由成员路径表示。选择提取时按检查结果列出的完整文件名指定。部分外部读取器不能保留空目录或仅有空文件的包。支持数字分片。
 

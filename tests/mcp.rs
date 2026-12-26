@@ -222,7 +222,9 @@ fn every_writable_suffix_round_trips_over_stdio() {
         ("atr", "write_layouts", json!(["dos20s", "dos25", "dos20d"])),
         ("atr", "default_layout", json!("auto")),
         ("lzx", "write", json!([0, 2])),
-        ("ha", "write", json!([0, 1, 14])),
+        ("ha", "write", json!([0, 1, 2, 14])),
+        ("ha", "ha_hsc", json!(true)),
+        ("ha", "max_hsc_write_bytes", json!(16777216)),
         ("ha", "read", json!([0, 1, 2, 14])),
         ("lzx", "read_merged", json!(true)),
         ("lzx", "write_merged", json!(false)),
@@ -311,6 +313,23 @@ fn every_writable_suffix_round_trips_over_stdio() {
         )
         .unwrap(),
         data
+    );
+    c.ok(
+        "archive_create",
+        json!({"inputs":["note.bin"],"output":"hsc.ha","ha_hsc":true}),
+    );
+    assert_eq!(fs::read(root.join("hsc.ha")).unwrap()[4], 0x22);
+    assert_eq!(
+        c.ok("archive_test", json!({"archive":"hsc.ha"}))["read_complete"],
+        true
+    );
+    c.denied(
+        "archive_create",
+        json!({"inputs":["note.bin"],"output":"bad.ha","ha_hsc":true,"level":9}),
+    );
+    c.denied(
+        "archive_create",
+        json!({"inputs":["note.bin"],"output":"bad.zip","ha_hsc":true}),
     );
     let rows = caps["formats"].as_array().unwrap();
     let program = [&[1, 8][..], data].concat();

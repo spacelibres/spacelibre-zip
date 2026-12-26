@@ -261,7 +261,8 @@ impl Draft {
             ui.label(t(AmigaLzx));
         }
         if fmt.kind == Kind::Ha {
-            ui.label(t(HaHint));
+            ui.checkbox(&mut self.ha_hsc, t(ForceHsc));
+            ui.label(t(if self.ha_hsc { HscHint } else { HaHint }));
         }
         if fmt.kind == Kind::Cram {
             ui.label(t(CramLimit));
@@ -331,7 +332,7 @@ impl Draft {
                 self.previous = None
             }
         }
-        if fmt.levels() {
+        if fmt.levels() && !(fmt.kind == Kind::Ha && self.ha_hsc) {
             ui.horizontal(|ui| {
                 ui.label(t(Level));
                 let last = if fmt.kind == Kind::Td0 {

@@ -1,13 +1,13 @@
-//! HA v2 headers. CPY, ASC and directories are writable. HSC is read-only.
-use super::{
-    extended::{Mode, other},
-    *,
-};
+//! HA v2 headers. CPY, ASC, HSC and directory entries.
+use super::{extended::Mode, *};
 use std::io::{BufRead, Seek};
 mod asc;
+mod coding;
+mod hsc;
 
 const LIMIT: u64 = 256 << 20;
-const ASC_LIMIT: u64 = 16 << 20;
+const ENCODE_LIMIT: u64 = 16 << 20;
+const COMPARE_LIMIT: u64 = 4 << 20;
 
 struct Checked<R> {
     source: R,
@@ -26,6 +26,7 @@ pub(super) fn write(
     entries: &[Entry],
     paths: &[PathBuf],
     level: i64,
+    force_hsc: bool,
     p: &Progress,
 ) -> Result<()> {
     let count = u16::try_from(entries.len()).map_err(|_| Error::Limit)?;
@@ -43,11 +44,15 @@ pub(super) fn write(
         if !e.name.is_ascii() {
             return Err(Error::HaName(e.name.clone()));
         }
-        if e.name.len() > 255 || e.size > LIMIT {
+        if e.name.len() > 255 || e.size > LIMIT || (force_hsc && e.size > ENCODE_LIMIT) {
             return Err(Error::Limit);
         }
         let mut bytes = Vec::new();
-        let attempt = depth > 0 && (4..=ASC_LIMIT).contains(&e.size);
+        let attempt = if force_hsc {
+            e.size != 0
+        } else {
+            depth > 0 && (4..=ENCODE_LIMIT).contains(&e.size)
+        };
         if attempt {
             let mut input = pack::input(path, e, p)?;
             bytes.resize(e.size as usize, 0);
@@ -56,18 +61,25 @@ pub(super) fn write(
                 return Err(Error::Changed);
             }
         }
-        let compressed = if attempt {
-            asc::encode(&bytes, depth, p)?
-        } else {
-            None
-        };
-        let method = if e.dir {
-            14
-        } else if compressed.is_some() {
-            1
-        } else {
-            0
-        };
+        let mut method = if e.dir { 14 } else { 0 };
+        let mut compressed = None;
+        if attempt && !force_hsc {
+            compressed = asc::encode(&bytes, depth, p)?;
+            if compressed.is_some() {
+                method = 1
+            }
+        }
+        if attempt && (force_hsc || (level == 9 && e.size <= COMPARE_LIMIT)) {
+            let bound = if force_hsc {
+                usize::MAX
+            } else {
+                compressed.as_ref().map_or(bytes.len(), Vec::len)
+            };
+            if let Some(best) = hsc::encode(&bytes, bound, p)? {
+                method = 2;
+                compressed = Some(best);
+            }
+        }
         let payload = compressed.as_deref().unwrap_or(&bytes);
         let seconds = fs::metadata(path)?
             .modified()?
@@ -198,7 +210,7 @@ pub(super) fn visit(file: File, p: &Progress, mode: &mut Mode<'_>) -> Result<()>
             input.read_exact(&mut raw)?;
             let data = match method {
                 1 => asc::decode(&raw, size as usize, p)?,
-                2 => unarc_rs::ha::hsc::decompress_hsc(raw.as_slice()).map_err(other)?,
+                2 => hsc::decode(&raw, size as usize, p)?,
                 _ => return Err(Error::Unsupported),
             };
             if data.len() as u64 != size || crc32fast::hash(&data) != crc {

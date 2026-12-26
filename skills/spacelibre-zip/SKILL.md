@@ -17,7 +17,7 @@ Use the user's language. Discover the five archive tools on the configured local
 
 ## Format limits
 
-For HA, query `archive_formats` with `{"suffix":"ha"}`. Write CPY, ASC and directories using ASCII paths up to 255 bytes and at most 65,535 entries. Level 0 stores. Levels 1, 6 and 9 try ASC on 4 bytes through 16 MiB, storing larger or non-shrinking data. Each file is limited to 256 MiB. HSC is read-only and its decoder has no independent hard output cap during decoding. Avoid untrusted HSC input. Special files are refused.
+For HA, query `archive_formats` with `{"suffix":"ha"}`. Write CPY, ASC, HSC and directories using ASCII paths up to 255 bytes and at most 65,535 entries. Level 0 stores. Levels 1, 6 and 9 try ASC on 4 bytes through 16 MiB, storing larger or non-shrinking data. Each file is limited to 256 MiB. Level 9 also tries HSC from 4 bytes through 4 MiB. To force HSC for nonempty files use `ha_hsc:true`, omit level and limit each file to 16 MiB. Empty files use CPY. Forced HSC may expand the output. Special files are refused.
 
 For Amiga LZX, query `archive_formats` with `{"suffix":"lzx"}`. Use Latin-1 paths up to 255 bytes including the trailing slash on directories. Parent folders are implicit in member paths. Some external readers lose standalone empty directories or all-empty archives. Use ZIP if those must round-trip across tools. Each file is limited to 256 MiB. Level 0 stores. Levels 1, 6 and 9 try quick, normal and maximum compression. Files of 64 bytes or less and files that do not shrink are stored. Merged groups are read-only and limited to 256 MiB packed and unpacked per group. Use numbered slices for splitting. Do not confuse this archive with the Microsoft LZX codec in CAB or WIM.
 

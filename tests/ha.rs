@@ -1,4 +1,6 @@
-use spacelibre_zip::archive::{Error, Progress, create, create_volumes, inspect, unpack};
+use spacelibre_zip::archive::{
+    Error, Progress, create, create_ha_hsc, create_volumes, inspect, unpack,
+};
 use std::{fs, io::Cursor, sync::atomic::Ordering::Relaxed};
 use unarc_rs::ha::ha_archive::HaArchive;
 
@@ -142,6 +144,119 @@ fn damaged_payload_invalid_headers_paths_and_cleanup() {
     assert!(!path.exists());
 }
 
+// HA 0.999 a2q on 256 repetitions of the phrase below.
+const HSC: &[u8; 77] = &[
+    72, 65, 1, 0, 34, 44, 0, 0, 0, 0, 28, 0, 0, 222, 112, 205, 62, 153, 73, 48, 107, 0, 108, 105,
+    99, 101, 110, 115, 101, 0, 2, 1, 32, 83, 76, 20, 141, 102, 124, 201, 87, 107, 196, 108, 77, 68,
+    220, 147, 6, 133, 36, 107, 161, 136, 44, 45, 190, 33, 189, 110, 163, 236, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 1, 66, 71, 208,
+];
+
+#[test]
+fn hsc_original_payload_selection_and_forced_mode() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    let p = Progress::default();
+    let disk = root.join("original.ha");
+    fs::write(&disk, HSC).unwrap();
+    let bytes = b"SpaceLibre ZIP sample 2026. ".repeat(256);
+    let cat = inspect(&disk, "", &p).unwrap();
+    let out = unpack(&disk, &cat, "", &Default::default(), Some(root), &p)
+        .unwrap()
+        .unwrap();
+    let file = out.join("license");
+    assert_eq!(fs::read(&file).unwrap(), bytes);
+    let disk = root.join("forced.ha");
+    let inputs = std::slice::from_ref(&file);
+    create_ha_hsc(inputs, &disk, None, &p).unwrap();
+    let packed = fs::read(&disk).unwrap();
+    assert_eq!(&packed[33..], &HSC[33..]);
+    let mut ar = HaArchive::new(Cursor::new(packed)).unwrap();
+    let h = ar.get_next_entry().unwrap().unwrap();
+    assert_eq!(ar.read(&h).unwrap(), bytes);
+    fs::write(&file, vec![0; 200000]).unwrap();
+    let best = root.join("best.ha");
+    create(inputs, &best, 9, "", &p).unwrap();
+    let raw = fs::read(&best).unwrap();
+    assert_eq!(raw[4], 0x22);
+    assert_eq!(raw.len(), 42);
+    let mut ar = HaArchive::new(Cursor::new(raw)).unwrap();
+    let h = ar.get_next_entry().unwrap().unwrap();
+    assert!(ar.read(&h).unwrap() == vec![0; 200000]);
+    for (i, bytes) in [vec![], vec![0], vec![1, 255], (0u8..=255).collect()]
+        .into_iter()
+        .enumerate()
+    {
+        fs::write(&file, &bytes).unwrap();
+        let disk = root.join(format!("tiny{i}.ha"));
+        create_ha_hsc(inputs, &disk, None, &p).unwrap();
+        assert_eq!(
+            fs::read(&disk).unwrap()[4],
+            if i == 0 { 0x20 } else { 0x22 }
+        );
+        let cat = inspect(&disk, "", &p).unwrap();
+        let dst = unpack(&disk, &cat, "", &Default::default(), Some(root), &p)
+            .unwrap()
+            .unwrap();
+        assert_eq!(fs::read(dst.join("license")).unwrap(), bytes);
+    }
+    fs::write(&file, corpus(128)).unwrap();
+    let other = root.join("skip");
+    fs::write(&other, "do not extract").unwrap();
+    let parts = create_ha_hsc(&[file, other], &root.join("split.ha"), Some(8192), &p).unwrap();
+    let cat = inspect(&parts[0], "", &p).unwrap();
+    let dst = unpack(
+        &parts[0],
+        &cat,
+        "",
+        &["license".to_string()].into(),
+        Some(root),
+        &p,
+    )
+    .unwrap()
+    .unwrap();
+    assert!(fs::read(dst.join("license")).unwrap() == corpus(128));
+    assert!(!dst.join("skip").exists());
+    fs::remove_file(&parts[1]).unwrap();
+    assert!(inspect(&parts[0], "", &p).is_err());
+}
+
+#[test]
+fn hsc_rejects_overruns_eof_and_bad_names() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    let p = Progress::default();
+    let disk = root.join("corrupt.ha");
+    let out = root.join("out");
+    fs::create_dir(&out).unwrap();
+    for case in 0..9 {
+        let mut raw = HSC.to_vec();
+        match case {
+            0 => raw[9..13].copy_from_slice(&1u32.to_le_bytes()),
+            1 => raw[9..13].copy_from_slice(&(256u32 << 20).to_le_bytes()),
+            2 => raw[33..].fill(0),
+            3 => raw[33..].fill(255),
+            4 => raw[22..26].copy_from_slice(b"../X"),
+            5 => raw[22..26].copy_from_slice(b"NUL."),
+            6 => raw[13] ^= 1,
+            7 => {
+                raw.truncate(35);
+                raw[5] = 2;
+                raw[9..13].copy_from_slice(&(256u32 << 20).to_le_bytes())
+            }
+            _ => raw.truncate(50),
+        }
+        fs::write(&disk, raw).unwrap();
+        if let Ok(cat) = inspect(&disk, "", &p) {
+            assert!(
+                unpack(&disk, &cat, "", &Default::default(), Some(&out), &p).is_err(),
+                "{case}"
+            );
+        }
+        assert_eq!(fs::read_dir(&out).unwrap().count(), 0);
+    }
+}
+
 #[test]
 fn large_files_are_stored_and_crc_checked() {
     let t = tempfile::tempdir().unwrap();
@@ -150,6 +265,11 @@ fn large_files_are_stored_and_crc_checked() {
     fs::File::create(&file).unwrap().set_len(size).unwrap();
     let dest = t.path().join("test.ha");
     let p = Progress::default();
+    assert!(matches!(
+        create_ha_hsc(std::slice::from_ref(&file), &dest, None, &p),
+        Err(Error::Limit)
+    ));
+    assert!(!dest.exists());
     create(&[file], &dest, 9, "", &p).unwrap();
     let cat = inspect(&dest, "", &p).unwrap();
     assert_eq!(cat.entries[0].packed, Some(size));
@@ -190,6 +310,24 @@ fn original_ha_exchange() {
             .unwrap()
             .unwrap();
         assert!(fs::read(dir.join("sample.bin")).unwrap() == data);
+        let original = format!("h{symbols}.ha");
+        run(&["a2q", &original, "sample.bin"]);
+        let input = root.join(&original);
+        let cat = inspect(&input, "", &p).unwrap();
+        let dir = unpack(&input, &cat, "", &Default::default(), Some(root), &p)
+            .unwrap()
+            .unwrap();
+        assert!(fs::read(dir.join("sample.bin")).unwrap() == data);
+        let forced = format!("f{symbols}.ha");
+        create_ha_hsc(std::slice::from_ref(&file), &root.join(&forced), None, &p).unwrap();
+        run(&["tq", &forced]);
+        let reference = fs::read(&input).unwrap();
+        if reference[4] == 0x22 {
+            // Equal payloads despite independent metadata.
+            assert!(reference[36..] == fs::read(root.join(&forced)).unwrap()[36..]);
+        } else {
+            assert_eq!(reference[4], 0x20)
+        }
         for level in [0, 1, 6, 9] {
             let name = format!("a{symbols}_{level}.ha");
             create(

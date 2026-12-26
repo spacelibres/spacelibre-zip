@@ -23,6 +23,7 @@ pub enum Kind {
     Udf,
     Uue,
     Xxe,
+    MacBinary,
     Stream,
     Legacy,
     Fat,
@@ -47,7 +48,10 @@ impl Format {
         !matches!(self.kind, Kind::Arc | Kind::Zoo | Kind::Legacy | Kind::Rpm)
     }
     pub fn single(self) -> bool {
-        matches!(self.kind, Kind::Stream | Kind::Uue | Kind::Xxe)
+        matches!(
+            self.kind,
+            Kind::Stream | Kind::Uue | Kind::Xxe | Kind::MacBinary
+        )
     }
     pub fn password(self) -> bool {
         matches!(self.kind, Kind::Zip | Kind::Seven | Kind::Rar)
@@ -99,6 +103,7 @@ formats! {
     Udf "udf" "UDF",
     Uue "uue" "UUEncode",
     Xxe "xxe" "XXEncode",
+    MacBinary "macbin" "MacBinary",
     Rpm "rpm" "RPM",
     Arc "arc" "ARC",
     Zoo "zoo" "ZOO",
@@ -237,6 +242,13 @@ pub fn extensions() -> Vec<&'static str> {
         .collect()
 }
 pub fn format(path: &Path) -> Option<Format> {
+    if path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .is_some_and(|s| s.to_ascii_lowercase().ends_with(".sit.bin"))
+    {
+        return FORMATS.iter().find(|f| f.kind == Kind::Sit).copied();
+    }
     if let Some(f) = FORMATS.iter().find(|f| f.matches(path)) {
         return Some(*f);
     }
@@ -324,7 +336,9 @@ pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<For
         (b"LZIP", "lz"),
         (b"\x1f\x9d", "Z"),
     ];
-    let suffix = if header.get(257..262) == Some(b"ustar") {
+    let suffix = if header.first() == Some(&0) && header.get(102..106) == Some(b"mBIN") {
+        "macbin"
+    } else if header.get(257..262) == Some(b"ustar") {
         "tar"
     } else {
         sigs.iter()

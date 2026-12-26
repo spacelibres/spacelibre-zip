@@ -4,6 +4,7 @@ mod extended;
 mod floppy;
 mod formats;
 mod images;
+mod macbinary;
 mod pack;
 mod pna;
 mod sit;

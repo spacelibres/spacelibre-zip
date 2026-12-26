@@ -328,7 +328,13 @@ fn directory(name: String, mode: &mut Mode<'_>) -> Result<()> {
         &mut io::empty(),
     )
 }
-pub(super) fn visit(file: File, p: &Progress, mode: &mut Mode<'_>) -> Result<()> {
+pub(super) fn visit(mut file: File, p: &Progress, mode: &mut Mode<'_>) -> Result<()> {
+    let mut first = [0];
+    file.read_exact(&mut first)?;
+    file.rewind()?;
+    if first == [0] {
+        file = macbinary::unwrap_sit(file, p)?;
+    }
     let length = file.metadata()?.len();
     let mut src = BufReader::new(file);
     let mut head = [0; 22];

@@ -1,5 +1,9 @@
 # 版本记录
 
+## 0.1.21
+
+- 新增 MacBinary 封装读取、MacBinary III 单文件写入，以及 .sit.bin 中经典 StuffIt、SIT5 的直接读取。单独打开 MacBinary 时资源分支另存为 .rsrc。
+
 ## 0.1.20
 
 - 经典 StuffIt 增加 RLE90 读写，按实际大小选择存储、RLE90 或 Huffman。增加连续布局的 SIT5 Arsenic 读取。

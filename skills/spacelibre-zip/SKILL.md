@@ -19,6 +19,8 @@ Use the user's language. Discover the five archive tools on the configured local
 
 For IMG, MSA and IMD, check the FAT12 profile. The raw image size includes filesystem overhead. Do not promise that input bytes equal to that size will fit. Only ordinary files and directories are restored. This is not a raw disk cloning tool.
 
+For MacBinary creation use .macbin and one input file. A .sit.bin opens the wrapped SIT directly when the wrapper has no resource fork. Do not treat arbitrary .bin files as MacBinary. The header CRC does not cover the payload.
+
 For StuffIt, distinguish classic write methods from the read-only SIT5 methods reported by the profile. Classic creation requires Mac Roman names up to 31 bytes per component. Report extracted .rsrc sidecars separately. Creating a new SIT does not recombine them. Do not rename inputs silently or promise SITX support.
 For ZPAQ, check profile.journaling. For journal creation use journal: true without splitting. For an incremental snapshot, supply previous with the old journal and a different, unused output. Verify that inputs represent the complete desired snapshot. Omitted files remain in history and will be absent from the latest view. This tool restores only the latest snapshot. Run archive_test before claiming compatibility with a particular journal.
 

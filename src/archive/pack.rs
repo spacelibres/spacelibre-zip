@@ -73,6 +73,7 @@ pub(super) fn write(
         Kind::Xar => xar::write(out, entries, paths, p)?,
         Kind::Pna => pna::write(out, entries, paths, p, false)?,
         Kind::Sit => sit::write(out, entries, paths, p)?,
+        Kind::MacBinary => macbinary::write(out, &entries[0], &paths[0], p)?,
         Kind::Fat | Kind::Msa | Kind::Imd => floppy::write(out, fmt.kind, entries, paths, p)?,
         Kind::Zpaq => zpaq::write(out, entries, paths, p)?,
         Kind::Seven => {

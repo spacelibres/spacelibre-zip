@@ -52,7 +52,7 @@ strings! {
     AddFolder:"添加文件夹","新增資料夾","Add folder","フォルダーを追加";
     Drop:"拖入文件或文件夹","拖入檔案或資料夾","Drop files or folders here","ファイルやフォルダーをドロップ";
     Level:"压缩级别","壓縮等級","Compression","圧縮レベル";
-    MacName:"StuffIt 文件名限 31 字节 Mac Roman","StuffIt 檔名限 31 位元組 Mac Roman","StuffIt names require Mac Roman, up to 31 bytes","StuffIt の名前は Mac Roman で 31 バイトまでです";
+    MacName:"文件名限 31 字节 Mac Roman","檔名限 31 位元組 Mac Roman","Names require Mac Roman, up to 31 bytes","名前は Mac Roman で 31 バイトまでです";
     SolidPna:"固实压缩","固實壓縮","Solid compression","ソリッド圧縮";
     Journal:"日志备份","日誌備份","Journal backup","履歴バックアップ";
     Previous:"选择上次备份","選擇上次備份","Choose previous backup","前回のバックアップを選択";

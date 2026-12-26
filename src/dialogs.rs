@@ -264,7 +264,7 @@ impl Draft {
             ui.checkbox(&mut self.solid_pna, t(SolidPna))
                 .on_hover_text(t(SolidHint));
         }
-        if fmt.kind == Kind::Sit {
+        if matches!(fmt.kind, Kind::Sit | Kind::MacBinary) {
             ui.label(t(MacName));
         }
         if fmt.kind == Kind::Zpaq {

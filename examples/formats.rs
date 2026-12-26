@@ -6,7 +6,7 @@ fn main() {
         let kind = match (format.kind, format.codec) {
             (Kind::Cpio | Kind::Tar, Some(_)) => "combination",
             (Kind::Stream, _) => "stream",
-            (Kind::Uue | Kind::Xxe, _) => "encoding",
+            (Kind::Uue | Kind::Xxe | Kind::MacBinary, _) => "encoding",
             (
                 Kind::Wim
                 | Kind::Fat

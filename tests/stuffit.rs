@@ -19,6 +19,31 @@ fn external_forks_and_methods() {
         });
     let root = tempfile::tempdir().unwrap();
     let p = Progress::default();
+    for (sample, expected, bytes) in [
+        (
+            "wrapped_classic.sit.bin",
+            "huff.txt",
+            b"AAAAAAAA".as_slice(),
+        ),
+        (
+            "windows_icon.sit.bin",
+            "Folder/Icon",
+            b"icon data".as_slice(),
+        ),
+    ] {
+        let path = fixtures.join(sample);
+        let cat = inspect(&path, "", &p).unwrap_or_else(|e| panic!("{sample} {e:?}"));
+        let out = unpack(&path, &cat, "", &Default::default(), Some(root.path()), &p)
+            .unwrap()
+            .unwrap();
+        assert_eq!(fs::read(out.join(expected)).unwrap(), bytes);
+        if sample.starts_with("windows") {
+            assert_eq!(
+                fs::read(out.join("Folder/Icon.rsrc")).unwrap(),
+                b"icon resource"
+            );
+        }
+    }
     for (archive, name, n) in [
         ("test_m0.sit", "hello_m0.txt", 34),
         ("test_m13.sit", "hello_m13.txt", 86),

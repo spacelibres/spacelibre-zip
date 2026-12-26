@@ -269,8 +269,13 @@ impl Draft {
             });
         }
         ui.horizontal(|ui| {
-            ui.checkbox(&mut self.split, t(Split));
-            if self.split {
+            let swm = fmt.kind == Kind::Swm;
+            if swm {
+                ui.label(t(Split));
+            } else {
+                ui.checkbox(&mut self.split, t(Split));
+            }
+            if swm || self.split {
                 if self.volume_mib == 0 {
                     self.volume_mib = 100;
                 }
@@ -294,6 +299,9 @@ impl Draft {
                         ui.selectable_value(&mut self.classic_zip, true, ".z01")
                             .on_hover_text(t(Classic));
                     }
+                    Kind::Swm => {
+                        ui.weak(".swm · 2.swm");
+                    }
                     Kind::Rar => {
                         ui.weak(".part01.rar");
                     }
@@ -303,6 +311,9 @@ impl Draft {
                 }
             }
         });
+        if fmt.kind == Kind::Swm {
+            ui.weak(t(SwmLimit));
+        }
         if fmt.password() {
             ui.checkbox(&mut self.encrypt, format!("{}  ·  AES-256", t(Encrypt)));
         }

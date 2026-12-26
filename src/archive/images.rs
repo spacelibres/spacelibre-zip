@@ -242,7 +242,7 @@ pub(super) fn write(
         }
         Kind::Cram => atlas_cramfs::build::encode(&tree.cram("", p)?, &Default::default(), out)
             .map_err(other)?,
-        Kind::Wim => return wim::write(out, &tree, p),
+        Kind::Wim | Kind::Swm | Kind::Esd => return wim::write(out, &tree, p, kind == Kind::Esd),
         _ => return Err(Error::Unsupported),
     }
     p.bytes.store(p.total.load(Relaxed), Relaxed);

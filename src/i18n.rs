@@ -81,6 +81,7 @@ strings! {
     Duplicate:"文件名冲突","檔名衝突","Conflicting names","名前が重複しています";
     Limit:"超出格式或资源限制","超出格式或資源限制","Format or resource limit exceeded","形式またはリソースの上限を超えました";
     Wrong:"需要密码或密码错误","需要密碼或密碼錯誤","Password required or incorrect","パスワードが必要か、正しくありません";
+    SwmLimit:"SWM 按资源分卷，单个大文件可超过设定大小。","SWM 按資源分卷，單個大檔案可超過設定大小。","An SWM part may exceed the target for a single large file.","SWM は大きなファイルがあると指定サイズを超えることがあります。";
     Split:"分卷压缩","分卷壓縮","Split into parts","分割圧縮";
     Parts:"分卷","分卷","Parts","分割数";
     PartSize:"每卷大小，点击数字可输入","每卷大小，按數字可輸入","Click the number to enter the size of each part","数値をクリックして分割サイズを入力";

@@ -262,7 +262,9 @@ impl App {
                     Action::Create(d, path) => {
                         password = if d.encrypt { d.password } else { String::new() };
                         let level = [0, 1, 6, 9][d.level];
-                        let created = if d.split {
+                        let created = if d.split
+                            || archive::FORMATS[d.format].kind == archive::Kind::Swm
+                        {
                             let split = if d.classic_zip
                                 && archive::FORMATS[d.format].kind == archive::Kind::Zip
                             {

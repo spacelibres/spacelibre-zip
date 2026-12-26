@@ -485,6 +485,14 @@ fn create_inner(
     };
     progress.check()?;
     outcome?;
+    if fmt.kind == Kind::Swm {
+        let limit = if let Some(Split::Parts(n)) = part_bytes {
+            n
+        } else {
+            MAX_BYTES
+        };
+        return wim::split(tmp.as_file_mut(), dest, limit, progress);
+    }
     match part_bytes {
         Some(Split::Zip(bytes)) => return volumes_zip::split(tmp, dest, bytes, progress),
         Some(Split::Parts(bytes)) => {

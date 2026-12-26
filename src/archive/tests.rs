@@ -206,11 +206,11 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 53);
-    assert_eq!(FORMATS.len(), 74);
+    assert_eq!(count, 55);
+    assert_eq!(FORMATS.len(), 76);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
-        50
+        52
     );
 }
 
@@ -764,4 +764,40 @@ fn tiny_or_cancelled_set() {
         Err(Error::Cancelled)
     ));
     assert!(!dir.path().join("never.7z.001").exists());
+}
+#[test]
+fn native_image_integrity() {
+    let tmp = tempfile::tempdir().unwrap();
+    let base = tmp.path();
+    let src = base.join("docs");
+    fs::create_dir(&src).unwrap();
+    fs::write(src.join("one"), random_bytes(17000)).unwrap();
+    fs::write(src.join("two"), b"file data".repeat(60100)).unwrap();
+    let p = Progress::default();
+    let parts = create_volumes(
+        std::slice::from_ref(&src),
+        &base.join("image7.swm"),
+        6,
+        "",
+        8192,
+        &p,
+    )
+    .unwrap();
+    assert!(parts.len() >= 2 && same_set(&parts));
+    assert!(parts[1].ends_with("image72.swm"));
+    let mut part = fs::read(&parts[1]).unwrap();
+    part[33] ^= 1;
+    fs::write(&parts[1], part).unwrap();
+    assert!(inspect(&parts[0], "", &p).is_err());
+    fs::remove_file(&parts[1]).unwrap();
+    assert!(matches!(inspect(&parts[0], "", &p), Err(Error::Volume(2))));
+    let esd = base.join("image.esd");
+    create(&[src], &esd, 6, "", &p).unwrap();
+    let mut b = fs::read(&esd).unwrap();
+    assert!(b.len() < 100000);
+    b[224..228].fill(255);
+    fs::write(&esd, b).unwrap();
+    let cat = inspect(&esd, "", &p).unwrap();
+    assert!(unpack(&esd, &cat, "", &HashSet::new(), Some(base), &p).is_err());
+    assert!(!base.join("image").exists());
 }

@@ -14,12 +14,22 @@ use std::{
     io::{Seek, SeekFrom},
 };
 
+mod solid;
+mod variants;
+pub(super) use variants::{first, join, split};
 const HEADER: usize = 208;
 const CHUNK: usize = 32768;
 const MAX_META: u64 = 128 << 20;
 type Hash = [u8; 20];
 
 pub(super) fn visit(file: File, p: &Progress, mode: &mut Mode<'_>) -> Result<()> {
+    let mut file = file;
+    let header = variants::header(&mut file)?;
+    let file = if header[12..16] == 0xe00u32.to_le_bytes() || header[18] & 8 != 0 {
+        solid::normalize(file, header, p, matches!(mode, Mode::List(_)))?
+    } else {
+        file
+    };
     let src = Source::new(file)?;
     let limits = atlas_wim::Limits {
         max_entries: MAX_FILES as u64,
@@ -218,18 +228,24 @@ fn dentry(meta: &mut Vec<u8>, name: &str, dir: bool, hash: Hash) -> Result<usize
     Ok(at)
 }
 
-pub(super) fn write(out: &mut File, tree: &Tree<'_>, p: &Progress) -> Result<()> {
+pub(super) fn write(out: &mut File, tree: &Tree<'_>, p: &Progress, esd: bool) -> Result<()> {
     let mut header = [0; HEADER];
     header[..8].copy_from_slice(atlas_wim::MAGIC);
     header[8..12].copy_from_slice(&(HEADER as u32).to_le_bytes());
     header[12..16].copy_from_slice(&0x10d00u32.to_le_bytes());
     header[16..20].copy_from_slice(&0x20002u32.to_le_bytes());
     header[20..24].copy_from_slice(&(CHUNK as u32).to_le_bytes());
+    if esd {
+        header[12..16].copy_from_slice(&0xe00u32.to_le_bytes());
+        header[16..20].copy_from_slice(&0x80002u32.to_le_bytes());
+        header[20..24].copy_from_slice(&131072u32.to_le_bytes());
+    }
     getrandom::fill(&mut header[24..40]).map_err(other)?;
     header[40] = 1;
     header[42] = 1;
     header[44] = 1;
     out.write_all(&header)?;
+    let mut raw = esd.then(tempfile::tempfile).transpose()?;
     let mut blobs: Vec<Resource> = vec![];
     let mut seen: HashMap<Hash, usize> = HashMap::new();
     let mut meta = 8u64.to_le_bytes().to_vec();
@@ -248,10 +264,15 @@ pub(super) fn write(out: &mut File, tree: &Tree<'_>, p: &Progress) -> Result<()>
             let e = &tree.entries[i];
             let mut hash = [0; 20];
             if !e.dir && e.size != 0 {
-                let res = blob(out, tree, i, p)?;
+                let res = if let Some(raw) = &mut raw {
+                    solid::stage(raw, tree, i, p)?
+                } else {
+                    blob(out, tree, i, p)?
+                };
                 hash = res.hash;
                 if let Some(&index) = seen.get(&hash) {
                     blobs[index].refs += 1;
+                    let out = raw.as_mut().unwrap_or(out);
                     out.set_len(res.start)?;
                     out.seek(SeekFrom::Start(res.start))?;
                 } else {
@@ -267,9 +288,13 @@ pub(super) fn write(out: &mut File, tree: &Tree<'_>, p: &Progress) -> Result<()>
         }
         meta.extend([0; 8]);
     }
+    let solid = raw.map(|f| solid::encode(out, f, p)).transpose()?.flatten();
     let metadata = Resource::plain(out, &meta)?;
     let mut table = vec![];
     metadata.record(&mut table);
+    if let Some(solid) = solid {
+        solid.record(&mut table);
+    }
     for res in blobs {
         res.record(&mut table);
     }

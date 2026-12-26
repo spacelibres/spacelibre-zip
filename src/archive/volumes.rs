@@ -40,6 +40,9 @@ pub(super) fn rar_path(path: &Path) -> bool {
     })
 }
 pub(super) fn logical_name(path: &Path) -> Option<PathBuf> {
+    if format(path).is_some_and(|f| f.kind == Kind::Swm) {
+        return wim::first(path).ok();
+    }
     if let Some(base) = numeric(path).or_else(|| volumes_zip::base(path)) {
         return Some(base);
     }
@@ -176,6 +179,9 @@ pub(super) fn publish(
 }
 
 pub(super) fn open(path: &Path, p: &Progress) -> Result<(File, PathBuf, usize)> {
+    if format(path).is_some_and(|f| f.kind == Kind::Swm) {
+        return wim::join(path, p);
+    }
     if let Some(zip) = volumes_zip::base(path) {
         return volumes_zip::join(path, zip, p);
     }

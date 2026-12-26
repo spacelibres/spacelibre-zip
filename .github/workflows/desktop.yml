@@ -25,13 +25,24 @@ jobs:
         run: cargo +stable test --locked --release
       - name: Verify image and volume exchange with system tools
         if: runner.os == 'Linux'
-        run: cargo +stable test --locked --release --test interoperability -- --ignored
+        run: cargo +stable test --locked --release --test interoperability --test wim_variants -- --ignored
       - name: Build
         run: cargo +stable build --locked --release
+      - name: Include source and LZMS notices
+        shell: bash
+        run: |
+          git archive --format=zip --output=target/release/source.zip HEAD
+          cp LZMS-NOTICE.md LGPL-2.1.txt LICENSE target/release/
+          cp "${CARGO_HOME:-$HOME/.cargo}"/registry/cache/*/ms-compress-0.2.1.crate target/release/
       - uses: actions/upload-artifact@v4
         with:
           name: spacelibre-zip-${{ runner.os }}-${{ runner.arch }}
           path: |
             target/release/spacelibre-zip
             target/release/spacelibre-zip.exe
+            target/release/source.zip
+            target/release/LICENSE
+            target/release/LZMS-NOTICE.md
+            target/release/LGPL-2.1.txt
+            target/release/ms-compress-0.2.1.crate
           if-no-files-found: error

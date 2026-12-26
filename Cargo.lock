@@ -1860,6 +1860,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "ms-compress"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "319b99243f88f9fd7cc338135241d91b711be88fb2ce2a4a3ee0fb09ae283d05"
+dependencies = [
+ "ms-compress-ruzstd",
+]
+
+[[package]]
+name = "ms-compress-ruzstd"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e3713af486ad3232ebd7bf988bbece755be1dd6848cef701038ada611b88a532"
+
+[[package]]
 name = "multiversion_no_op"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3155,7 +3170,7 @@ checksum = "199905e6153d6405f9728fe44daace35f8f837bbf830bb6e85fbd5828709a886"
 
 [[package]]
 name = "spacelibre-zip"
-version = "0.1.6"
+version = "0.1.7"
 dependencies = [
  "ar",
  "atlas-cramfs",
@@ -3173,6 +3188,7 @@ dependencies = [
  "getrandom",
  "libmkiso",
  "md-5",
+ "ms-compress",
  "percent-encoding",
  "rars 0.13.6",
  "resvg",
@@ -3191,6 +3207,7 @@ dependencies = [
  "tiny-skia",
  "unarc-rs",
  "walkdir",
+ "windows-sys 0.61.2",
  "winresource",
  "zip",
 ]

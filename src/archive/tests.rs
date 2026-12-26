@@ -206,7 +206,7 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 80);
+    assert_eq!(count, 81);
     assert_eq!(FORMATS.len(), 99);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
@@ -258,6 +258,8 @@ fn external_archives() {
         "t64/test.t64",
         "uc2/normal.uc2",
         "zoo/default.zoo",
+        "zoo/store.zoo",
+        "zoo/high_per.zoo",
         "arj/method1.arj",
         "arj/method2.arj",
         "arj/method3.arj",
@@ -296,6 +298,13 @@ fn external_archives() {
             for e in cat.entries.iter().filter(|e| !e.dir) {
                 assert_eq!(fs::metadata(dest.join(&e.name))?.len(), e.size);
             }
+            if file.starts_with("zoo/") {
+                let mut reader =
+                    unarc_rs::zoo::zoo_archive::ZooArchive::new(File::open(&path)?).unwrap();
+                let h = reader.get_next_entry().unwrap().unwrap();
+                assert_eq!(reader.read(&h).unwrap(), fs::read(dest.join(h.name))?);
+                assert!(reader.get_next_entry().unwrap().is_none());
+            }
             if file.starts_with("arc/") {
                 let mut reader =
                     unarc_rs::arc::arc_archive::ArcArchive::new(File::open(&path)?).unwrap();
@@ -327,10 +336,9 @@ fn nested_and_encrypted_archives() {
     fs::write(latin.join("file.bin"), [1, 2, 3]).unwrap();
     fs::write(latin.join("skip"), [4, 5]).unwrap();
     let mut failures = vec![];
-    for f in FORMATS
-        .iter()
-        .filter(|f| f.writable() && !f.single() && !matches!(f.kind, Kind::Ar | Kind::Arc))
-    {
+    for f in FORMATS.iter().filter(|f| {
+        f.writable() && !f.single() && !matches!(f.kind, Kind::Ar | Kind::Arc | Kind::Zoo)
+    }) {
         let password = if f.password() { "sample" } else { "" };
         let run = || -> Result<()> {
             let path = root.path().join(format!("test.{}", f.suffix));

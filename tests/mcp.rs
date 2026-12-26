@@ -196,6 +196,9 @@ fn every_writable_suffix_round_trips_over_stdio() {
     for (suffix, key, value) in [
         ("msa", "write_image_bytes", json!(737280)),
         ("arc", "write", json!([2, 3, 4, 8, 9])),
+        ("zoo", "write", json!([0, 1, 2])),
+        ("zoo", "flat_files_only", json!(true)),
+        ("zoo", "lh5_max_bytes", json!({"6":4194304,"9":16777216})),
         ("arc", "flat_files_only", json!(true)),
         ("imd", "write_image_bytes", json!(1474560)),
         ("d88", "write_image_bytes", json!(737280)),

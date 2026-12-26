@@ -31,6 +31,14 @@
 - `cargo test --locked --release --lib external_archives` 用固定依赖自带的 store、cpm、crunch、crunch2 和 squashed 五份 ARC 样本对比两个解码器的逐文件输出。
 - Linux 可用 `cargo test --locked --release --test interoperability arc_methods -- --ignored` 调用系统 unar，逐一比较五种编码的提取结果。
 
+### ZOO
+
+[Rust 写入器](../src/archive/zoo.rs)按 [ZOO 2.10 的序列化实现](https://sources.debian.org/src/zoo/2.10-28/portable.c/)生成 42 字节总头、类型 2 的前向目录链、文件引导标记和 56 字节结束记录。目录及文件数据分别写 CRC-16/ARC。读取按文件内容校验，底层解码器将单独的目录 CRC 不匹配作为警告处理，不能保证仅改动目录时拒绝读取。读取时不还原扩展目录层次。
+
+级别 0 仅存储。1 比较存储与 LZD。LZD 采用小端位流，保留 CLEAR 和 EOF，在进入 13 位之前主动清空字典以兼容 12 位解码器。6 增加不超过 4 MiB 文件的 LH5 候选，9 将 LH5 比较范围扩大到 16 MiB。LH5 使用 oxiarc-lzhuf 0.4.2，编码期间取消可能延迟。大文件继续比较 LZD 和存储。每项限 256 MiB，使用与 ARC 相同的命名规则。总长度上限 4,294,967,295 字节，切分也不能扩大 32 位偏移范围。仅写单层文件，不写版本历史、注释、密码或长名称。
+
+[测试](../tests/zoo.rs)逐项验证目录链、引导标记、终止记录、校验和及 unarc-rs 解码后的原文。运行 `cargo test --release --locked --test zoo`。另用 `cargo test --locked --release --lib external_archives` 交叉检查 unarc-rs 0.8.1 自带的 store、default 和 high_per 样本。Linux 运行 `cargo test --locked --release --test interoperability zoo_methods -- --ignored` 用系统 unar 提取三种写入方法。
+
 ### 磁盘镜像及其他格式
 
 [软盘镜像测试](../tests/floppy.rs) 使用 dsk-floppy 0.2.2 交叉解码 MSA、IMD、D88、普通 TD0 和 CQM，并反向检查 MSA 和 D88。[D88 结构说明](https://www.pc98.org/project/doc/d88.html)用于核对磁道偏移和扇区标志。D88 双向测试用独立实现编码的 1440 KiB 2HD 镜像和本项目创建的 720 KiB 2DD 镜像，还覆盖旧磁道表与交错扇区。样本由测试生成。文件系统由 fatfs 写入、unarc-rs 读取。IMD 参考 [ImageDisk 手册第 6 节](https://oldcomputers.dyndns.org/public/pub/manuals/imd.pdf#page=29)。尚未验证真实软驱或复古硬件。

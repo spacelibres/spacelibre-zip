@@ -3603,7 +3603,7 @@ dependencies = [
 
 [[package]]
 name = "spacelibre-zip"
-version = "0.1.28"
+version = "0.1.29"
 dependencies = [
  "ar",
  "atlas-cramfs",
@@ -3632,6 +3632,7 @@ dependencies = [
  "lzfse_rust",
  "md-5",
  "ms-compress",
+ "oxiarc-lzhuf",
  "percent-encoding",
  "rars 0.13.6",
  "resvg",

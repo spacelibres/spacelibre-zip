@@ -86,6 +86,30 @@ fn arc_methods() {
     }
 }
 
+#[test]
+#[ignore = "requires unar"]
+fn zoo_methods() {
+    let data = (0..=255u8).collect::<Vec<_>>().repeat(512);
+    for (level, method) in [(0, 0), (1, 1), (6, 2)] {
+        let tmp = tempfile::tempdir().unwrap();
+        let input = tmp.path().join("demo.bin");
+        let archive = tmp.path().join("sample.zoo");
+        let output = tmp.path().join("outside");
+        fs::create_dir(&output).unwrap();
+        fs::write(&input, &data).unwrap();
+        create(&[input], &archive, level, "", &Progress::default()).unwrap();
+        assert_eq!(fs::read(&archive).unwrap()[47], method);
+        run(Command::new("unar")
+            .args(["-D", "-o"])
+            .arg(&output)
+            .arg(&archive));
+        assert!(
+            fs::read(output.join("demo.bin")).unwrap() == data,
+            "method {method}"
+        );
+    }
+}
+
 fn check_files(path: &Path, data: &[u8]) {
     assert!(fs::read(path.join("text.txt")).unwrap() == data);
     assert!(fs::read(path.join("copy.bin")).unwrap() == data);

@@ -17,6 +17,8 @@ Use the user's language. Discover the five archive tools on the configured local
 
 ## Format limits
 
+For ZOO, check `archive_formats` with `{"suffix":"zoo"}`. Create only flat ASCII 8.3 files up to 256 MiB each. The complete archive must fit in 4,294,967,295 bytes even when split. Level 0 stores, 1 also tries LZD, 6 compares LH5 for files up to 4 MiB, and 9 raises the LH5 cutoff to 16 MiB. Check `profile.lh5_max_bytes`. Do not promise to preserve extended directories, comments or historical versions.
+
 For ARC, query `archive_formats` with `{"suffix":"arc"}`. Check that creation is available. Accept only flat ASCII 8.3 file names up to 256 MiB per file. Never truncate or rename inputs silently. Write .arc only. Level 0 stores, 1 also tries RLE90, 6 adds Huffman, and 9 adds both LZW variants. Each member uses its smallest candidate. Avoid level 9 when the target reader lacks Squashed support. Do not promise encryption, PAK extensions or native ARC volumes.
 
 For CPCEMU images query edsk. Check profile.write_layouts before choosing .edsk (extended) or .dsk (standard). Both write uncompressed 720 KiB FAT12 data disks. Do not describe them as bootable CPC or Spectrum disks. Reading also covers user 0 of some AMSDOS Data and Spectrum +3DOS type 0 images. Preserve native program headers and record padding. Do not infer byte lengths of headerless files or claim CP/M write support. DSK and EDSK count once.

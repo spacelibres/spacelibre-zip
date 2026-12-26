@@ -38,6 +38,7 @@ impl From<Error> for Failure {
             Error::SingleFile => "single_file_required",
             Error::FlatOnly => "flat_files_only",
             Error::ArcName(_) => "arc_ascii_8_3",
+            Error::ZooName(_) => "zoo_ascii_8_3",
             Error::LatinOnly(_) => "latin1_only",
             Error::MacName(_) => "mac_roman_31_bytes",
             Error::Other(_) => "archive_or_io_error",
@@ -104,7 +105,7 @@ pub struct Create {
     inputs: Vec<String>,
     /// Relative logical output name with a canonical suffix, e.g. photos.zip.
     output: String,
-    /// ZIP, 7Z, RAR, ARC or TD0. 0 store, 1 fast, 6 normal, 9 best (TeleDisk 2.x LZHUF for TD0).
+    /// ZIP, 7Z, RAR, ARC, ZOO or TD0. 0 store, 1 fast, 6 normal, 9 best (TeleDisk 2.x LZHUF for TD0).
     level: Option<i64>,
     /// Omit for one archive. Minimum 4096 bytes, 65536 for z01 and zip64.
     part_bytes: Option<u64>,
@@ -141,6 +142,13 @@ impl Workspace {
                 "name":f.label, "suffix":f.suffix, "create":f.writable(),
                 "single_file":f.single(), "levels":f.levels(), "split":modes
             });
+            if f.kind == Kind::Zoo {
+                row["profile"] = json!({"flat_files_only":true,"write_names":"ASCII 8.3",
+                    "max_entry_bytes":256 << 20,"max_write_archive_bytes":u32::MAX,"encrypted":false,
+                    "write":[0,1,2],"default_level":6,
+                    "levels":{"0":[0],"1":[0,1],"6":[0,1,2],"9":[0,1,2]},
+                    "lh5_max_bytes":{"6":4<<20,"9":16<<20}});
+            }
             if f.kind == Kind::Arc {
                 row["profile"] = json!({"flat_files_only":true,"write_names":"ASCII 8.3",
                     "max_entry_bytes":256 << 20,"encrypted":false,

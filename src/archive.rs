@@ -2,6 +2,7 @@ mod arc;
 mod armor;
 mod binhex;
 mod blocks;
+mod dos;
 mod extended;
 mod floppy;
 mod formats;
@@ -14,6 +15,7 @@ mod volumes;
 mod volumes_zip;
 mod wim;
 mod zip_io;
+mod zoo;
 mod zpaq;
 pub use volumes::same_set;
 mod xar;
@@ -45,6 +47,7 @@ pub enum Error {
     SingleFile,
     FlatOnly,
     ArcName(String),
+    ZooName(String),
     LatinOnly(String),
     MacName(String),
     Other(String),

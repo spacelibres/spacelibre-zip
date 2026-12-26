@@ -267,8 +267,8 @@ impl Draft {
         if matches!(fmt.kind, Kind::Sit | Kind::MacBinary | Kind::BinHex) {
             ui.label(t(MacName));
         }
-        if fmt.kind == Kind::Arc {
-            ui.label(t(ArcName));
+        if matches!(fmt.kind, Kind::Arc | Kind::Zoo) {
+            ui.label(t(DosName));
         }
         if fmt.kind == Kind::Edsk {
             ui.horizontal(|ui| {
@@ -403,7 +403,7 @@ impl Draft {
             valid = false;
         }
         if valid
-            && matches!(fmt.kind, Kind::Ar | Kind::Arc)
+            && matches!(fmt.kind, Kind::Ar | Kind::Arc | Kind::Zoo)
             && self.paths.iter().any(|p| p.is_dir())
         {
             valid = false;

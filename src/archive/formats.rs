@@ -66,7 +66,7 @@ impl Format {
         self
     }
     pub fn writable(self) -> bool {
-        !matches!(self.kind, Kind::Zoo | Kind::Legacy | Kind::Rpm)
+        !matches!(self.kind, Kind::Legacy | Kind::Rpm)
     }
     pub fn single(self) -> bool {
         matches!(
@@ -80,7 +80,7 @@ impl Format {
     pub fn levels(self) -> bool {
         matches!(
             self.kind,
-            Kind::Zip | Kind::Seven | Kind::Rar | Kind::Td0 | Kind::Arc
+            Kind::Zip | Kind::Seven | Kind::Rar | Kind::Td0 | Kind::Arc | Kind::Zoo
         )
     }
     pub fn matches(self, path: &Path) -> bool {

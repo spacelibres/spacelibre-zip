@@ -39,6 +39,7 @@ impl From<Error> for Failure {
             Error::FlatOnly => "flat_files_only",
             Error::ArcName(_) => "arc_ascii_8_3",
             Error::ZooName(_) => "zoo_ascii_8_3",
+            Error::Uc2Name(_) => "uc2_uppercase_8_3",
             Error::SqName(_) => "sq_ascii_8_3",
             Error::PrgName(_) => "t64_prg_name",
             Error::D64Name(_) => "d64_cbm_name",
@@ -167,6 +168,13 @@ impl Workspace {
                     "solid":true,"max_input_bytes":256<<20,"max_output_bytes":256<<20,
                     "max_directory_bytes":16<<20,"per_file_packed_size":false,
                     "checksum":["header","file records","directory records"],"encrypted":false});
+            }
+            if f.kind == Kind::Uc2 {
+                row["profile"] = json!({"write":[3],"write_names":"uppercase ASCII 8.3","flat_write":true,
+                    "max_write_entries":65535,"max_write_file_bytes":64<<20,
+                    "max_archive_bytes":256<<20,"max_read_file_bytes":256<<20,
+                    "checksum":"UC2 XOR-16","encrypted":false,"damage_protection":false,
+                    "native_volumes":false,"revisions":false});
             }
             if f.kind == Kind::Ha {
                 row["profile"] = json!({"read":[0,1,2,14],"write":[0,1,2,14],"write_names":"ASCII",

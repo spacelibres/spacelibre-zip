@@ -17,6 +17,8 @@ Use the user's language. Discover the five archive tools on the configured local
 
 ## Format limits
 
+For UC2, query `archive_formats` with `{"suffix":"uc2"}`. Create flat uppercase ASCII 8.3 files only, up to 64 MiB each and 256 MiB per archive. Avoid names starting with -, ~ or U$~. Use Ultra method 3 by omitting level. Numbered slices work. Native volumes, long-name tags, revisions, Turbo and damage protection are unsupported.
+
 For DOS JAR (.j), query `archive_formats` with `{"suffix":"j"}`. JAR32 1.02 presets 1–4 are tested for reading only. Listing and selective extraction decode solid data, up to 256 MiB of input and 256 MiB of expanded files. Do not estimate per-file packed sizes. Treat Java .jar as ZIP.
 
 For HA, query `archive_formats` with `{"suffix":"ha"}`. Write CPY, ASC, HSC and directories using ASCII paths up to 255 bytes and at most 65,535 entries. Level 0 stores. Levels 1, 6 and 9 try ASC on 4 bytes through 16 MiB, storing larger or non-shrinking data. Each file is limited to 256 MiB. Level 9 also tries HSC from 4 bytes through 4 MiB. To force HSC for nonempty files use `ha_hsc:true`, omit level and limit each file to 16 MiB. Empty files use CPY. Forced HSC may expand the output. Special files are refused.

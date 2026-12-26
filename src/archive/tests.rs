@@ -186,7 +186,7 @@ fn round_trip(payload: &[u8]) {
                 ("DEMO.prg", &program, prg.as_slice())
             } else if f.kind == Kind::D64 {
                 ("DEMO.seq", &seq, payload)
-            } else if f.kind == Kind::Atr {
+            } else if matches!(f.kind, Kind::Atr | Kind::Uc2) {
                 ("ATARI.BIN", &atari, payload)
             } else {
                 ("note.bin", &input, payload)
@@ -224,7 +224,7 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 87);
+    assert_eq!(count, 88);
     assert_eq!(FORMATS.len(), 99);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
@@ -286,6 +286,9 @@ fn external_archives() {
         "t64/test.t64",
         "t64/c3c6.t64",
         "uc2/normal.uc2",
+        "uc2/fast.uc2",
+        "uc2/tight.uc2",
+        "uc2/stight.uc2",
         "zoo/default.zoo",
         "zoo/store.zoo",
         "zoo/high_per.zoo",
@@ -326,6 +329,12 @@ fn external_archives() {
             .unwrap();
             for e in cat.entries.iter().filter(|e| !e.dir) {
                 assert_eq!(fs::metadata(dest.join(&e.name))?.len(), e.size);
+            }
+            if file.starts_with("uc2/") {
+                assert_eq!(
+                    fs::read(dest.join("LICENSE"))?,
+                    fs::read(fixtures.parent().unwrap().join("LICENSE"))?
+                );
             }
             if file.starts_with("ha/") {
                 assert_eq!(
@@ -864,7 +873,7 @@ fn every_writer_can_split() {
     data[..2].copy_from_slice(&[1, 8]);
     fs::write(&input, &data).unwrap();
     for f in FORMATS.iter().filter(|f| f.writable()) {
-        let input = if f.kind == Kind::Atr {
+        let input = if matches!(f.kind, Kind::Atr | Kind::Uc2) {
             let path = dir.path().join("SOURCE.BIN");
             fs::write(&path, &data).unwrap();
             path

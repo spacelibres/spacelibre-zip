@@ -30,7 +30,7 @@ ACE	ace	legacy	yes	yes	yes	no	-
 Amiga LZX	lzx	archive	yes	yes	yes	yes	001
 HA	ha	archive	yes	yes	yes	yes	001
 DOS JAR	j	legacy	yes	yes	yes	no	-
-UC2	uc2	legacy	yes	yes	yes	no	-
+UC2	uc2	archive	yes	yes	yes	yes	001
 SQ	sq	legacy	yes	yes	yes	yes	001
 SQZ	sqz	legacy	yes	yes	yes	no	-
 HYP	hyp	legacy	yes	yes	yes	no	-

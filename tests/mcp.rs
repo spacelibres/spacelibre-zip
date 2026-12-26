@@ -222,6 +222,7 @@ fn every_writable_suffix_round_trips_over_stdio() {
         ("atr", "write_layouts", json!(["dos20s", "dos25", "dos20d"])),
         ("atr", "default_layout", json!("auto")),
         ("lzx", "write", json!([0, 2])),
+        ("uc2", "write", json!([3])),
         (".J", "verified_presets", json!([1, 2, 3, 4])),
         ("j", "write", json!([])),
         ("ha", "write", json!([0, 1, 2, 14])),
@@ -372,7 +373,7 @@ fn every_writable_suffix_round_trips_over_stdio() {
     for (row, fmt) in rows.iter().zip(FORMATS) {
         assert_eq!(row["suffix"], fmt.suffix);
         assert_eq!(row["create"], fmt.writable());
-        let (input, expected) = if fmt.suffix == "atr" {
+        let (input, expected) = if matches!(fmt.suffix, "atr" | "uc2") {
             ("ATARI.BIN", data.as_slice())
         } else if matches!(fmt.suffix, "t64" | "d64") {
             ("DEMO.prg", program.as_slice())

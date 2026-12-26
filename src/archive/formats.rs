@@ -34,6 +34,7 @@ pub enum Kind {
     Stream,
     Legacy,
     DosJar,
+    Uc2,
     Fat,
     Msa,
     Imd,
@@ -84,7 +85,7 @@ impl Format {
     pub fn flat(self) -> bool {
         matches!(
             self.kind,
-            Kind::Ar | Kind::Arc | Kind::Zoo | Kind::T64 | Kind::D64 | Kind::Atr
+            Kind::Ar | Kind::Arc | Kind::Zoo | Kind::T64 | Kind::D64 | Kind::Atr | Kind::Uc2
         )
     }
     pub fn password(self) -> bool {
@@ -156,7 +157,7 @@ formats! {
     Lzx "lzx" "Amiga LZX",
     Ha "ha" "HA",
     DosJar "j" "DOS JAR",
-    Legacy "uc2" "UC2",
+    Uc2 "uc2" "UC2",
     Sq "sq" "SQ",
     Legacy "sqz" "SQZ",
     Legacy "hyp" "HYP",
@@ -382,6 +383,7 @@ pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<For
         (b"MV - CPCEMU Disk-File\r\nDisk-Info\r\n", "edsk"),
         (b"MSCF", "cab"),
         (b"LZX", "lzx"),
+        (b"UC2\x1a", "uc2"),
         (b"C64S tape image file", "t64"),
         (b"C64 tape image file", "t64"),
         (b"\x96\x02", "atr"),

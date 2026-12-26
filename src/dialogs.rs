@@ -280,6 +280,9 @@ impl Draft {
         if fmt.kind == Kind::T64 {
             ui.label(t(Tape));
         }
+        if fmt.kind == Kind::Uc2 {
+            ui.label(t(Uc2Hint));
+        }
         if matches!(fmt.kind, Kind::Arc | Kind::Zoo | Kind::Sq) {
             ui.label(t(DosName));
         }

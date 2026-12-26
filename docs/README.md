@@ -55,6 +55,15 @@
 
 运行 `cargo test --release --locked --test t64` 使用 unarc-rs 0.8.1 提取并核对每个字节。运行 `cargo test --release --locked --lib external_archives` 交叉比对该依赖的 `test.t64` 和 `c3c6.t64`，两者数据排列顺序不同。Linux 通过 `cargo test --release --locked --test interoperability t64_programs -- --ignored` 调用 [cbmconvert](https://manpages.debian.org/testing/cbmconvert/cbmconvert.1.en.html) 的 `-N -t` 模式核对 PRG。
 
+### UltraCompressor II
+
+[UC2 容器](../src/archive/uc2.rs)与 [Ultra 编解码器](../src/archive/uc2/ultra.rs)依据[公开格式笔记](https://github.com/klauspost/uc2/blob/53622f89ada1cf0d4a69f91b653bdd44ec5b0f92/docs/format.md)实现。用 Rust 依赖 unarc-rs 的内置字典解码固定的内存测试流，取回并核对 49,152 字节的标准字典。外部归档由本项目解码。目录和文件都检查原格式的 16 位异或校验。它只能发现部分损坏。
+
+- 写入方法 3，采用默认 Huffman 表、最长 32,760 字节匹配和 64,000 字节搜索窗口。数据可能变大。最多 65,535 个平铺的大写 ASCII 8.3 文件，拒绝开头的 `-`、`~`、`U$~`。单个输入最多 64 MiB，总输入低于 2 GiB，最终归档最多 256 MiB。
+- 读取普通单卷，支持默认树、显式树和自定义字典。归档和单文件分别上限 256 MiB，目录压缩前后各 16 MiB，每流最多 65,536 块。仅处理 ASCII 短名及无标签记录。暂不支持 Turbo、加密、损坏保护、扩展模式、原生卷和同名多修订。数字分片需完整重组。
+- 运行 `cargo test --locked --release --lib external_archives` 对比四份独立样本 fast、normal、tight、stight 的 LICENSE。运行 `cargo test --locked --release --lib uc2` 和 `cargo test --locked --release --test uc2` 检查公开向量、独立 Rust 解码、空文件、选择提取、缺卷、校验失败、路径和边界。
+- 把环境变量 `UC2_REFERENCE` 设为 [klauspost/uc2 1.0.0](https://github.com/klauspost/uc2/releases/tag/v1.0.0) 可执行文件的绝对路径，运行 `cargo test --release --locked --test uc2 -- --ignored`。独立工具测试并提取本项目输出，本项目提取其四档输出，双向逐字节核对混合数据。参考工具仅供验证，未打包。尚未用原版 DOS UC.EXE 验收。
+
 ### DOS JAR
 
 `.j` 对应 DOS JAR 1.02。无已知后缀的输入按魔数、版本与头校验识别。Java `.jar` 仍走 ZIP。读入和解码文件合计各限 256 MiB，目录解码上限 16 MiB，检查每个包的首尾及目录位，拒绝流越界和归档尾部多余数据。底层 unarc-rs 会在列出或选取条目时解码整个固实归档，校验文件记录和目录记录。内存占用还包括压缩数据和中间缓冲区。

@@ -21,6 +21,7 @@ mod sit;
 mod sq;
 mod squeeze;
 mod t64;
+mod uc2;
 mod volumes;
 mod volumes_zip;
 mod wim;
@@ -58,6 +59,7 @@ pub enum Error {
     FlatOnly,
     ArcName(String),
     ZooName(String),
+    Uc2Name(String),
     SqName(String),
     PrgName(String),
     D64Name(String),

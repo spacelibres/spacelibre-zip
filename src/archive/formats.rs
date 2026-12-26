@@ -21,6 +21,7 @@ pub enum Kind {
     Stream,
     Legacy,
     Rpm,
+    Xar,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -74,6 +75,7 @@ formats! {
     Cab "cab" "CAB",
     Lha "lzh" "LZH",
     Arj "arj" "ARJ",
+    Xar "xar" "XAR",
     Iso "iso" "ISO 9660",
     Udf "udf" "UDF",
     Uue "uue" "UUEncode",
@@ -122,6 +124,7 @@ const ALIASES: &[(&str, &[&str])] = &[
     ("uc2", &["ue2"]),
     ("sq", &["sq2", "qqq"]),
     ("img", &["ima", "st"]),
+    ("xar", &["pkg", "mpkg"]),
     ("rpm", &["srpm"]),
     ("arc", &["pak"]),
     ("tar.bz2", &["tbz2", "tbz", "tb2"]),
@@ -243,6 +246,7 @@ pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<For
         (b"PK\x05\x06", "zip"),
         (b"7z\xbc\xaf\x27\x1c", "7z"),
         (b"Rar!\x1a\x07", "rar"),
+        (b"xar!", "xar"),
         (b"MSCF", "cab"),
         (b"070701", "cpio"),
         (b"070702", "cpio"),

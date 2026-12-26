@@ -21,13 +21,13 @@ pub(super) enum Mode<'a> {
     },
 }
 impl Mode<'_> {
-    fn wants(&self, name: &str) -> Result<bool> {
+    pub(super) fn wants(&self, name: &str) -> Result<bool> {
         match self {
             Self::List(_) => Ok(false),
             Self::Extract { selection, .. } => Ok(selected(&portable(name)?, selection)),
         }
     }
-    fn entry(&mut self, e: Entry, read: &mut dyn Read) -> Result<()> {
+    pub(super) fn entry(&mut self, e: Entry, read: &mut dyn Read) -> Result<()> {
         match self {
             Self::List(index) => index.add(e),
             Self::Extract { take, .. } => take(&e.name, e.dir, read),
@@ -121,6 +121,7 @@ pub(super) fn visit(
 ) -> Result<()> {
     p.check()?;
     match fmt.kind {
+        Kind::Xar => xar::visit(file, p, mode)?,
         Kind::Rpm => {
             let mut file = file;
             let mut payload = fmt;

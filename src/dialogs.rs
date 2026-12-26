@@ -228,15 +228,22 @@ impl Draft {
         let fmt = FORMATS[self.format];
         ui.horizontal(|ui| {
             ui.label(t(Type));
-            let title = format!("{}    .{}    ▾", fmt.label, fmt.suffix);
-            if ui
-                .add(
-                    Button::new(RichText::new(title).font(bold(15.)).color(c.button()))
-                        .fill(c.tint())
-                        .min_size(vec2(218., 34.)),
-                )
-                .clicked()
-            {
+            let title = format!("{}    .{}       ", fmt.label, fmt.suffix);
+            let button = ui.add(
+                Button::new(RichText::new(title).font(bold(15.)).color(c.button()))
+                    .fill(c.tint())
+                    .min_size(vec2(218., 34.)),
+            );
+            let center = button.rect.right_center() - vec2(16., 0.);
+            ui.painter().add(Shape::line(
+                vec![
+                    center + vec2(-4., -2.),
+                    center + vec2(0., 2.),
+                    center + vec2(4., -2.),
+                ],
+                Stroke::new(1.7, c.button()),
+            ));
+            if button.clicked() {
                 self.choosing = true;
             }
             if fmt.single() {

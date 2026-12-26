@@ -206,11 +206,11 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 49);
-    assert_eq!(FORMATS.len(), 70);
+    assert_eq!(count, 50);
+    assert_eq!(FORMATS.len(), 71);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
-        46
+        47
     );
 }
 
@@ -469,4 +469,36 @@ fn package_payloads_and_stream_integrity() {
         fs::write(&crc, archive).unwrap();
         assert_eq!(inspect(&crc, "", &p).is_ok(), checksum == 65);
     }
+}
+
+#[test]
+fn xar_metadata_and_content_integrity() {
+    let root = tempfile::tempdir().unwrap();
+    let a = root.path().join("A & B");
+    let b = root.path().join("C");
+    fs::create_dir(&a).unwrap();
+    fs::create_dir(&b).unwrap();
+    fs::write(a.join("file"), "abc").unwrap();
+    fs::write(b.join("file"), "def").unwrap();
+    let path = root.path().join("sample.xar");
+    let p = Progress::default();
+    create(&[a, b], &path, 6, "", &p).unwrap();
+    let pkg = path.with_extension("pkg");
+    fs::copy(&path, &pkg).unwrap();
+    let cat = inspect(&pkg, "", &p).unwrap();
+    let out = unpack(&pkg, &cat, "", &HashSet::new(), Some(root.path()), &p)
+        .unwrap()
+        .unwrap();
+    assert_eq!(fs::read(out.join("A & B/file")).unwrap(), b"abc");
+    assert_eq!(fs::read(out.join("C/file")).unwrap(), b"def");
+    let mut data = fs::read(&path).unwrap();
+    let heap = 28 + u64::from_be_bytes(data[8..16].try_into().unwrap()) as usize;
+    data[heap] ^= 1;
+    fs::write(&pkg, &data).unwrap();
+    assert!(inspect(&pkg, "", &p).is_err());
+    data[heap] ^= 1;
+    data[heap + 20] ^= 1;
+    fs::write(&pkg, &data).unwrap();
+    assert!(unpack(&pkg, &cat, "", &HashSet::new(), Some(root.path()), &p).is_err());
+    assert!(!root.path().join("sample (1)").exists());
 }

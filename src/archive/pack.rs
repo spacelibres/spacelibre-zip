@@ -5,7 +5,7 @@ use super::{
 use std::io::BufWriter;
 use stuffr::{EntryKind, EntryMeta, Sink};
 
-struct Input<'a> {
+pub(super) struct Input<'a> {
     file: File,
     left: u64,
     progress: &'a Progress,
@@ -27,7 +27,7 @@ impl Read for Input<'_> {
         Ok(n)
     }
 }
-fn input<'a>(path: &Path, e: &Entry, p: &'a Progress) -> Result<Input<'a>> {
+pub(super) fn input<'a>(path: &Path, e: &Entry, p: &'a Progress) -> Result<Input<'a>> {
     let file = File::open(path)?;
     if file.metadata()?.len() != e.size {
         return Err(Error::Changed);
@@ -64,6 +64,7 @@ pub(super) fn write(
     p: &Progress,
 ) -> Result<()> {
     match fmt.kind {
+        Kind::Xar => xar::write(out, entries, paths, p)?,
         Kind::Seven => {
             use sevenz_rust2::{
                 ArchiveEntry, ArchiveWriter, EncoderMethod,

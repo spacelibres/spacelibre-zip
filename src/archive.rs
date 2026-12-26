@@ -1,3 +1,4 @@
+mod arc;
 mod armor;
 mod binhex;
 mod blocks;
@@ -43,6 +44,7 @@ pub enum Error {
     Unsupported,
     SingleFile,
     FlatOnly,
+    ArcName(String),
     LatinOnly(String),
     MacName(String),
     Other(String),

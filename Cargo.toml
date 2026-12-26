@@ -1,6 +1,6 @@
 [package]
 name = "spacelibre-zip"
-version = "0.1.27"
+version = "0.1.28"
 default-run = "spacelibre-zip"
 edition = "2024"
 license = "MIT"
@@ -12,6 +12,7 @@ fatfs = { version = "=0.3.6", default-features = false, features = ["std", "allo
 stuffit = { version = "=0.4.2", default-features = false }
 encoding_rs = "0.8.35"
 crc32fast = "1.5"
+crc16 = "0.4"
 rmcp = { version = "=3.16.0", default-features = false, features = ["macros", "server", "transport-io"] }
 tokio = { version = "1", features = ["rt", "macros", "sync"] }
 bzip3-rs = "=1.2.0"

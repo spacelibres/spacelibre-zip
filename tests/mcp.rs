@@ -173,8 +173,30 @@ fn every_writable_suffix_round_trips_over_stdio() {
         "archive_create",
         json!({"inputs":["note.bin"],"output":"bad.zip","part_bytes":4096,"split":"pna"}),
     );
+    fs::write(root.join("lengthy-name.txt"), "x").unwrap();
+    c.denied(
+        "archive_create",
+        json!({"inputs":["lengthy-name.txt"],"output":"bad.arc"}),
+    );
+    c.denied(
+        "archive_create",
+        json!({"inputs":["note.bin"],"output":"bad.pak"}),
+    );
+    for level in [0, 1, 6, 9] {
+        let name = format!("level{level}.arc");
+        c.ok(
+            "archive_create",
+            json!({"inputs":["note.bin"],"output":name,"level":level}),
+        );
+        assert_eq!(
+            c.ok("archive_test", json!({"archive":name}))["read_complete"],
+            true
+        );
+    }
     for (suffix, key, value) in [
         ("msa", "write_image_bytes", json!(737280)),
+        ("arc", "write", json!([2, 3, 4, 8, 9])),
+        ("arc", "flat_files_only", json!(true)),
         ("imd", "write_image_bytes", json!(1474560)),
         ("d88", "write_image_bytes", json!(737280)),
         ("td0", "write_image_bytes", json!(737280)),

@@ -54,6 +54,38 @@ fn classic_formats() {
     assert!(fs::read(extracted.join("runs.dat")).unwrap() == data);
 }
 
+#[test]
+#[ignore = "requires unar"]
+fn arc_methods() {
+    let runs: Vec<_> = (0..=255u8)
+        .flat_map(|b| std::iter::repeat_n(b, 12))
+        .collect();
+    for (level, method, data) in [
+        (0, 2, b"123456789".to_vec()),
+        (1, 3, runs.clone()),
+        (6, 4, b"ABAC".repeat(20000)),
+        (9, 8, runs.repeat(1500)),
+        (9, 9, (0..=255u8).collect::<Vec<_>>().repeat(1900)),
+    ] {
+        let tmp = tempfile::tempdir().unwrap();
+        let input = tmp.path().join("demo.bin");
+        let arc = tmp.path().join("sample.arc");
+        let output = tmp.path().join("outside");
+        fs::create_dir(&output).unwrap();
+        fs::write(&input, &data).unwrap();
+        create(&[input], &arc, level, "", &Progress::default()).unwrap();
+        assert_eq!(fs::read(&arc).unwrap()[1], method);
+        run(Command::new("unar")
+            .args(["-D", "-o"])
+            .arg(&output)
+            .arg(&arc));
+        assert!(
+            fs::read(output.join("demo.bin")).unwrap() == data,
+            "method {method}"
+        );
+    }
+}
+
 fn check_files(path: &Path, data: &[u8]) {
     assert!(fs::read(path.join("text.txt")).unwrap() == data);
     assert!(fs::read(path.join("copy.bin")).unwrap() == data);

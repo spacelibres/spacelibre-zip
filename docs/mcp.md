@@ -33,9 +33,11 @@ codex mcp add spacelibre_zip -- /opt/spacelibre-zip/spacelibre-zip-mcp --root "$
 | archive_create | `{"inputs":["资料"],"output":"sample.zip","level":6,"split":"zip64","part_bytes":67108864}` | open_path 用于重新打开，另有卷数、卷序列末项和可选的校验清单。创建后应再调用 archive_test |
 | archive_extract | `{"archive":"sample.zip","entries":["资料/a.txt"]}` | directory 为实际新建的子目录。完整提取用 `{"archive":"sample.zip","all":true}` |
 
+创建 ARC 前查询 `archive_formats` 的 `{"suffix":"arc"}`。核对 `profile.write`、`profile.levels` 和 `profile.max_entry_bytes` 后可用 `{"inputs":["demo.txt"],"output":"demo.arc","level":9}`。仅接受单层 ASCII 8.3 文件名，最多 256 MiB 每文件。各级别按文件选择最小候选，9 可使用部分旧软件不支持的 Squashed 方法。仅创建 .arc，拒绝目录和 .pak 输出。
+
 优先读取 structuredContent。参数或协议错误也可能出现在 JSON-RPC error。工具失败时检查 isError 和 error 字段。目录可递归选择，名称区分大小写，缺少任一指定条目会拒绝整个提取请求。写入不会覆盖既有归档。每个进程一次运行一个文件任务，并发请求可能收到 busy。大文件须按客户端情况调整超时。取消是协作式的，超时后先检查输出。
 
-`part_bytes` 单位为字节，最小 4096，最大 64 GiB。省略时创建单包。`auto` 对 RAR、SWM 生成原生分卷，其他可写格式生成数字分片和 SHA-256 清单。ZIP 专用的 `z01` 自动选择是否升级，`zip64` 强制使用 64 位目录，两者最小 65536 字节。ZIP 的 open_path 通常为末卷 .zip。SWM 不拆开单个资源，可能超过目标卷大小。ZIP、7Z、RAR、TD0 的级别可选 0、1、6、9。对 TD0，0 为原始扇区，1 采用重复字节对，6 默认使用混合游程，9 再叠加 TeleDisk 2.x LZHUF。查询 `archive_formats` 的 `profile.advanced_lzhuf` 后，可用 `{"inputs":["资料"],"output":"disk.td0","level":9}` 创建高级压缩镜像。更多限制见[格式说明](../README.md#格式清单)。
+`part_bytes` 单位为字节，最小 4096，最大 64 GiB。省略时创建单包。`auto` 对 RAR、SWM 生成原生分卷，其他可写格式生成数字分片和 SHA-256 清单。ZIP 专用的 `z01` 自动选择是否升级，`zip64` 强制使用 64 位目录，两者最小 65536 字节。ZIP 的 open_path 通常为末卷 .zip。SWM 不拆开单个资源，可能超过目标卷大小。ZIP、7Z、RAR、ARC、TD0 的级别可选 0、1、6、9。对 TD0，0 为原始扇区，1 采用重复字节对，6 默认使用混合游程，9 再叠加 TeleDisk 2.x LZHUF。查询 `archive_formats` 的 `profile.advanced_lzhuf` 后，可用 `{"inputs":["资料"],"output":"disk.td0","level":9}` 创建高级压缩镜像。更多限制见[格式说明](../README.md#格式清单)。
 
 ### CPCEMU 磁盘镜像
 

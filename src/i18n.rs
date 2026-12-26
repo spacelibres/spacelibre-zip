@@ -52,6 +52,7 @@ strings! {
     AddFolder:"添加文件夹","新增資料夾","Add folder","フォルダーを追加";
     Drop:"拖入文件或文件夹","拖入檔案或資料夾","Drop files or folders here","ファイルやフォルダーをドロップ";
     Level:"压缩级别","壓縮等級","Compression","圧縮レベル";
+    ArcName:"ARC 仅限 ASCII 8.3 文件名，每个文件最多 256 MiB","ARC 僅限 ASCII 8.3 檔名，每個檔案最多 256 MiB","ARC requires ASCII 8.3 names, up to 256 MiB per file","ARC は ASCII 8.3 形式のファイル名のみ、各ファイルは 256 MiB までです";
     MacName:"文件名限 31 字节 Mac Roman","檔名限 31 位元組 Mac Roman","Names require Mac Roman, up to 31 bytes","名前は Mac Roman で 31 バイトまでです";
     SolidPna:"固实压缩","固實壓縮","Solid compression","ソリッド圧縮";
     Journal:"日志备份","日誌備份","Journal backup","履歴バックアップ";
@@ -129,6 +130,7 @@ impl Lang {
             Error::SingleFile => self.t(Single).into(),
             Error::Unsupported => self.t(Unsupported).into(),
             Error::LatinOnly(s) => format!("{} · {s}", self.t(Latin)),
+            Error::ArcName(s) => format!("{} · {s}", self.t(ArcName)),
             Error::MacName(s) => format!("{} · {s}", self.t(MacName)),
             Error::FlatOnly => self.t(Flat).into(),
             Error::Limit => self.t(Limit).into(),

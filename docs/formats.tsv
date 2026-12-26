@@ -24,7 +24,7 @@ XXEncode	xxe	encoding	yes	yes	yes	yes	001
 MacBinary	macbin	encoding	yes	yes	yes	yes	001
 BinHex 4.0	hqx	encoding	yes	yes	yes	yes	001
 RPM	rpm	package	yes	yes	yes	no	-
-ARC	arc	archive	yes	yes	yes	no	-
+ARC	arc	archive	yes	yes	yes	yes	001
 ZOO	zoo	archive	yes	yes	yes	no	-
 ACE	ace	legacy	yes	yes	yes	no	-
 Amiga LZX	lzx	legacy	yes	yes	yes	no	-

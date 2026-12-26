@@ -66,7 +66,7 @@ impl Format {
         self
     }
     pub fn writable(self) -> bool {
-        !matches!(self.kind, Kind::Arc | Kind::Zoo | Kind::Legacy | Kind::Rpm)
+        !matches!(self.kind, Kind::Zoo | Kind::Legacy | Kind::Rpm)
     }
     pub fn single(self) -> bool {
         matches!(
@@ -78,7 +78,10 @@ impl Format {
         matches!(self.kind, Kind::Zip | Kind::Seven | Kind::Rar)
     }
     pub fn levels(self) -> bool {
-        matches!(self.kind, Kind::Zip | Kind::Seven | Kind::Rar | Kind::Td0)
+        matches!(
+            self.kind,
+            Kind::Zip | Kind::Seven | Kind::Rar | Kind::Td0 | Kind::Arc
+        )
     }
     pub fn matches(self, path: &Path) -> bool {
         path.file_name().and_then(|s| s.to_str()).is_some_and(|s| {

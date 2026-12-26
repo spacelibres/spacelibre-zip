@@ -17,6 +17,8 @@ Use the user's language. Discover the five archive tools on the configured local
 
 ## Format limits
 
+For ARC, query `archive_formats` with `{"suffix":"arc"}`. Check that creation is available. Accept only flat ASCII 8.3 file names up to 256 MiB per file. Never truncate or rename inputs silently. Write .arc only. Level 0 stores, 1 also tries RLE90, 6 adds Huffman, and 9 adds both LZW variants. Each member uses its smallest candidate. Avoid level 9 when the target reader lacks Squashed support. Do not promise encryption, PAK extensions or native ARC volumes.
+
 For CPCEMU images query edsk. Check profile.write_layouts before choosing .edsk (extended) or .dsk (standard). Both write uncompressed 720 KiB FAT12 data disks. Do not describe them as bootable CPC or Spectrum disks. Reading also covers user 0 of some AMSDOS Data and Spectrum +3DOS type 0 images. Preserve native program headers and record padding. Do not infer byte lengths of headerless files or claim CP/M write support. DSK and EDSK count once.
 
 For IMG, MSA, IMD, D88, TD0 and CQM, check the FAT12 profile. TD0 and CQM write 720 KiB data disks. For TD0 keep level 6 for normal TD unless requested otherwise. Check profile.advanced_lzhuf before selecting level 9 for TeleDisk 2.x compressed td. Do not claim support for TeleDisk 1.x LZW, native multiple disks, or omitted CopyQM cylinders. D88 writes one uncompressed 720 KiB 2DD disk. Read only complete double-sided disks with uniform 512-byte sectors and no error or deletion flags. The raw image size includes filesystem overhead. Do not promise that input bytes equal to that size will fit. Only ordinary files and directories are restored. This is not a raw disk cloning tool.

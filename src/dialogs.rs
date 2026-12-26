@@ -267,6 +267,9 @@ impl Draft {
         if matches!(fmt.kind, Kind::Sit | Kind::MacBinary | Kind::BinHex) {
             ui.label(t(MacName));
         }
+        if fmt.kind == Kind::Arc {
+            ui.label(t(ArcName));
+        }
         if fmt.kind == Kind::Edsk {
             ui.horizontal(|ui| {
                 ui.label(t(DiskLayout));
@@ -399,7 +402,10 @@ impl Draft {
         if valid && fmt.single() && (self.paths.len() != 1 || !self.paths[0].is_file()) {
             valid = false;
         }
-        if valid && fmt.kind == Kind::Ar && self.paths.iter().any(|p| p.is_dir()) {
+        if valid
+            && matches!(fmt.kind, Kind::Ar | Kind::Arc)
+            && self.paths.iter().any(|p| p.is_dir())
+        {
             valid = false;
             ui.colored_label(c.warning, t(Flat));
         }

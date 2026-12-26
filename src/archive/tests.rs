@@ -206,7 +206,7 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 79);
+    assert_eq!(count, 80);
     assert_eq!(FORMATS.len(), 99);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
@@ -238,6 +238,10 @@ fn external_archives() {
         "amiga/ffs.adf",
         "amiga/flat.hdf",
         "arc/store.arc",
+        "arc/cpm.arc",
+        "arc/crunch.arc",
+        "arc/crunch2.arc",
+        "arc/squashed.arc",
         "atr/dos20s.atr",
         "d64/test.d64",
         "dms/modes.dms",
@@ -292,6 +296,16 @@ fn external_archives() {
             for e in cat.entries.iter().filter(|e| !e.dir) {
                 assert_eq!(fs::metadata(dest.join(&e.name))?.len(), e.size);
             }
+            if file.starts_with("arc/") {
+                let mut reader =
+                    unarc_rs::arc::arc_archive::ArcArchive::new(File::open(&path)?).unwrap();
+                let mut seen = 0;
+                while let Some(h) = reader.get_next_entry().unwrap() {
+                    assert_eq!(reader.read(&h).unwrap(), fs::read(dest.join(h.name))?);
+                    seen += 1;
+                }
+                assert_eq!(seen, cat.entries.len());
+            }
             Ok(())
         };
         if let Err(e) = run() {
@@ -315,7 +329,7 @@ fn nested_and_encrypted_archives() {
     let mut failures = vec![];
     for f in FORMATS
         .iter()
-        .filter(|f| f.writable() && !f.single() && f.kind != Kind::Ar)
+        .filter(|f| f.writable() && !f.single() && !matches!(f.kind, Kind::Ar | Kind::Arc))
     {
         let password = if f.password() { "sample" } else { "" };
         let run = || -> Result<()> {

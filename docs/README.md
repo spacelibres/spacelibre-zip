@@ -14,6 +14,25 @@
 
 ## 版本核查
 
+### ARC
+
+[Rust 写入器](../src/archive/arc.rs)参考 [ARC 文件头](https://sources.debian.org/src/arc/5.21q-8/arcs.h/)和[原始压缩流程](https://sources.debian.org/src/arc/5.21q-8/arcpack.c/)。每个文件单独计算 CRC-16/ARC，比较含方法专用头的字节数。同样大小时优先较小的方法编号。
+
+| 级别 | 新增候选 | 数据编码 |
+| --- | --- | --- |
+| 0 | 2 | 直接存储 |
+| 1 | 3 | RLE90 游程 |
+| 6（默认） | 4 | RLE90 后接静态 Huffman，码长超过 16 位时跳过 |
+| 9 | 8、9 | 8 对 RLE90 输出做 9 至 12 位 LZW，9 对原始数据做 9 至 13 位 LZW |
+
+所有级别保留低级别候选。只写文件，文件名主体 1 至 8 字节，可带 1 至 3 字节扩展名。允许 ASCII 字母、数字及 `_-!#$%&'()@^~{}`，另执行通用路径检查。保留大小写，不改名。时间写入 UTC 的 DOS 日期和两秒精度时间，超出年份范围回退至 1980-01-01。每项及中间 RLE 数据上限 256 MiB。压缩时一次暂存一个文件，超过 4 MiB 转到临时文件。读取通过 stuffr 的 ARC 解码器，单项解码可能需要整块内存。方法 5 至 7、10、11、加密和原生多卷未支持。
+
+- `cargo test --locked --release --test arc` 用 unarc-rs 0.8.1 独立解码全部五种输出，比较原始字节，并验证空文件、跨块游程、转义、字典增长、CRC、截断、越界、路径、取消、选择提取和数字分片缺卷。
+- `cargo test --locked --release --lib external_archives` 用固定依赖自带的 store、cpm、crunch、crunch2 和 squashed 五份 ARC 样本对比两个解码器的逐文件输出。
+- Linux 可用 `cargo test --locked --release --test interoperability arc_methods -- --ignored` 调用系统 unar，逐一比较五种编码的提取结果。
+
+### 磁盘镜像及其他格式
+
 [软盘镜像测试](../tests/floppy.rs) 使用 dsk-floppy 0.2.2 交叉解码 MSA、IMD、D88、普通 TD0 和 CQM，并反向检查 MSA 和 D88。[D88 结构说明](https://www.pc98.org/project/doc/d88.html)用于核对磁道偏移和扇区标志。D88 双向测试用独立实现编码的 1440 KiB 2HD 镜像和本项目创建的 720 KiB 2DD 镜像，还覆盖旧磁道表与交错扇区。样本由测试生成。文件系统由 fatfs 写入、unarc-rs 读取。IMD 参考 [ImageDisk 手册第 6 节](https://oldcomputers.dyndns.org/public/pub/manuals/imd.pdf#page=29)。尚未验证真实软驱或复古硬件。
 
 [BinHex 测试](../tests/binhex.rs)使用 binhex-rs 0.1.1 的两份外部 HQX 样本，并由该库独立验证本程序写出的文件。离线供应商目录可通过 `BINHEX_FIXTURES` 指定样本路径。

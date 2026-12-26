@@ -9,6 +9,9 @@ fn main() {
             (Kind::Uue | Kind::Xxe, _) => "encoding",
             (
                 Kind::Wim
+                | Kind::Fat
+                | Kind::Msa
+                | Kind::Imd
                 | Kind::Esd
                 | Kind::Swm
                 | Kind::Squash

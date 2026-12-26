@@ -10,7 +10,7 @@ use std::{
 };
 use zip::{CompressionMethod, ZipWriter, write::SimpleFileOptions};
 
-const ENGINES: &str = "ar atlas-cramfs atlas-fs-core atlas-wim brotli brotli-decompressor bzip2 bzip3-rs cab compcol cpio deflate64 delharc disk-core flate2 fs-squashfs libbz2-rs-sys libmkiso libzstd-bitexact-rs lz4_flex lzf-rust lzfse_rust lzma-rs lzma-rust2 lzxd miniz_oxide ms-compress oxiarc-core oxiarc-lzhuf ppmd-rust rars rust-lzo1x ruzstd salzweg sevenz-rust2 snap stuffit stuffr stuffr-core stuffr-formats tar unarc-rs zip zlib-rs";
+const ENGINES: &str = "ar atlas-cramfs atlas-fs-core atlas-wim brotli brotli-decompressor bzip2 bzip3-rs cab compcol cpio deflate64 delharc disk-core fatfs flate2 fs-squashfs libbz2-rs-sys libmkiso libzstd-bitexact-rs lz4_flex lzf-rust lzfse_rust lzma-rs lzma-rust2 lzxd miniz_oxide ms-compress oxiarc-core oxiarc-lzhuf ppmd-rust rars rust-lzo1x ruzstd salzweg sevenz-rust2 snap stuffit stuffr stuffr-core stuffr-formats tar unarc-rs zip zlib-rs";
 fn main() {
     let result = Command::new("cargo")
         .args([

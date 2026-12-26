@@ -16,7 +16,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libxkbcommon-dev libwayland-dev libgl1-mesa-dev libx11-dev wimtools squashfs-tools util-linux-extra 7zip zip lzop zpaq
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libgl1-mesa-dev libx11-dev wimtools squashfs-tools util-linux-extra 7zip zip lzop zpaq mtools unar
       - name: Install stable Rust
         run: rustup update stable --no-self-update
       - name: Check formatting

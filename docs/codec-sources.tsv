@@ -14,6 +14,7 @@ deflate64	0.1.12	https://github.com/anatawa12/deflate64-rs	MIT	ac6b926516df9c60b
 delharc	0.6.2	https://github.com/royaltm/rust-delharc	MIT OR Apache-2.0	3658b90877f637514897c3dcbd628e0d290bcc7fee551a398b3994ebdc62d51e
 delharc	0.8.0	https://github.com/royaltm/rust-delharc	MIT OR Apache-2.0	9cfdcd2bee8dc367afd9064f3b0849156a4c29fc70d98370dae62773594d04dd
 disk-core	0.3.7	https://github.com/danifunker/rusty-backup	MIT	35c9c09c28efb3f24e0b338cc42794acd5428eea320cb220449705278c0ef05b
+fatfs	0.3.6	https://github.com/rafalh/rust-fatfs	MIT	05669f8e7e2d7badc545c513710f0eba09c2fbef683eb859fd79c46c355048e0
 flate2	1.1.11	https://github.com/rust-lang/flate2-rs	MIT OR Apache-2.0	626d4928326b646e70f65ed36fc7cf9f206bdb68a0019ee7c6b4709da4e084c4
 fs-squashfs	0.3.1	https://github.com/danifunker/rusty-backup	MIT	4141ca27b306058dd9cc994ba5423a25a4b5548666380072c63b8a2f16f971bb
 libbz2-rs-sys	0.2.8	https://github.com/trifectatechfoundation/libbzip2-rs	bzip2-1.0.6	1d7ec35daa100c021d93d843dffb47767f7a042751403fccb254424fb4ba9252

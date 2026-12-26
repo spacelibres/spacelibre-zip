@@ -113,6 +113,16 @@ fn every_writable_suffix_round_trips_over_stdio() {
     assert_eq!(pna["formats"].as_array().unwrap().len(), 1);
     assert_eq!(pna["formats"][0]["profile"]["write"], json!(["deflate"]));
     assert_eq!(pna["formats"][0]["profile"]["solid"], true);
+    for (suffix, key, value) in [
+        ("msa", "write_image_bytes", json!(737280)),
+        ("imd", "write_image_bytes", json!(1474560)),
+        ("img", "filesystem", json!("FAT12")),
+        ("sit", "max_write_name_bytes", json!(31)),
+        ("zpaq", "journaling", json!(false)),
+    ] {
+        let reply = c.ok("archive_formats", json!({"suffix":suffix}));
+        assert_eq!(reply["formats"][0]["profile"][key], value);
+    }
     c.denied(
         "archive_create",
         json!({"inputs":["note.bin"],"output":"bad.zip","solid":true}),

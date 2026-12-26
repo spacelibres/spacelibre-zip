@@ -1,6 +1,7 @@
 mod armor;
 mod blocks;
 mod extended;
+mod floppy;
 mod formats;
 mod images;
 mod pack;

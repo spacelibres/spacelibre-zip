@@ -15,10 +15,14 @@ Use the user's language. Discover the five archive tools on the configured local
 - For similar small files in PNA, `solid: true` shares one Deflate stream when the live profile reports solid support. For frequent single-file access prefer ordinary entries. Solid extraction spools the block to temporary disk. PNA split mode is numbered slicing.
 - If a write times out, check for outputs before any retry. Stop on invalid or missing volumes, unexpected paths, a password requirement or mismatched entries. Keep originals. Password entry is available in the desktop app for supported formats. Never send passwords through MCP.
 
-## Examples
+## Format limits
+
+For IMG, MSA and IMD, check the FAT12 profile. The raw image size includes filesystem overhead. Do not promise that input bytes equal to that size will fit. Only ordinary files and directories are restored. This is not a raw disk cloning tool.
 
 For StuffIt, check the profile. Classic creation requires Mac Roman names up to 31 bytes per component. Report extracted .rsrc sidecars separately. Creating a new SIT does not recombine them. Do not rename inputs silently or promise SITX support.
 For ZPAQ, inspect the live profile. Streaming support does not cover versioned backup journals. Do not infer that a default upstream .zpaq backup can be restored.
+
+## Examples
 
 Create native ZIP64 volumes of 64 MiB with `archive_create`.
 

@@ -139,6 +139,12 @@ impl Workspace {
                     "write_classic":[0,3],"name_encoding":"Mac Roman","max_write_name_bytes":31,
                     "max_fork_bytes":67108864,"resource_fork_suffix":".rsrc","encrypted":false});
             }
+            if matches!(f.kind, Kind::Fat | Kind::Msa | Kind::Imd) {
+                row["profile"] = json!({"filesystem":"FAT12","sector_bytes":512,
+                    "write_image_bytes":if f.kind==Kind::Msa {737280} else {1474560},
+                    "write_sectors_per_track":if f.kind==Kind::Msa {9} else {18},
+                    "write_heads":2, "write_cylinders":80});
+            }
             rows.push(row);
         }
         json!({"version":env!("CARGO_PKG_VERSION"),"allow_write":self.write,"passwords":false,

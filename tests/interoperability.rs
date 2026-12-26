@@ -14,6 +14,35 @@ fn run(cmd: &mut Command) {
     );
 }
 
+#[test]
+#[ignore = "requires mtools and unar"]
+fn classic_formats() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let input = root.join("demo.txt");
+    let data = b"abcab a".repeat(4096);
+    fs::write(&input, &data).unwrap();
+    let p = Progress::default();
+    let img = root.join("test.img");
+    create(std::slice::from_ref(&input), &img, 6, "", &p).unwrap();
+    let copy = root.join("copied.txt");
+    run(Command::new("mcopy")
+        .arg("-i")
+        .arg(&img)
+        .arg("::demo.txt")
+        .arg(&copy));
+    assert!(fs::read(copy).unwrap() == data);
+    let sit = root.join("test.sit");
+    create(&[input], &sit, 6, "", &p).unwrap();
+    let extracted = root.join("outside");
+    fs::create_dir(&extracted).unwrap();
+    run(Command::new("unar")
+        .args(["-D", "-o"])
+        .arg(&extracted)
+        .arg(sit));
+    assert!(fs::read(extracted.join("demo.txt")).unwrap() == data);
+}
+
 fn check_files(path: &Path, data: &[u8]) {
     assert!(fs::read(path.join("text.txt")).unwrap() == data);
     assert!(fs::read(path.join("copy.bin")).unwrap() == data);

@@ -138,6 +138,10 @@ pub(super) fn visit(
         }
 
         Kind::Legacy => legacy(file, path, password, p, mode)?,
+        Kind::Fat | Kind::Msa | Kind::Imd => {
+            let disk = floppy::decode(file, fmt.kind, p)?;
+            legacy(disk, &path.with_extension("img"), password, p, mode)?;
+        }
         Kind::Cab => {
             let mut cabinet = cab::Cabinet::new(BufReader::new(file))?;
             let entries: Vec<_> = cabinet

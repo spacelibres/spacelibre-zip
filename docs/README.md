@@ -4,13 +4,15 @@
 
 | 文件 | 回答的问题 | 本次范围 |
 | --- | --- | --- |
-| [formats.tsv](formats.tsv) | 当前桌面应用能执行哪些操作 | 59 个基础格式、32 个组合，含归档、镜像、单文件流和编码。别名不重复计数 |
-| [codec-sources.tsv](codec-sources.tsv) | 实际使用了哪些压缩、容器和文件系统库 | 44 个 Rust crate，包含不同版本共 51 份源码包。列出项目地址、版本、许可证表达式和 SHA-256 |
+| [formats.tsv](formats.tsv) | 当前桌面应用能执行哪些操作 | 61 个基础格式、32 个组合，含归档、镜像、单文件流和编码。别名不重复计数 |
+| [codec-sources.tsv](codec-sources.tsv) | 实际使用了哪些压缩、容器和文件系统库 | 45 个 Rust crate，包含不同版本共 52 份源码包。列出项目地址、版本、许可证表达式和 SHA-256 |
 | [github-candidates.tsv](github-candidates.tsv) | 有哪些仓库值得进一步筛选 | GitHub 搜索结果去重后 1,897 个候选，其中主语言为 Rust 的有 1,594 个 |
 
 应用可读写范围以[格式说明](../README.md#格式清单)和[代码注册表](../src/archive/formats.rs)为准。矩阵中的 test 表示可以尝试读完并执行该格式可用的校验。没有校验码的流无法保证发现所有错误。
 
 ## 版本核查
+
+[软盘镜像测试](../tests/floppy.rs) 使用 dsk-floppy 0.2.2 交叉解码 MSA、IMD，并反向检查 MSA。文件系统由 fatfs 写入、unarc-rs 读取。IMD 参考 [ImageDisk 手册第 6 节](https://oldcomputers.dyndns.org/public/pub/manuals/imd.pdf#page=29)。尚未验证真实软驱或复古硬件。
 
 [StuffIt 测试](../tests/stuffit.rs) 使用 stuffit 0.4.2 源码包内的 SIT5 方法 0、13 和经典方法 3 样本。另测双分支、头校验、损坏后清理及第三方解码。其他方法仍需扩大样本覆盖。
 

@@ -1,0 +1,1898 @@
+repository	language	github_spdx	archived	query_numbers
+https://github.com/000nico/tango-packer	Rust	Unlicense	false	1
+https://github.com/05Narwhal/atlas-archive	Rust	Apache-2.0	false	2
+https://github.com/05Narwhal/atlas-btrfs	Rust	MPL-2.0	false	14
+https://github.com/05Narwhal/atlas-dmg	Rust	MPL-2.0	false	13
+https://github.com/05Narwhal/atlas-erofs	Rust	Apache-2.0	false	13
+https://github.com/05Narwhal/atlas-squashfs	Rust	Apache-2.0	false	1,13,14,16
+https://github.com/0Eure0/paper-ball	Rust	MIT	false	1,2
+https://github.com/0x307/erand-stream	Rust	Apache-2.0	false	2
+https://github.com/0x7d8/ataf	Rust	MIT	false	7
+https://github.com/0x7d8/itaf	Rust	MIT	false	7
+https://github.com/101arrowz/fflate	TypeScript	MIT	false	9
+https://github.com/1024Adam/ARCompression	C		true	11
+https://github.com/1250759846qq/compressO-rebuild	Rust	AGPL-3.0	false	1
+https://github.com/1999AZZAR/lazarus	Rust	MIT	false	1,13
+https://github.com/1ceduu/Encrypted-File-Compressor	Rust		false	20
+https://github.com/265866/mirrorwatch	Rust	Apache-2.0	false	2
+https://github.com/34dipity/libarchive_oxide	Rust	Apache-2.0	false	1,2
+https://github.com/416rehman/Lighter	Rust	Apache-2.0	false	1
+https://github.com/47-Cloud/hevcpress	Rust	Apache-2.0	false	1
+https://github.com/4skl/farxplus	Rust		false	2
+https://github.com/5NN599/PocketBox	Python	MIT	false	10
+https://github.com/5ymph0en1x/Aurea	Rust	MIT	false	6
+https://github.com/6hundred9/rust-folder_locker	Rust	NOASSERTION	false	1,2
+https://github.com/8b-is/kompress-super-ultra	Rust		true	1
+https://github.com/8b-is/marqant	Rust	MIT	false	1
+https://github.com/8b-is/smart-tree	Rust	MIT	false	1
+https://github.com/8b-is/wupz	Rust	AGPL-3.0	true	1
+https://github.com/A5omics/logpack	Rust	MIT	false	1
+https://github.com/AC9892/PSX-Disc-File-Compressor	Rust	GPL-3.0	false	1
+https://github.com/ADroidCoder/ZipTree	Rust	Apache-2.0	false	19,20
+https://github.com/AGejr/rust_huffman_compression	Rust		false	3
+https://github.com/ALCOMD/ALCOMD3-v3-legacy	Rust	AGPL-3.0	false	2
+https://github.com/ANSSI-FR/MLA	Rust	LGPL-3.0	false	1,7
+https://github.com/AOSC-Dev/aosc-archive	Rust	MIT	false	2
+https://github.com/AOSC-Dev/unsquashfs-wrapper	Rust	MIT	false	16
+https://github.com/ARM-software/astc-encoder	C++	Apache-2.0	false	9
+https://github.com/AaryanSinghChauhan09/SigmaOS-appimage	Rust	NOASSERTION	false	16
+https://github.com/AaryanSinghChauhan09/SigmaOS-archive	Rust	GPL-3.0	false	8
+https://github.com/AaryanSinghChauhan09/SigmaOS-cpio	Rust	GPL-3.0	false	7
+https://github.com/AaryanSinghChauhan09/SigmaOS-gnu-xz	Rust	NOASSERTION	false	13
+https://github.com/AbhijitDoesCoding/Lumina	C++	MIT	false	11
+https://github.com/Achno/gowall	Go	MIT	false	9
+https://github.com/AdarshJ173/laconic	Rust	Apache-2.0	false	6
+https://github.com/Aegisulf/LycanZip	C++	MIT	false	12
+https://github.com/Aggyfireproof735/git-time-machine	Rust	MIT	false	2
+https://github.com/AidanSun05/cmprs	Rust	MIT	true	1
+https://github.com/Aiotil/agenticarchivist	Rust	Apache-2.0	false	2
+https://github.com/Alarez777/Ouch-Decompress-Gui	Rust	MIT	false	8
+https://github.com/Alexhuszagh/numpress	Rust	Apache-2.0	false	1
+https://github.com/Alpinnnn/compressi.ty	Rust	NOASSERTION	false	1
+https://github.com/AlthafTM/dropflip	Rust	MIT	false	11
+https://github.com/Amaan9136/multimedia-lossless-compressor	Python		false	11
+https://github.com/Amitminer/EncryptX	Rust	MIT	true	1
+https://github.com/AnthropicBots/compressor	Go	MIT	false	11
+https://github.com/AntoineJT/the-weird-archiver	Rust		false	7
+https://github.com/Antony-hash512/Zero-Kelvin	Rust	GPL-3.0	false	16
+https://github.com/Appgea/kural-fast	Rust	Apache-2.0	false	1,6
+https://github.com/AraumiTO/tara	Rust	Apache-2.0	false	7
+https://github.com/ArchiveTeam/WebArchiver	Python		false	12
+https://github.com/Ardelyo/repomd	Rust	MIT	false	1
+https://github.com/Arehmanali/File-Compression-Tool-using-Huffman-Coding-Algorithm	C#		false	11
+https://github.com/Arsh-Rana/Halfway	Rust	NOASSERTION	false	1,2,20
+https://github.com/ArtifactRepository/arx	Rust	GPL-2.0	false	2
+https://github.com/ArturCharylo/Cryptono-zip	Rust	MIT	false	3
+https://github.com/AshishYUO/huffman-compression	C++		false	11
+https://github.com/Avarok-Cybersecurity/zstd-rs	Rust	Apache-2.0	false	1,3,4
+https://github.com/AybarsBarut/PLAQ	Rust	Apache-2.0	false	3,6
+https://github.com/Azazel-Labs/mipple	Rust	MIT-0	false	1
+https://github.com/AzusaOS/apkgrs	Rust	MIT	false	16
+https://github.com/BErrybearl/XArchive	Rust	NOASSERTION	false	2
+https://github.com/BITIW/eu	Rust	MIT	false	7
+https://github.com/BLAXK3/Zstd-File-Compressor	Java	Apache-2.0	false	11
+https://github.com/BR1JM0H4N/zip2share	Java	NOASSERTION	false	11
+https://github.com/BalashankarMc/rip-xz	Rust	Apache-2.0	false	13
+https://github.com/Barogthor/mpq-rs		MIT	false	8
+https://github.com/BarrelKnight/raas	Rust		false	2
+https://github.com/BasistaMatej/unarchiver	Rust		false	19,20
+https://github.com/BatchRouter/ZipWiz	Rust	Apache-2.0	false	1,5,11,12,13
+https://github.com/Baymax005/Bayzip	Rust	MIT	false	1,5
+https://github.com/BeanTheLima/OptiRAR-2.0	Rust	MIT	false	8,19
+https://github.com/Beetgreenccompiler763/salsyx	Rust	MIT	false	2
+https://github.com/Belal-ElKhayat/infinity-archiver	Rust	MIT	false	7,8,20
+https://github.com/BenWiederhake/splaycompress	Rust	MIT	false	1
+https://github.com/Bendi11/archive	Rust		false	7
+https://github.com/Bernardozomer/rle-rs	Rust	GPL-3.0	false	1
+https://github.com/BinMist/plico	Rust	MIT	false	1
+https://github.com/BinomialLLC/basis_universal	C++	Apache-2.0	false	9
+https://github.com/Blackfall-Labs/cartridge-rs	Rust	Apache-2.0	false	1,2,7
+https://github.com/BlizzardBlast/siltmark	Rust	MIT	false	1
+https://github.com/Blosc/c-blosc	C	NOASSERTION	false	9
+https://github.com/Bonstra/tropico5-hpk-unpacker	Rust		false	7
+https://github.com/Brutus1066/verify-archive	Rust	Apache-2.0	false	2
+https://github.com/Bta3IT/bta3it	HTML		false	11
+https://github.com/Builder-rust/Rove	Rust	MIT	false	19,20
+https://github.com/Bulat-Ziganshin/FA	Lua		false	12
+https://github.com/BurntPizza/bzip2-rs	Rust	Apache-2.0	false	17
+https://github.com/BurntToasters/Zinnia	Rust	MPL-2.0	false	5
+https://github.com/ByteBudda/auraarc	Rust	NOASSERTION	false	5,13
+https://github.com/CN-Technology/cnz	Rust	Apache-2.0	false	7,19,20
+https://github.com/CN6/zipnest	Rust	MIT	false	1
+https://github.com/CV-souryu/RakNetZip	Rust	Apache-2.0	false	1
+https://github.com/CaddyGlow/ms-compress	Rust		false	6
+https://github.com/CalebQ42/squashfs-rust	Rust	MIT	false	16
+https://github.com/CalvinQin/SuperRClick	Swift	MIT	false	11
+https://github.com/Camponotus-vagus/Squeeze7z	Swift	MIT	false	11
+https://github.com/CanReader/ZipRS	Rust	MIT	false	1
+https://github.com/CarlosZ16420/hamster-archiver	JavaScript	MIT	false	12
+https://github.com/CasualX/pak	Rust	MIT	false	7
+https://github.com/CasualX/paks	Rust	MIT	false	7
+https://github.com/Catetus/catetus	Rust	NOASSERTION	false	1
+https://github.com/CblP3000/mc-chunk-bench	Rust	MIT	false	1,6
+https://github.com/Cedricnator/rsfilerar	Rust		false	19
+https://github.com/ChanTsune/Portable-Network-Archive	Rust	Apache-2.0	false	1,2,7,10
+https://github.com/Charon89/litepack	Rust	Apache-2.0	false	7
+https://github.com/ChetanXpro/Compression-Cli-Tool	Rust	MIT	false	1
+https://github.com/Chilfish/Weibo-archiver	TypeScript	Apache-2.0	false	12
+https://github.com/Chinmay-Mahajan/Crust---A-Rust-Based-Basic-Archiver-	Rust		false	7
+https://github.com/Chiron-Courseworks/COW	Rust	AGPL-3.0	false	1
+https://github.com/ChrisLundquist/libpz	Rust		false	6
+https://github.com/ChristianBeilschmidt/rar-to-zip	Rust	Apache-2.0	false	19
+https://github.com/ChristianLemer/nu_plugin_zip	Rust	MIT	false	2
+https://github.com/ClementNerma/BAF	Rust		false	7
+https://github.com/Clickin/CBXShell-rs	Rust	NOASSERTION	false	19,20
+https://github.com/ClimbPath/gpxm	Rust	NOASSERTION	false	1
+https://github.com/ClimberPropagate/gemini-storybook-downloader	Rust		false	7,8
+https://github.com/CodeDead/compressr-app	Rust	GPL-3.0	false	1
+https://github.com/CoderHenry66/WAVideoBox	Objective-C	Apache-2.0	false	9
+https://github.com/Combo819/social-media-archiver	TypeScript	MIT	false	12
+https://github.com/ComunidadAylas/PackSquash	Rust	AGPL-3.0	false	1,9
+https://github.com/CorentinB/YouTube-MA	Go	GPL-3.0	false	12
+https://github.com/CryShana/CryArchiver	Rust		false	1
+https://github.com/Crysis-X/huffman	Rust		false	3
+https://github.com/CubesAndCubes/gob-archive	Rust	Apache-2.0	false	5,7
+https://github.com/CubesAndCubes/gob-rs	Rust	Apache-2.0	false	7
+https://github.com/Curiva-Inc/bzip2-rs	Rust	NOASSERTION	false	17
+https://github.com/Curtail-Inc/zlib-curtail	Rust	NOASSERTION	false	1
+https://github.com/Cyan4973/FiniteStateEntropy	C	BSD-2-Clause	false	9
+https://github.com/Cyber-Sec-Space/zdefuser	Rust	AGPL-3.0	false	8,19,20
+https://github.com/Cyborgnetical/cartridge-rs		Apache-2.0	false	7
+https://github.com/DCsunset/snapshotfs	Rust	AGPL-3.0	false	2
+https://github.com/DO-SAY-GO/tdf	JavaScript	NOASSERTION	false	12
+https://github.com/DOSuzer/rust-cli-archiver	Rust	MIT	false	19,20
+https://github.com/DakshVerma11/fileyy	Rust	NOASSERTION	false	1
+https://github.com/DavidLee18/DArc	Rust	GPL-3.0	false	1,4
+https://github.com/DawnHisom3ru/DawnBundle	Rust	GPL-3.0	false	7
+https://github.com/Deathemonic/BA-AX	Rust		false	8
+https://github.com/DebRC/Huffmann-File-Compressor	JavaScript	MIT	false	11
+https://github.com/DeciSym/rdf2hdt	Rust	BSD-3-Clause	false	1
+https://github.com/DelftThreatIntelligenceLab/pzip	Rust	Apache-2.0	false	1
+https://github.com/Deniskore/spz-rs	Rust		true	1
+https://github.com/Developer1010x/open-presser	Rust	MIT	false	1,3
+https://github.com/DevwithAnTic/xfmt	Rust	Apache-2.0	false	1,20
+https://github.com/DimaLev4enko/.37	Rust	GPL-3.0	false	1,6
+https://github.com/DipInCheese/amber	Rust	GPL-3.0	false	7
+https://github.com/Dirout/larz	Rust	AGPL-3.0	false	1,2,4,5
+https://github.com/Dividetipatch/youtube-dlp-video-downloader	Rust	NOASSERTION	false	7,8
+https://github.com/DotLineNano/dolin-don	Rust	BSD-3-Clause	false	7
+https://github.com/DoumanAsh/compu	Rust	BSL-1.0	false	1
+https://github.com/DpoBoceka/FramePrism	Rust	MIT	false	6
+https://github.com/Dr-Emann/rust-squash-sys	Rust	Apache-2.0	false	1
+https://github.com/Dr-Emann/squashfs-rs	Rust		true	16
+https://github.com/Dr3ladwyn/supazip	Rust	Apache-2.0	false	20
+https://github.com/Dreamport-Modules/dreamport-module-unityfs	Rust	NOASSERTION	false	13
+https://github.com/Drew-Chase/lzma_tarball	Rust	GPL-3.0	false	13
+https://github.com/DylanCosto/lrsqueeze	Rust	MIT	false	1
+https://github.com/DylanCosto/zflate	Rust	MIT	false	1,4,6
+https://github.com/DyskLab/dyskrar	Rust	MIT	false	5,19,20
+https://github.com/EMUMUI/victory-lowram-archive	Rust	GPL-3.0	false	2
+https://github.com/EON-Extensible-Open-Network/eon-zip-app	Rust	GPL-3.0	false	1,5,8,20
+https://github.com/EON-Extensible-Open-Network/eon-zip-core	Rust	GPL-3.0	false	1,5
+https://github.com/EX-CT/history	Rust		false	2
+https://github.com/Earu/gm_zip	Rust	MIT	true	2
+https://github.com/Ehrippura/pfs-util	Rust	MIT	false	2
+https://github.com/EitrLicht/lau-bigfun-rs	Rust	MIT	false	2
+https://github.com/Elijah-McLellan/TailBurrow	Rust	MIT	false	5
+https://github.com/Elskom/Els_kom_new	C#	MIT	false	11
+https://github.com/EmberGuild-Labs/embr	Rust		false	1,2
+https://github.com/EngineersBox/ChunkyLogs	Rust		false	1
+https://github.com/Eoin-McMahon/huffman-coding	Rust		true	1,3
+https://github.com/EpicDomi/xwa-tool	Rust	Unlicense	false	7
+https://github.com/ErdemOzgen/crg	Rust	Apache-2.0	false	1
+https://github.com/ErisLoona/Manga-Library-Manager	C#	GPL-3.0	false	12
+https://github.com/ErkiAnd/detour	Rust		false	1
+https://github.com/EthernalFire58/parabz2	Rust	NOASSERTION	false	1
+https://github.com/Evelynn226/GlassZip	Rust	GPL-3.0	false	1
+https://github.com/Exiua/NicheImageRipper	C#	MIT	false	12
+https://github.com/Exotic209093/tenfold	Rust	MIT	false	1
+https://github.com/F0903/twitch_archiver	Rust	GPL-2.0	false	2
+https://github.com/F0903/twitch_archiver_cli	Rust	GPL-2.0	false	2
+https://github.com/F1nnD3v/squishdb	Rust	MIT	false	1
+https://github.com/FBemf/squash	Rust		false	17
+https://github.com/Fazl51/lj-obsidian-archiver	Rust	MIT	false	5
+https://github.com/FelixMiddelhoff/spillgate-rust	Rust	MIT	false	4
+https://github.com/Ferki-git-creator/fsp	HTML	LGPL-3.0	false	11
+https://github.com/FirasLatrech/feather	Rust	MIT	false	1
+https://github.com/FlashpointProject/FPA-Rust	Rust	MIT	false	2
+https://github.com/FoxidogYT/ZJSC-Official	Rust	AGPL-3.0	false	1
+https://github.com/FractalFir/tmf	Rust	MIT	false	1
+https://github.com/Freaky/Compactor	Rust	MIT	false	1,9
+https://github.com/Frostbyrne/decoder-conformance	Rust	NOASSERTION	false	1,13
+https://github.com/FrostyHitoshura/woxar	Rust	MIT	false	2
+https://github.com/Fulcrum007/oxide-archive	Rust	Apache-2.0	false	1,2,7
+https://github.com/Fuzen777/Hodoku	Rust	MIT	false	19,20
+https://github.com/GGabi/k2_tree	Rust	MIT	false	1
+https://github.com/GHSFS/firm-carver	Rust	Apache-2.0	false	16
+https://github.com/GPUOpen-Tools/compressonator	C++		false	9
+https://github.com/GabrielMajeri/block-compression-rs	Rust	NOASSERTION	true	1
+https://github.com/GareBear99/Arc-RAR	Rust	MIT	false	19
+https://github.com/GavBog/aea-tools	Rust	Apache-2.0	false	2
+https://github.com/GeiserX/archive-tg-mcp	Rust	GPL-3.0	false	2
+https://github.com/Gemorroj/Archive7z	PHP	LGPL-3.0	false	12
+https://github.com/GerritsenQuantOffices/GQODB	Rust	Apache-2.0	false	1,6
+https://github.com/GhoshSrinjoy/vegg	Rust	NOASSERTION	false	1
+https://github.com/GiovanniBot/pdfpack	Rust	Apache-2.0	false	1
+https://github.com/GmCat-dev/purrzip	Rust	AGPL-3.0	false	1,2,19,20
+https://github.com/GomuDevelopers/fileziler	Rust		false	1,4
+https://github.com/Gourav-334/Tosbit	C	Apache-2.0	false	11
+https://github.com/Grimegod/Key-ARCA	HTML	NOASSERTION	false	11
+https://github.com/Grimpy101/bvp-tools	Rust		false	1
+https://github.com/Guap-Codes/rs-zip	Rust	MIT	false	7,13
+https://github.com/GuillemCastro/unarchive	Rust	Apache-2.0	false	2,7
+https://github.com/GustavoHdezH/Hydra-Rapute	Rust		false	7
+https://github.com/HeavenVolkoff/mview-rs	Rust	MIT	false	8
+https://github.com/Henglie/Evihcra	C++	Apache-2.0	false	9,12
+https://github.com/HesamAhadi/DASR	Rust	MIT	false	1
+https://github.com/HighpassStudio/arcx	Rust	Apache-2.0	false	7
+https://github.com/HrZizi/gpack	C#	MIT	false	10
+https://github.com/HusX99/crushgrid	Rust	MIT	false	1
+https://github.com/HuskHoard/HuskHoard	Rust	AGPL-3.0	false	2
+https://github.com/HybridEidolon/rust-ages-prs	Rust	Apache-2.0	false	1
+https://github.com/Hyphonical/Jez	Rust	AGPL-3.0	false	1
+https://github.com/IRedDragonICY/compactrs	Rust	MIT	false	1
+https://github.com/ITP-Adieum/dandi	Rust	GPL-3.0	false	5,19,20
+https://github.com/IamMikeHelsel/sediment	Rust	MIT	false	2
+https://github.com/Ignalina/znippy	Rust	MIT	true	2
+https://github.com/IkEr0228/Archi	Rust	MIT	false	19,20
+https://github.com/ImGajeed76/ndelta	Rust	MIT	false	1
+https://github.com/Indifference-Project/Qzone-Archive	Rust	GPL-3.0	true	2
+https://github.com/InsultingPros/KFRedirectTool	Rust	GPL-3.0	false	1,4
+https://github.com/IntellsGamer/RustRAR	Rust	NOASSERTION	false	19
+https://github.com/InterDigitalInc/CompressAI	Python	BSD-3-Clause-Clear	false	9
+https://github.com/IridiumIO/CompactGUI	Visual Basic .NET	GPL-3.0	false	9
+https://github.com/Ismail-elkorchi/dir-archiver	JavaScript	MIT	false	12
+https://github.com/ItsGamerik/get-img	Rust	MIT	true	2
+https://github.com/ItsLouan/VK-Archive	Rust	MIT	false	5
+https://github.com/IvanBBaev/tokfold	Rust	Apache-2.0	false	1
+https://github.com/JMARyA/qz	Rust		false	7
+https://github.com/JMS1717/8mb.local	Python	NOASSERTION	false	9
+https://github.com/JacekSklod/archiver-fltk	Rust	NOASSERTION	false	19,20
+https://github.com/JackDanger/aeszippy	Rust	Zlib	false	20
+https://github.com/JackDanger/bzippy2	Rust	Zlib	false	17
+https://github.com/JackDanger/deltazippy	Rust	Zlib	false	20
+https://github.com/JackDanger/lazippy	Rust	Zlib	false	13
+https://github.com/JackKelly/light-speed-io	Rust	MIT	false	1
+https://github.com/Jakeelamb/orbweaver	Rust		false	1
+https://github.com/Jamshed-develop/SRX	Rust	GPL-3.0	false	7
+https://github.com/JanNeuendorf/zipurat	Rust	MIT	false	7
+https://github.com/Janne252/essence-archive-viewer	C#		true	10
+https://github.com/Jannis241/encoding-algs	Rust	MIT	false	1
+https://github.com/JaskRendix/nifti-chunk-codec	Rust	BSD-3-Clause	false	1,6
+https://github.com/JayD108/DiskRoot	Rust	Apache-2.0	false	1
+https://github.com/JayXon/Leanify	C++	MIT	false	9
+https://github.com/Jayslen/huffman-coding-rs	Rust		false	1
+https://github.com/Jeakitor/BitWeave	Rust	Apache-2.0	false	7
+https://github.com/JerryChaox/compactd	Rust	MIT	false	1
+https://github.com/JidouGhost-TL/lzma-sdk-enc-rs	Rust	Apache-2.0	false	13
+https://github.com/JidouGhost-TL/lzo1x-999-rs	Rust	Apache-2.0	false	14
+https://github.com/JoaoPauloSPloger/Python-File-Compressor	Python	Apache-2.0	false	11
+https://github.com/JoergDF/cryptcrypt	Rust	Apache-2.0	false	1,2
+https://github.com/JoeyKhd/arc-unpacker	Rust	Apache-2.0	false	4
+https://github.com/JojiiOfficial/CompressedVec	Rust	GPL-3.0	false	1
+https://github.com/JosephPrichard/zip	Rust		false	7
+https://github.com/JoshAtticus/Compressor	Kotlin	MIT	false	9
+https://github.com/JoshuaMichaelHanson/rusty-zipper-v1	Rust		false	7
+https://github.com/JoyMoe/archiver-rs	Rust	MIT	false	7
+https://github.com/JuanPardos/rust-jxl	Rust		false	1
+https://github.com/JumpJets/boosty_archiver	Python	MIT	false	12
+https://github.com/JurajCukan/fileslim-sdk	TypeScript	MIT	false	11
+https://github.com/JustNak/RusticGU	Rust	MIT	false	1
+https://github.com/K-C-DaCosta/adhoc_audio	Rust		false	1,6
+https://github.com/KG32/dive-deco	Rust	MIT	false	4
+https://github.com/KSXGitHub/tree-to-archive	Rust	MIT	false	2
+https://github.com/Kalmarv/anvil-formats	Rust	GPL-3.0	false	7
+https://github.com/Kalmarv/forzatech-formats	Rust	GPL-3.0	false	7
+https://github.com/Kalmarv/primase-foundations	Rust	GPL-3.0	false	1,6,14
+https://github.com/Kamionn/zippypack	Rust	MIT	false	1,5
+https://github.com/KarpelesLab/compcol	Rust	MIT	false	1,4,6,13
+https://github.com/KarpelesLab/erigon-seg	Rust	MIT	false	4
+https://github.com/KarpelesLab/fstool	Rust	MIT	false	7
+https://github.com/KarpelesLab/minlz-rs	Rust	BSD-3-Clause	false	1,4,6
+https://github.com/Kasesiki/rezip	Rust		false	20
+https://github.com/Kavya-op/TrimExtract	Rust	NOASSERTION	false	8
+https://github.com/Kazooki123/cdrip.rs	Rust	MIT	false	2
+https://github.com/KemonoElite/cosmic-archive-utility	Rust	GPL-3.0	false	19,20
+https://github.com/KennethJefferson/ccg_app_rust_archive_extractor	Rust		false	8,19,20
+https://github.com/Khenziii/asmda	Rust	GPL-3.0	true	2
+https://github.com/KillingSpark/zstd-rs	Rust	MIT	false	1,4
+https://github.com/Kissshot-2003/THzip-SpellArchive	Rust	MIT	false	1,2,19,20
+https://github.com/Koh0920/sync-rs	Rust		false	7
+https://github.com/Kolya62/Raxel	Rust	GPL-3.0	false	2,19
+https://github.com/Kolya62/rarust	Rust	Apache-2.0	false	2,4,19
+https://github.com/KonScanner/triodion	Rust	Apache-2.0	false	1
+https://github.com/KsmBl/failBrauwser	Rust	GPL-3.0	false	1,20
+https://github.com/KuroLabs/stegcloak	JavaScript	NOASSERTION	false	9
+https://github.com/L-at-nnes/moodle-video-bulk-downloader	Rust	MIT	false	2
+https://github.com/LDeakin/rust_snappy_src	Rust	Apache-2.0	false	1
+https://github.com/LRGEX/Compress	Rust	NOASSERTION	false	1,2,19,20
+https://github.com/LUOaini1213/civil-buddy-workbench	Rust		true	2
+https://github.com/La2o/QuarkFold	Rust	NOASSERTION	false	7
+https://github.com/Laksii-fr/FlowZip	Rust	GPL-3.0	false	2,19,20
+https://github.com/LambdaEd1th/dzip-tools	Rust	AGPL-3.0	false	1,2
+https://github.com/LambdaEd1th/ed1ths-pvz-toolkit	Rust	AGPL-3.0	false	7
+https://github.com/LangerSword/kolma	C++	MIT	false	10
+https://github.com/LastPlayerTR/gmod-lzma-rs	Rust		false	13
+https://github.com/Latias94/prepose	Rust	NOASSERTION	false	1
+https://github.com/Latka-Industries/zahirscan	Rust	Apache-2.0	false	1
+https://github.com/LeTrollologist/vpack-archiver	Rust	NOASSERTION	true	1,5
+https://github.com/LeadRDRK/ZPack	C	Zlib	false	12
+https://github.com/LeagueToolkit/ltk-tex-utils	Rust		false	1
+https://github.com/LempereurTom/hatchling	Rust	Apache-2.0	false	1,19,20
+https://github.com/Leon406/ToolsFx	Kotlin	ISC	false	9
+https://github.com/LeonardoPizzoquero/dejalog	Rust	MIT	false	1
+https://github.com/LeonardoPizzoquero/leancell	Rust	MIT	false	1
+https://github.com/LeonardoPizzoquero/reparquet	Rust	MIT	false	1
+https://github.com/Lepidopteran/cat-nipa	Rust	MIT	false	8
+https://github.com/Lepidopteran/tomo-paint-converter	Rust	GPL-3.0	false	1
+https://github.com/LevitateOS/leviso	Rust	Apache-2.0	false	16
+https://github.com/LevitateOS/recstrap	Rust	Apache-2.0	false	16
+https://github.com/Lexylent/nxz-studio	Rust	MIT	false	1,5
+https://github.com/LibRapid/LibRapidRust	Rust	MIT	false	1
+https://github.com/LilDosto/LD-Converter	Rust	MIT	false	7
+https://github.com/Liona-orph/basalt	Rust	Apache-2.0	false	1
+https://github.com/LoadedLLMdev/LoadedLLM	Rust	MIT	false	1
+https://github.com/Lonami/lzxd	Rust	Apache-2.0	true	4
+https://github.com/LucaDillenburg/File-Compression	Java	BSD-3-Clause	false	11
+https://github.com/LucasEsposito/UTN-Practice-AlgorithmsAndDataStructures	C++		false	11
+https://github.com/LuisMorenoSerrano/Rust	Rust		false	6
+https://github.com/LukasHuth/Oxidendron	Rust	MIT	false	1
+https://github.com/LumaRay/test-compressors	Rust		false	1
+https://github.com/Lumither/ray-tracing-rs	Rust		false	7
+https://github.com/Lymphatus/caesium-clt	Rust	NOASSERTION	false	1
+https://github.com/Lymphatus/caesium-image-compressor	C++	GPL-3.0	false	9
+https://github.com/Lymphatus/libcaesium	Rust	Apache-2.0	false	1
+https://github.com/Lzebulon/Lzos	Rust		false	14
+https://github.com/M-Compressors/mbrotli	Rust	Apache-2.0	false	1,3
+https://github.com/M-Compressors/mopenzl	Rust	Apache-2.0	false	1,3,4
+https://github.com/M-Compressors/mzstd	Rust	Apache-2.0	false	1,4
+https://github.com/M-Compressors/ngx_mbrotli	Rust	MIT	false	1
+https://github.com/M-Compressors/ngx_mzstd	Rust	MIT	false	1
+https://github.com/M2Team/NanaZip	C++	NOASSERTION	false	11
+https://github.com/M3rcena/Udeler-Reborn	Rust	MIT	false	5,12
+https://github.com/MAE664128/demo_web_zip_wasm	Rust		false	7
+https://github.com/MCDFsteve/evihcra-bern	Rust	Apache-2.0	false	2
+https://github.com/MCOfficer/zip-extract	Rust	MIT	true	1
+https://github.com/Ma-Lab-Berkeley/CRATE	Python	MIT	false	9
+https://github.com/MacPacker/MacPacker	Swift	GPL-3.0	false	9,12
+https://github.com/Macdu/squashfs_reader	Rust	Apache-2.0	false	7,16
+https://github.com/Macitron/ungelify-rs	Rust	MIT	false	7,8
+https://github.com/Magnetesim/oodle-lzh	Rust	Apache-2.0	false	4
+https://github.com/Maix0/klu	Rust		false	7
+https://github.com/Majored/rs-async-zip	Rust	MIT	false	2
+https://github.com/Manan-Khanna05/zipagent	Rust	Apache-2.0	false	2,19,20
+https://github.com/Manered/upflow	Rust	GPL-3.0	false	1
+https://github.com/MarcoPon/SeqBox	Python	MIT	false	12
+https://github.com/Marduk4all/tiu-compressed-pdf	Rust	Apache-2.0	false	1
+https://github.com/MarkJr94/bzip2rs	Rust	MIT	false	17
+https://github.com/Matheus-Souza-Rozendo/Compactador_de_arquivos.txt	C++	MIT	false	11
+https://github.com/MatilyLabs/MaxRAR	Rust	Apache-2.0	false	11,19,20
+https://github.com/MayurDeshmukh10/Text-File-Compression-using-Huffman-Algorithm	C++		false	11
+https://github.com/McBrosa/meshwave	Rust	MIT	false	6
+https://github.com/Megumiiiiii/kikura	Rust	AGPL-3.0	false	2
+https://github.com/Michael-Maged1/MickeyRAR	Rust	MIT	false	1,19
+https://github.com/Mid-D-Man/DixScript-Rust	Rust	MIT	false	1
+https://github.com/Mid-D-Man/mpx	Rust	NOASSERTION	false	1,6
+https://github.com/Miesvanderlippe/zed-extension-mirror	Rust		false	2
+https://github.com/MikeDre/squish	Rust		false	1
+https://github.com/Modding-Forge/bethkit	Rust	Apache-2.0	false	7
+https://github.com/Mohdar1277/engram-cli	Rust		false	2
+https://github.com/MoreDelay/cbz_in	Rust		false	7
+https://github.com/MrDwarf7/archive_me_plz	Rust	Apache-2.0	false	1
+https://github.com/Mrparam07/File-Compression	Java		false	11
+https://github.com/Muslix/agentar	Rust	Apache-2.0	false	1
+https://github.com/MystenLabs/truncator	Rust	Apache-2.0	false	1
+https://github.com/NOCLUTCHNOOB/Zip-stream	Rust	Apache-2.0	false	2,19,20
+https://github.com/Nadizin/XCompactor	Rust	MIT	false	1
+https://github.com/NamelessSaint8/cratezip	Rust	Apache-2.0	false	19,20
+https://github.com/NarukamiTO/tara	Rust	Apache-2.0	false	7
+https://github.com/Neckermen/BSL	Rust		false	1
+https://github.com/NehalH/Raisin	Python		false	11
+https://github.com/NelikKKL/Akrile	Rust	MIT	false	7
+https://github.com/NicMcPhee/ice-repos	Rust	MIT	false	5
+https://github.com/NicholasDawson/ArchiverForGooglePhotos	Python	GPL-3.0	true	12
+https://github.com/Nikita56792/kraken	Rust	Apache-2.0	false	1
+https://github.com/NikolaOgnjenovic/NoSQLDB	Rust	GPL-3.0	false	1
+https://github.com/Nimoo27/BunnyZip	Rust		false	2
+https://github.com/Ninka-Rex/Sloot	Rust	MPL-2.0	false	11
+https://github.com/Norost/nrfs	Rust	MIT	false	1
+https://github.com/Nox-02/txtCompress	Rust	MIT	false	1
+https://github.com/NoxelLab/DyRust	Rust	NOASSERTION	false	1
+https://github.com/NrgNinja/vault-76	Rust		false	1
+https://github.com/Nukesor/archivebot	Python	MIT	true	12
+https://github.com/NyanodaX/Easy-Archive-Assistant	Rust	MIT	false	2
+https://github.com/Nyquest-ai/nyquest-rust-fullstack-pub	Rust	NOASSERTION	true	1
+https://github.com/OMNIA-AI-Group/FRACT-1.44	Rust	NOASSERTION	false	1
+https://github.com/OSSystems/compress-tools-rs	Rust	Apache-2.0	false	1
+https://github.com/Oh-Agent-AI/agent-unzip	Rust	NOASSERTION	false	2,19
+https://github.com/Oh-My-Soup/oms-platform	Rust	MIT	false	8
+https://github.com/OliverBScott/zinchi	Rust	MIT	false	1
+https://github.com/OlivierBeq/blazing-xz	Rust	MIT	false	13
+https://github.com/Om-Raj/file-compression	C++	MIT	false	11
+https://github.com/Omanjusan/Nekoviewer	Rust	MIT	false	20
+https://github.com/OnCeUponTry/claude-cellar	Rust	Apache-2.0	false	1
+https://github.com/OniLink/xcx_archive_tools	Rust	GPL-3.0	false	7
+https://github.com/Open-Tech-Foundation/Compress	Rust	Apache-2.0	false	1
+https://github.com/OpenFabrica/piesi	Rust	Apache-2.0	false	1,4,5,19,20
+https://github.com/OvO641651/QuickExtract	Rust	NOASSERTION	false	1,2,8
+https://github.com/Owez/rle	Rust	MIT	false	1,3
+https://github.com/Own-Data-Privateer/hoardy-adb	Python	GPL-3.0	false	12
+https://github.com/Own-Data-Privateer/hoardy-mail	Python	GPL-3.0	false	12
+https://github.com/Own-Data-Privateer/hoardy-web	JavaScript	GPL-3.0	false	12
+https://github.com/PSeitz/lz4_flex	Rust	MIT	false	1
+https://github.com/PaddlePaddle/PaddleNLP	Python	Apache-2.0	false	9
+https://github.com/PaddlePaddle/PaddleSlim	Python	Apache-2.0	false	9
+https://github.com/Paxlord/frontier-tools	Rust		false	8
+https://github.com/Peterc3-dev/kv-compressor	Rust	MIT	false	1
+https://github.com/Peterc3-dev/kv-squeeze	Rust	MIT	false	1
+https://github.com/PierreLvx/qpress	C++		false	12
+https://github.com/PikminGuts92/pikaxe	Rust	MIT	false	2
+https://github.com/PlayForm/Aphrodite	Rust	CC0-1.0	false	1
+https://github.com/Portfoligno/drtc	Rust	Apache-2.0	false	1
+https://github.com/PourquoiPasMoi/rar-light	Rust	MIT	false	19,20
+https://github.com/Pravar-Gupta/CoreZip	C++	MIT	false	10
+https://github.com/PrivateSense/windows-video-compression-transcoder	HTML	MIT	false	11
+https://github.com/ProgrammingIncluded/tb-watcher	Python	GPL-3.0	false	12
+https://github.com/Prototaru/Diskmora	Rust		false	19
+https://github.com/PsychoPunkSage/Transmute	Rust		false	1
+https://github.com/Pyreko/yt-community-post-archiver	Python	Apache-2.0	false	12
+https://github.com/Qinjingxue/Sunpack	Rust	MIT	false	2,8,19
+https://github.com/QuartzNautilusTruss/Blacktail-SaveManager			false	11
+https://github.com/Quitetall/LamQuant-Lossless	Rust	AGPL-3.0	true	6
+https://github.com/Qwest1204/FileFormer	Jupyter Notebook	GPL-3.0	false	11
+https://github.com/RCasatta/compressedheaders	Rust	MIT	false	1
+https://github.com/RCasatta/zip2tar	Rust		false	7
+https://github.com/RHH-herry/archive-toolbox	JavaScript	MIT	false	11
+https://github.com/RPG-Maker-Translation-Tools/rpgm-archive-decrypter	Rust	WTFPL	false	2
+https://github.com/RPG-Maker-Translation-Tools/rpgm-archive-decrypter-lib	Rust	WTFPL	true	2
+https://github.com/RUdolf1517/tummler	Rust	MIT	false	7
+https://github.com/RUdolf1517/tzim	Rust	MIT	false	1
+https://github.com/RafaelSannn/MithrilZip	Rust	MIT	false	1
+https://github.com/Ramo-Inc/archive-viewer	Rust		false	19
+https://github.com/RandomCoderOrg/isolith	Rust	MIT	false	16
+https://github.com/RandyGaul/cute_headers	C	NOASSERTION	false	9
+https://github.com/ReHideAway/c7z	Rust	MIT	false	8,20
+https://github.com/ReSpeak/quicklz	Rust	Apache-2.0	false	1
+https://github.com/RecursiveIntell/Libraries	Rust		false	1
+https://github.com/RecursiveIntell/fib-quant	Rust	MIT	false	1
+https://github.com/RecursiveIntell/turbo-quant	Rust	MIT	false	1
+https://github.com/RetardedGeek/LZO	Rust		false	14
+https://github.com/Retengart/dwarfs-studio	Rust	MIT	false	1,5
+https://github.com/RetroPortingToolKit/recomp-compression-core	Rust	MIT	false	6
+https://github.com/Rick-Sanchez-C/chronosdb	Rust	Apache-2.0	false	1
+https://github.com/RinCatShrine/rcsp	Rust	MIT	false	2
+https://github.com/RipMeApp/ripme	Java	MIT	false	12
+https://github.com/RiverNovice12/WinRAR-Cracked		NOASSERTION	false	11
+https://github.com/Roba1993/RAR	Rust	MIT	false	19
+https://github.com/Robby-cell/wbak	Rust	MIT	false	1,2
+https://github.com/RoboTehnik/dmvpack	Rust		false	5
+https://github.com/Rofocale11/streamextract	Rust	MIT	false	19,20
+https://github.com/RogerFelipeNsk/crabcache	Rust	MIT	false	1
+https://github.com/Rogue-Intelligence-INC/Valhalla	Rust	NOASSERTION	false	1
+https://github.com/RohitPulamarasetty/filewirl	Rust	Apache-2.0	false	2
+https://github.com/Rushified/under-pressure	Rust	Apache-2.0	false	6
+https://github.com/SEKY443/CLI-TextOverVoice	Rust	MIT	false	6
+https://github.com/SFBdragon/wordle_compressor	Rust	MIT	false	1
+https://github.com/SOF3/include-flate	Rust	Apache-2.0	false	1
+https://github.com/SPIN0ZAi/Switch-1-extractor	Rust	MIT	false	8
+https://github.com/SSL-ACTX/jitpack	Rust	AGPL-3.0	false	5,7
+https://github.com/Saegusae/tera-client-packer	Rust	MPL-2.0	false	1
+https://github.com/Safari77/safe_unzip	Rust		false	8,20
+https://github.com/SamirPaulb/txt-compressor	JavaScript		false	11
+https://github.com/Sanqui/discard2	TypeScript	MIT	true	12
+https://github.com/SaschaOnTour/turboquant	Rust	Apache-2.0	false	1
+https://github.com/SchmidtiTv/pManager	Rust	MIT	false	2,20
+https://github.com/SchmidtiTv/vManager	Rust	MIT	false	20
+https://github.com/ScottSyms/olm-exploder	Rust		false	7
+https://github.com/SeanMollet/NFS-Magic	Rust	GPL-3.0	false	16
+https://github.com/SecurityRonin/4n6mount	Rust	Apache-2.0	false	20
+https://github.com/SecurityRonin/dar-forensic	Rust	Apache-2.0	false	1,2,7,8,14
+https://github.com/SecurityRonin/forensic-vfs	Rust	Apache-2.0	false	2
+https://github.com/SecurityRonin/lzo	Rust	Apache-2.0	false	1,4,14
+https://github.com/SecurityRonin/lzvn	Rust	Apache-2.0	false	1
+https://github.com/SecurityRonin/xpress-huffman	Rust	Apache-2.0	false	1,6
+https://github.com/Seeneva/lzma-sys	Rust	NOASSERTION	false	13
+https://github.com/Sekator778/foldlock	Rust	MIT	false	1
+https://github.com/Sepiolina/MOCHI	Rust	MIT	false	7
+https://github.com/SevensRequiem/preserver	Rust	Apache-2.0	false	2
+https://github.com/Sewer56/lzma-sdk-sys	Rust	MIT	false	13
+https://github.com/Sewer56/sewer56-archives-r3a	Rust	NOASSERTION	false	7
+https://github.com/Sewer56/struct-compression-analyzer	Rust	NOASSERTION	false	1
+https://github.com/Sg4Dylan/zip2dmg	Rust	AGPL-3.0	false	7
+https://github.com/SheldonHH/bzip2-c2rust	Rust	NOASSERTION	false	17
+https://github.com/ShirleyChung/bzip2rs	Rust		false	17
+https://github.com/ShiroKSH/RustZip	Rust	MIT	false	1,8,19,20
+https://github.com/SimonBure/presse	Rust	GPL-3.0	false	1
+https://github.com/SimonWIlliams-git/bestazip	Rust	NOASSERTION	false	1,5,7
+https://github.com/SkaSka0/compress_decompress_archive	Python		false	11
+https://github.com/Slid-Phi-Labs/PCCVerse	Rust	NOASSERTION	true	1,6
+https://github.com/Slid-Phi-Labs/lbr1	Rust	NOASSERTION	true	1,6
+https://github.com/SlideSpeak/powerpoint-compressor	JavaScript	Apache-2.0	false	11
+https://github.com/Softleif/bz2ngrs	Rust	NOASSERTION	false	1
+https://github.com/SolixDB/stellar-archive	Rust	Apache-2.0	false	7
+https://github.com/Sorceresssis/TiebaArchiver	Python	MIT	false	12
+https://github.com/SotongDJ/tfar	Rust	GPL-3.0	false	7
+https://github.com/SpectralOps/deep-unpack	Rust	Apache-2.0	false	2
+https://github.com/Spicadox/TwitCastingDownloader	Python		false	12
+https://github.com/Spoons/RustFileCompressorLZW	Rust		false	1
+https://github.com/StanleyLl0yd/OHA	Python	MPL-2.0	false	10
+https://github.com/StarDreamTech/StarVault	Rust	MIT	false	2
+https://github.com/StephanvanSchaik/archive-rs	Rust	MIT	false	7
+https://github.com/SteveGremory/Zap	Rust	NOASSERTION	false	1
+https://github.com/SteveTipp/qsrl	Rust	MIT	false	8
+https://github.com/Strawberry-Foundations/binpkg	Rust	MIT	false	2
+https://github.com/StreetYo/EasyZip	Rust	MIT	false	19,20
+https://github.com/StrongWind1/ArchiveWolf	Rust	Apache-2.0	false	19
+https://github.com/SubhrajitSain/TSC	Rust	NOASSERTION	false	1
+https://github.com/SunArthurX/threadock	Rust	NOASSERTION	false	8
+https://github.com/Sunzxyong/Tiny	C	Apache-2.0	false	11
+https://github.com/Sup2point0/archividian	Rust		false	2
+https://github.com/Supchik22/memrium-archive	Rust	GPL-3.0	false	20
+https://github.com/SuperInstance/arithmetic-code	Rust	MIT	false	1
+https://github.com/SuperInstance/bwt-compress	Rust	MIT	false	1
+https://github.com/SuperInstance/channel-capacity	Rust	MIT	false	1
+https://github.com/SuperInstance/huffman-entropy	Rust	MIT	false	1
+https://github.com/SuperInstance/rate-distortion	Rust	MIT	false	1
+https://github.com/SuperInstance/shadow-pipeline	Rust	MIT	false	1
+https://github.com/Surya-nsh5/Fasto	Rust	MIT	false	8
+https://github.com/SwineCoder101/hvec	Rust	MIT	false	1,6
+https://github.com/Systemcluster/minilz4	Rust	BSD-2-Clause	false	1
+https://github.com/Systemcluster/staticfilemap	Rust	BSD-2-Clause	false	1
+https://github.com/Systemcluster/wrappe	Rust	BSD-2-Clause	false	1
+https://github.com/T-3B/rhefo	Shell	NOASSERTION	false	11
+https://github.com/TCA166/generic_compression	Rust	GPL-3.0	false	1
+https://github.com/Taiizor/tauri-plugin-cache	Rust	MIT	false	1
+https://github.com/TamKungZ/STOW	Rust	BSD-3-Clause	false	7
+https://github.com/Tangtaizong-BUAA/open-silicon-zip	Rust	MIT	false	1
+https://github.com/Tardimgg/dzip	Rust		false	1,4
+https://github.com/Tch1b0/compress.rs	Rust	MIT	false	1
+https://github.com/Tebmer/Awesome-Knowledge-Distillation-of-LLMs			false	9
+https://github.com/TeseySTD/press.rs	Rust	MIT	false	1
+https://github.com/TexAlphaWolf/AXCrypt	Rust	MIT	false	1,5,7
+https://github.com/Thanukamax/delta-mip	Rust	Apache-2.0	false	1,6
+https://github.com/ThatTimothy/roblox-asset-archiver	Rust	MIT	false	5
+https://github.com/Thatweirdguy1/Drunk-Peanuts	Python	MIT	false	11
+https://github.com/The-Decompiler/slinky	Rust	MIT	false	1
+https://github.com/The-Swarm-Corporation/USF	Rust	MIT	false	1
+https://github.com/TheButlah/bidiff-squashfs		Apache-2.0	false	16
+https://github.com/TheDancingDeveloper-org/nzb-postproc	Rust	MIT	false	8
+https://github.com/TheDataStar/wax-format	Rust	MIT	false	7
+https://github.com/TheElephantCoder/bit-compact	Rust	Apache-2.0	false	1
+https://github.com/ThePaperTrailTeam/pocketale	Rust	GPL-3.0	false	1
+https://github.com/TheRedstoneDEV-DE/game_archive	Rust	Apache-2.0	false	2,16
+https://github.com/TheSPEEDO/Google-Optimizer	Batchfile	MIT	false	11
+https://github.com/TheSpeedo2/Google-Optimizer	Batchfile	MIT	false	11
+https://github.com/Thundernerd/MemeVaultProject	Rust	MIT	false	2
+https://github.com/TianmuTNT/sfx-rs	Rust	GPL-3.0	false	1,2
+https://github.com/TimeEngineer/devker	Rust	MIT	false	1
+https://github.com/TimothyKandiado/comic_creator	Rust	MIT	false	2,7
+https://github.com/TimurRakhmatullin86/logcompress	Rust	MIT	false	1
+https://github.com/TomieAi/7zip-rpa-plugin	Rust	MIT	false	2,20
+https://github.com/TommyZ-7/vrc-photon	Rust	GPL-3.0	false	1
+https://github.com/TreVmS/MarketDataKit	Rust	MIT	true	7
+https://github.com/Treeniks/huff_rs	Rust	MIT	false	1
+https://github.com/Trivernis/universal-archiver	Rust	MIT	false	7
+https://github.com/Tukdify/Tukdify-MultiCompressor	Python	NOASSERTION	false	11
+https://github.com/TwintailTeam/ttarchive	Rust	MIT	false	2,19
+https://github.com/Tyrrrz/DiscordChatExporter	C#	MIT	false	12
+https://github.com/UglyEgg/crushr	Rust	NOASSERTION	false	1,10
+https://github.com/UltimaHoarder/UltimaScraper	TypeScript	AGPL-3.0	false	12
+https://github.com/UnladenCoconut/ip7z-rs	Rust		false	13
+https://github.com/VARG455/winace-compression-suite	HTML		false	11
+https://github.com/VHSgunzo/uruntime	Rust	MIT	false	16
+https://github.com/VIRUXE/rage-formats	Rust	Unlicense	false	7
+https://github.com/VIRUXE/rpf-archive-rs	Rust	Unlicense	false	2,7
+https://github.com/VRAM-RAM/Enkryptit	Rust	Apache-2.0	false	1
+https://github.com/VaishnaviShivshankarMishra/smart-file-tool	Python		false	11
+https://github.com/Vav-Labs/Ravencap	Rust	MIT	false	2
+https://github.com/Veykril/GFXFileManager	Rust		false	2
+https://github.com/Veykril/pk2	Rust	MIT	false	2
+https://github.com/VideoGameOutlaw/winnowpress	Rust	MIT	false	1,13
+https://github.com/VishwathS/blockmax-compression	Rust		false	1
+https://github.com/Voltexs/Zippr	Rust	MIT	false	1,2,8
+https://github.com/Vulae/universal-explorer	Rust	MIT	false	7
+https://github.com/Waldsatte/DotAny	Rust	MIT	false	7
+https://github.com/Walter-Synapse/DiriangenArchiver	Rust	MIT	false	5,19,20
+https://github.com/Warkanlock/lz77	Rust		false	3
+https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-archive-7z	Rust	MIT	false	20
+https://github.com/WhiteCanvas-dev/WhiteCanvas-ext-archive-rar	Rust	MIT	false	19
+https://github.com/WiDuMu/fuser-rarachive	Rust		false	19
+https://github.com/WilliamVenner/gmod-lzma-rs	Rust	MIT	false	13
+https://github.com/Wimmsi82/unpackr	Rust	MIT	false	2
+https://github.com/WirelessAlien/ZipXtract	Kotlin	GPL-3.0	false	12
+https://github.com/Wishwanderer/darkness_2_lzf_rust	Rust		false	15
+https://github.com/Wouterdek/tinydxt	Rust	MIT	false	1
+https://github.com/WowiLoveSchwepps/PlanetStudio	Rust	GPL-3.0	false	8
+https://github.com/WyattAu/archive-kit	Rust	Apache-2.0	false	7
+https://github.com/WyattAu/delta-kit	Rust	MIT	false	1,6
+https://github.com/XBloodwriterX/parthem	Rust	MIT	false	7
+https://github.com/XFlexDev/tightpack	Rust	Apache-2.0	false	7
+https://github.com/XenoAmess-Auto/untar	Rust	Apache-2.0	false	7
+https://github.com/Y3LLOWVESTS/K8DNZ	Rust	NOASSERTION	false	1,6
+https://github.com/YASSINE-azmi/IDH-SMC	Rust	Apache-2.0	false	1
+https://github.com/YOLOW92/yolowzstd	Rust	MIT	false	1,4,6
+https://github.com/YSF-Studio/ziploom	Rust		false	2,19,20
+https://github.com/Yakabuff/discord-dl	Go	AGPL-3.0	true	12
+https://github.com/Yakabuff/redarc	Python	MIT	false	12
+https://github.com/YakuBro/StreamingEncryptionSystem	Rust		false	1
+https://github.com/YaxinCheng/archive-reader	Rust	MIT	false	2,19
+https://github.com/YigitEfe-DEV/TokenMaxxing	Rust	MIT	false	1
+https://github.com/YimingQiao/delayed-coding	Rust	MIT	false	1
+https://github.com/Youkou970701/compress-tool	JavaScript		false	11
+https://github.com/ZJQb0y/rzp	Rust	NOASSERTION	false	1,2
+https://github.com/Zajfan/compression	Rust	MIT	false	19,20
+https://github.com/Zelin2001/zst_compress	Rust		false	2
+https://github.com/ZenPZero/bit-buf	Rust	GPL-3.0	false	1
+https://github.com/ZeroXShot/tesela	Rust	Apache-2.0	false	1
+https://github.com/Zetix3r/blitz-archiver	Rust	MIT	false	1,5
+https://github.com/ZippyMagician/Arn	Rust	Apache-2.0	false	1
+https://github.com/Ztry8/LightByte	Rust	BSD-3-Clause	false	2
+https://github.com/Zwandrej/tessera	Python	Apache-2.0	false	10
+https://github.com/aRustyDev/okf-sha256-archive	Rust	MIT	false	7
+https://github.com/aadeshrao123/hypercompress	Rust		false	13
+https://github.com/aamodbhatt/bitgolf	Rust	MIT	false	1
+https://github.com/aamtt/fossil	Rust	GPL-3.0	false	1
+https://github.com/aandreu7/RustyZipper	Rust	Apache-2.0	false	6
+https://github.com/aaryush-exe/Flicky	TypeScript	MIT	false	11
+https://github.com/abhrajyoti-01/UnRAR	Rust	NOASSERTION	false	1,2,5,19,20
+https://github.com/abyo-software/s4	Rust	Apache-2.0	false	1
+https://github.com/abyo-software/s4-logs	Rust	Apache-2.0	false	1
+https://github.com/ace-dent/columbo	Rust	MIT	false	1
+https://github.com/achillesdawn/search-wikipedia-bzip2-archive	Rust		false	17
+https://github.com/actpkg/archive	Rust	Apache-2.0	false	19,20
+https://github.com/adacta-io/adacta	Rust	MIT	false	2
+https://github.com/adamhathcock/sharpcompress	C#	MIT	false	9
+https://github.com/adapt-to-it/dedup	Rust	Apache-2.0	false	1
+https://github.com/aderumier/mount_squashfs_overlay_rust	Rust	GPL-3.0	false	16
+https://github.com/adithyanraj03/bitfold	Rust	MIT	false	1
+https://github.com/adityaarsharma/grabio	JavaScript	NOASSERTION	false	11
+https://github.com/afmigoo/unicode_compressor	Rust	GPL-3.0	false	1
+https://github.com/aghontpi/cryo-vault	Rust	GPL-3.0	false	2
+https://github.com/agnivachat17/auto-file-compressor	Python		false	11
+https://github.com/agouin/peel	Rust	Apache-2.0	false	8,19,20
+https://github.com/agourlay/zip-password-finder	Rust	Apache-2.0	false	2
+https://github.com/ahkamboh/ferry	Rust	MIT	false	2
+https://github.com/ahmed-hashim-pro/tsz	Rust	MIT	false	1,6
+https://github.com/ahmedanjum30/B-Rar	Rust	NOASSERTION	false	19,20
+https://github.com/ahmet3ddd/ArchivistPro	Rust	MIT	false	7
+https://github.com/ahsoggg/packrat	Rust	Apache-2.0	false	1,2,20
+https://github.com/aiming-lab/SimpleMem	Python	MIT	false	9
+https://github.com/akai-katto/dandere2x	Python	GPL-3.0	false	9
+https://github.com/akaliutau/algomini	Rust	MIT	false	3
+https://github.com/akhileshkumarn/vecpack	Rust		false	6
+https://github.com/akolman/EggDotNet	C#	MIT	false	11
+https://github.com/aksiome/mcwpack	Rust	GPL-3.0	false	1
+https://github.com/alamjamal/Node_Express_Production_Boilerplate	JavaScript	MIT	false	11
+https://github.com/alantudyk/twice	Rust	Unlicense	false	1,3
+https://github.com/albbra/spherical-harmonic-codec	Rust	Apache-2.0	false	1,6
+https://github.com/albert-einshutoin/qzt	Rust	NOASSERTION	false	1
+https://github.com/albumen-rs/albumen	Rust	Apache-2.0	false	7,10
+https://github.com/alekseifedotov/bidiff-squashfs	Rust	Apache-2.0	false	16
+https://github.com/alex-croitoriu/rgit	Rust	MIT	false	1
+https://github.com/alex05447/minipack	Rust		false	2
+https://github.com/alexferrari88/sbstck-dl	Go	MIT	false	12
+https://github.com/alloevil/weibo-chat-auto	JavaScript	NOASSERTION	false	12
+https://github.com/almatkai/archives	Rust	NOASSERTION	false	19,20
+https://github.com/altair823/ImageCompressor2	Rust	MIT	false	1
+https://github.com/altair823/LUSL	Rust	MIT	false	1
+https://github.com/altair823/image_compressor	Rust	MIT	false	1
+https://github.com/althonos/nafcodec	Rust	MIT	false	7
+https://github.com/alxgsv/gagarchive	Rust	0BSD	false	7,10
+https://github.com/amarchakitus/cvenv	Rust	Apache-2.0	false	16
+https://github.com/amariwan/veliqo	Rust	ISC	false	1
+https://github.com/amazynk/baler	Rust	GPL-3.0	false	1,5,19,20
+https://github.com/ameralaa/zetadelta_rust	Rust	NOASSERTION	false	1,3,6
+https://github.com/amitxd75/compresscli	Rust	MIT	false	1
+https://github.com/amkillam/lzma-rust	Rust	Apache-2.0	false	13
+https://github.com/anassaeneroi/catacomb	Rust	AGPL-3.0	false	2
+https://github.com/anclavehq/compress.lol	TypeScript	Apache-2.0	false	11
+https://github.com/andilar/trickle_zip	Rust	Apache-2.0	false	1
+https://github.com/andpushkin/squeezefs	Rust	MIT	false	1
+https://github.com/andreivince/WhatsVault	Rust	MIT	false	2
+https://github.com/andresayac/gpuzip	Rust	Apache-2.0	false	1
+https://github.com/andrew-lawlor/weland	Rust	GPL-3.0	false	7
+https://github.com/andrewchambers/fspec-tools	C	ISC	false	12
+https://github.com/androidprod/All-Archive-Tool	Rust		false	2,20
+https://github.com/ankit-chaubey/archivum	Rust	Apache-2.0	false	1,2
+https://github.com/anti-ghostsec/archives	Rust	Apache-2.0	false	19,20
+https://github.com/antimatter-studios/rust-fs-erofs	Rust	MIT	false	13
+https://github.com/antimatter-studios/rust-fs-squashfs	Rust	MIT	false	16
+https://github.com/antimatter-studios/rust-lzo1x	Rust	MIT	false	14
+https://github.com/antoxa78/7zip-linux	Rust		false	20
+https://github.com/anydb-run/alg-codec	Rust		false	6
+https://github.com/aoaochan/zstd-encoder	Rust		false	1
+https://github.com/aonez/Keka	PHP		false	9,12
+https://github.com/apache/fory	Java	Apache-2.0	false	9
+https://github.com/aperiodic-io/tparquet	Rust	Apache-2.0	false	1
+https://github.com/apestel/sevenzip-mt	Rust	BSD-3-Clause	false	20
+https://github.com/arca-localhub/ARCA	Rust	MIT	false	2
+https://github.com/arcboxlabs/machine-images	Rust		false	16
+https://github.com/archiverjs/node-archiver	JavaScript	MIT	false	12
+https://github.com/archivetechie/remanence	Rust	Apache-2.0	false	7
+https://github.com/archivetheweb/archiver	Rust	GPL-3.0	false	2
+https://github.com/archivetheweb/warp-contracts-rust	Rust	MIT	false	2
+https://github.com/arclabs561/ans	Rust	NOASSERTION	false	1
+https://github.com/arclabs561/cnk	Rust	NOASSERTION	false	1,6
+https://github.com/arclabs561/qntz	Rust	NOASSERTION	false	1
+https://github.com/arcuru/cmprss	Rust	AGPL-3.0	false	1
+https://github.com/arichyx/autoarc	Rust	Apache-2.0	false	19,20
+https://github.com/arielb57/jpegpast	Rust	MIT	false	1
+https://github.com/arielb57/tickpack	Rust	MIT	false	1,6
+https://github.com/arjun7579/vault	Rust	MIT	false	1
+https://github.com/arma-tools/lzokay-native-rs	Rust	MIT	false	1,14
+https://github.com/arshadrr/subreddit-archiver	Python	GPL-3.0	true	12
+https://github.com/arsyadcc/peraz	Rust	GPL-3.0	false	1
+https://github.com/artavenue/pqi-extractor	Rust	MIT	false	7
+https://github.com/artem-karpenko/archiver-zip-encrypted	JavaScript	MIT	false	12
+https://github.com/ashes68/pakt	Rust	Apache-2.0	false	7
+https://github.com/ashleycupular313/arch-view			false	10
+https://github.com/ason-format/zed-extension	Rust	MIT	false	1
+https://github.com/astralarya/resync	Rust	MIT	false	5
+https://github.com/atomsrkuul/glasik-core	Rust		false	1
+https://github.com/attackgoat/acl-codec	Rust	Apache-2.0	false	6
+https://github.com/attilarepka/expurgator	Rust	MIT	false	7
+https://github.com/auRose94/woeq	Rust	NOASSERTION	false	1
+https://github.com/aunixlarper/squashpkg	Rust	GPL-2.0	false	16
+https://github.com/avalianiz/squeeze	Rust	MIT	false	1
+https://github.com/awaysu/AwayZip	Rust	NOASSERTION	false	19,20
+https://github.com/aws-samples/s3-access-for-squash	Rust	Apache-2.0	true	2
+https://github.com/awxkee/bioleptic	Rust	BSD-3-Clause	false	1
+https://github.com/ax2/zifile	Rust	MIT	false	1,2
+https://github.com/axel0n/implode	Rust	Apache-2.0	false	1
+https://github.com/axel0n/sec	Rust	MIT	false	1,2
+https://github.com/axiomwtf/vfsx	Rust	Apache-2.0	false	1,2
+https://github.com/ayanamists/komatag	Rust		false	20
+https://github.com/azxasd69/site-restorer	Rust	MIT	false	2
+https://github.com/babang1da/rattle-gz	Rust	MIT	false	1,2,13
+https://github.com/badboy/lzf-rs	Rust	BSD-3-Clause	true	15
+https://github.com/badboy/minilzo-rs	Rust	MIT	false	14
+https://github.com/bamler-lab/constriction	Rust	Apache-2.0	false	1
+https://github.com/baobao1044/VMem	Rust	NOASSERTION	false	1
+https://github.com/barakugav/blosc-rs	Rust	Apache-2.0	false	1
+https://github.com/barakugav/jix	Rust	Apache-2.0	false	1
+https://github.com/bareos/bareos	C++	NOASSERTION	false	9
+https://github.com/baszalmstra/async-compression-bzip2-truncation-issue	Rust	Apache-2.0	false	17
+https://github.com/bazhenov/svbyte	Rust	MIT	false	1
+https://github.com/bazibaziaghan/Rust-Zip-File-Extractor	Rust		false	8
+https://github.com/bbepis/Hayden	C#	MIT	false	12
+https://github.com/bbqsrc/box	Rust	Apache-2.0	false	1,2,7
+https://github.com/bczhc/bzip3-rs	Rust	LGPL-3.0	false	1,17
+https://github.com/bdrung/3cpio	Rust	NOASSERTION	false	2
+https://github.com/bearcove/rc-zip	Rust	Apache-2.0	false	1
+https://github.com/bearcove/woofwoof	Rust	Apache-2.0	false	1
+https://github.com/beeziptoo/beeziptoo	Rust	GPL-3.0	false	1,3,17
+https://github.com/beling/bsuccinct-rs	Rust	Apache-2.0	false	1,3
+https://github.com/beshu-tech/deltaglider_proxy	Rust	NOASSERTION	false	1
+https://github.com/betakazekagefetter/instagram-story-video-downloader	Rust	NOASSERTION	false	8
+https://github.com/beyond-aion/aion-7z	Rust	MIT	false	20
+https://github.com/beyondhumane/arca	Rust	NOASSERTION	false	1,5
+https://github.com/bgpkit/oneio	Rust	MIT	false	1
+https://github.com/bhaskargupta98/ds-project-huffman	Java		false	11
+https://github.com/bhubbard/astro-compress-rs	Rust	MIT	false	1
+https://github.com/bhubbard/tufazip-rs	Rust	MIT	false	1
+https://github.com/bhumijgupta/huffman-compression-library	C++	MIT	false	11
+https://github.com/bigdatacossahn/dduk-zip	Rust	MIT	false	2
+https://github.com/bigfancygarden/htmlcapsule	HTML	Apache-2.0	false	10
+https://github.com/bigmaxx168/WinrarX	Rust	MIT	false	8,19,20
+https://github.com/bilibili/boxing	Java	Apache-2.0	false	9
+https://github.com/billvog/sarf	Rust		false	2,7
+https://github.com/binast/range-encoding-rs	Rust	NOASSERTION	false	1
+https://github.com/binref/refinery	Python	NOASSERTION	false	9
+https://github.com/bitplane/amiga-lzx	Rust	NOASSERTION	false	1
+https://github.com/bitplane/crunchmania-rs	Rust	NOASSERTION	false	1
+https://github.com/bitplane/oldrar	Rust		false	1
+https://github.com/bitplane/rars	Rust	Apache-2.0	false	1
+https://github.com/blackredscarf/xsnappy	Rust	MIT	false	1,4
+https://github.com/blindlabs-ai/zero-rans	Rust	NOASSERTION	false	1
+https://github.com/blockzilla-dev/blockzilla	Rust	MIT	false	2
+https://github.com/blueberrymuffin3/lzma-rust-node	Rust	MIT	true	13
+https://github.com/blueokanna/RustBinary	Rust	Apache-2.0	false	1,6
+https://github.com/bluk/leb128fmt	Rust	Apache-2.0	false	1
+https://github.com/bocaletto-luca/Compressor-Decompressor-Archives	Python	GPL-3.0	false	11
+https://github.com/bochen2029-pixel/stele	C	MIT	false	10
+https://github.com/bommerts/KRAM-Archiver	Rust		false	19
+https://github.com/boozook/comic-repack	Rust		false	7
+https://github.com/borgbackup/borg	Python	NOASSERTION	false	9
+https://github.com/botnick/telegram-media-downloader	Go	MIT	false	12
+https://github.com/brainquiver/pairpack	Rust	MIT	false	1
+https://github.com/brian14708/tsar	Rust	Apache-2.0	false	1,2,7
+https://github.com/brianmacy/sqlite-zstd	Rust	Apache-2.0	false	1
+https://github.com/brmmm3/zar-rs	Rust	Apache-2.0	false	2
+https://github.com/brouzb/bzip	Rust	MIT	false	17,20
+https://github.com/brsbyrk/carnot	Rust		false	13
+https://github.com/bryan-lott/gorilla-tsc-py	Rust		false	1
+https://github.com/bug-ops/exarch	Rust	Apache-2.0	false	1,2,8,20
+https://github.com/bugabinga/mothergod	Rust	MIT	false	1
+https://github.com/buntec/castle	Rust	MIT	false	2
+https://github.com/burakgon/openzip-mac	Swift	GPL-3.0	false	12
+https://github.com/burdensometh/shardstencil	Rust		false	7
+https://github.com/bybrooklyn/flummox	Rust	AGPL-3.0	false	1
+https://github.com/byte271/6cy	Rust	Apache-2.0	false	1,6
+https://github.com/byteByShivam/ARCHON	Rust	MIT	false	7,8
+https://github.com/byteslip-applications/Bust-Packer	Rust	NOASSERTION	false	2
+https://github.com/caba5/WebGraph	Rust	GPL-3.0	false	1
+https://github.com/cachekit-io/cachekit-core	Rust	MIT	false	1
+https://github.com/cachix/nix-archive	Rust	Apache-2.0	false	7
+https://github.com/caleberi/hercules-dfs	Go		false	12
+https://github.com/calibreapp/image-actions	TypeScript	GPL-3.0	false	9
+https://github.com/camled/paka	Rust	MIT	false	1,5
+https://github.com/caoscott/SReC	Python	MIT	false	9
+https://github.com/casept/sevenz	Rust	MIT	false	7
+https://github.com/cateagle/turso-column-compression	Rust	Apache-2.0	false	1
+https://github.com/caueguerra/canonpack	Rust	Apache-2.0	false	1
+https://github.com/cccccyccccc/fastZIP	Rust	GPL-3.0	false	1,2,20
+https://github.com/cct124/png-palettes-optimization	Rust	NOASSERTION	false	1
+https://github.com/ceedot-rock/pulsar-best	Rust	NOASSERTION	true	1,6
+https://github.com/ceejvfx/ziprar	Rust	MIT	false	5,8,19,20
+https://github.com/cengizkemec/zpX	Rust	MIT	false	19,20
+https://github.com/centrevilletech/rar-reader	Rust	NOASSERTION	false	19
+https://github.com/chancrisp/kiln	Rust	GPL-3.0	false	1
+https://github.com/charliethomson/zipall	Rust		false	20
+https://github.com/chatnoir-eu/chatnoir-resiliparse	Rust	Apache-2.0	false	8
+https://github.com/chenpipi0807/mucas	Rust	MIT	false	1
+https://github.com/cherrythecool/youtube_archiver	Rust	MIT	true	5
+https://github.com/chidea/zstd-4-icon	Rust		false	7
+https://github.com/chrissimpkins/Crunch	Python	NOASSERTION	false	9
+https://github.com/christian-roggia/metin2-eternexus	C++	MIT	false	12
+https://github.com/chrontax/cra	Rust	Apache-2.0	false	7
+https://github.com/cikorsky/minRasterPDF	Rust	NOASSERTION	false	1
+https://github.com/citrussoda-com/ArcThumb	Rust	Apache-2.0	false	2,19
+https://github.com/citruz/lzfse-rs	Rust	MIT	false	15
+https://github.com/citusdata/cstore_fdw	C	Apache-2.0	false	9
+https://github.com/cjatherton/mkcbz	Rust	MIT	false	7
+https://github.com/cla7aye15I4nd/bzip2-verus	Rust		false	17
+https://github.com/clemkraw/aura-epics	Rust	MIT	false	5
+https://github.com/clintval/pybgzf	Rust	MIT	false	1
+https://github.com/cmc-aau/gCompress	Rust	MIT	false	1
+https://github.com/cnwutianhao/omni-zip	Rust	MIT	false	1,2,5,19,20
+https://github.com/codecoradev/vecq	Rust	Apache-2.0	false	1
+https://github.com/codedeviate/stere	Rust	Apache-2.0	false	7
+https://github.com/codedeviate/stuffr	Rust	MIT	false	6
+https://github.com/coder-11125/rust-compress	Rust	MIT	false	1
+https://github.com/codesInML/Huffman-Compression	Rust		false	1
+https://github.com/codetheweb/palmdoc-compression	Rust		false	1
+https://github.com/codinglombok/LombokCompress	Rust	Apache-2.0	false	1
+https://github.com/codybloemhard/shapefile-linter	Rust	NOASSERTION	true	1
+https://github.com/codyps/rust-squashfs	Rust		false	16
+https://github.com/colt2822/xeno-codec	Rust	MIT	false	1,6
+https://github.com/confeden/Nova-Prism	Rust	GPL-3.0	false	1,3,5,10,12,13
+https://github.com/cool-japan/oxiarc	Rust	Apache-2.0	false	5,7,12
+https://github.com/coplt/Coplt.Mar	C#	MIT	false	10
+https://github.com/corbet-libre/cprz	Rust	NOASSERTION	false	1
+https://github.com/cork-kt/cork	Rust	Apache-2.0	false	1,4
+https://github.com/courseradl/coursera-dl-gui	TypeScript	GPL-3.0	false	12
+https://github.com/cpg314/squashfs-async	Rust	MIT	false	16
+https://github.com/crafter-station/resmapdf	Rust	MIT	false	1
+https://github.com/cricsion/urlz	Rust	Apache-2.0	false	1,6
+https://github.com/cristian-wpo/vcompresor	Rust	AGPL-3.0	false	1,5
+https://github.com/cristiancmoises/zupt	Rust	NOASSERTION	false	1,6
+https://github.com/cronokirby/huffman-rs	Rust	MIT	false	1
+https://github.com/cryptuon/blockchain-compression	Rust	MIT	false	1
+https://github.com/cryptuon/solanavault	Rust	MIT	false	1
+https://github.com/cscb603/xTap-compress	Rust	MIT	false	1
+https://github.com/ctrlb-hq/ctrlb-decompose	Rust	MIT	false	3
+https://github.com/cvija1/archive-streamer	Rust	MIT	false	2,8
+https://github.com/cyberkanji/kura	Rust	MIT	false	2
+https://github.com/cyntheria/shoko	Rust	LGPL-3.0	false	7
+https://github.com/cypwlp/my_ys	Rust	MIT	false	1,2
+https://github.com/d-lundy/boomzip	Rust	MIT	false	2,19,20
+https://github.com/daamiansz/iiif-rs	Rust	MIT	false	2
+https://github.com/danalec/rgx	Rust	NOASSERTION	false	2
+https://github.com/danalec/tans	Rust	NOASSERTION	false	1,6
+https://github.com/danieleades/arithmetic-coding	Rust		false	1,3
+https://github.com/danifunker/lzma-sdk-rs	Rust	NOASSERTION	false	13
+https://github.com/dannyblaker/densezip	Rust	AGPL-3.0	false	1,5,20
+https://github.com/darkskygit/assetpack	Rust		false	1
+https://github.com/darrenldl/blockyarchive	Rust	MIT	true	2
+https://github.com/dasilvagf/compression-lab	Rust	GPL-3.0	false	1
+https://github.com/databurg/databurg	Rust	NOASSERTION	false	1
+https://github.com/datacentergl/bzipit	Rust		false	17
+https://github.com/davidabou/image-compressor	Rust	GPL-3.0	false	1
+https://github.com/dblalock/bolt	C++	MPL-2.0	false	9
+https://github.com/dbpedia/archivo	Python	AGPL-3.0	false	12
+https://github.com/dcarrero/unquantum	Rust	MIT	false	7
+https://github.com/dcmox/tinystring-rs	Rust	MIT	false	1
+https://github.com/ddCeka/unrpa	Rust	GPL-3.0	false	7
+https://github.com/ddxtcc/7zrn	Rust	MIT	false	20
+https://github.com/deactivated0/File-Manager	Rust	MIT	false	20
+https://github.com/deathlesz/bof	Rust	Apache-2.0	false	2
+https://github.com/deepspeedai/DeepSpeed	Python	Apache-2.0	false	9
+https://github.com/dekkaaa9/xRAR	C#	MIT	false	11
+https://github.com/delbato/wrap-archive	Rust		false	7
+https://github.com/denfry/MaxPack	Rust	Apache-2.0	false	1,7,10
+https://github.com/desukab/zipee	Rust	Apache-2.0	false	2
+https://github.com/devashleyfoster/deep-formatter-kit	Rust		false	7
+https://github.com/dfgHiatus/ZipImporter	C#	MIT	false	11
+https://github.com/dickermoshe/win-unzipper	Rust	MIT	false	8
+https://github.com/digmen/rust-browser	Rust	Apache-2.0	false	1
+https://github.com/dimpurr/chat-stasher	Rust	Apache-2.0	false	2
+https://github.com/diva-rust-modding/farc	Rust	MIT	false	1,2,7
+https://github.com/dmslabsss/meltzip	Rust	MIT	false	2,19,20
+https://github.com/dominiksalvet/huffman-codec	C++	MIT	false	11
+https://github.com/domsleee/dust-archive	Rust		false	7
+https://github.com/donmccurdy/glTF-Transform	TypeScript	MIT	false	9
+https://github.com/dor2500/Stratum	Rust	NOASSERTION	false	19,20
+https://github.com/dotJoel/just_cache	Rust	MIT	false	2
+https://github.com/dotxlem/s3b	Rust	MIT	false	2
+https://github.com/downpipes-io/downpipe	Go	NOASSERTION	false	10
+https://github.com/dpouris/rs-docker	Rust		false	1
+https://github.com/drago-suzuki58/the-Worlds-Tiniest-Format	Rust	MIT	false	1,7
+https://github.com/dropbox/divans	Rust	Apache-2.0	false	1,3
+https://github.com/dropbox/lepton	C++	Apache-2.0	true	9
+https://github.com/dropbox/rust-brotli	Rust	BSD-3-Clause	false	1,4,9
+https://github.com/drsamonline/DriveVault	Rust	MIT	false	19,20
+https://github.com/dsvakola/9-zip	Rust	GPL-3.0	false	7
+https://github.com/eLyKseeR/elykseer-rs	Rust	GPL-3.0	false	2
+https://github.com/eashish93/imgsquash	JavaScript	MIT	true	9
+https://github.com/ebkalderon/libnar	Rust	Apache-2.0	false	2
+https://github.com/ecc521/apfscompress	Rust	MPL-2.0	false	1
+https://github.com/eddmann/turbo-png	Rust		false	1
+https://github.com/edera-dev/ocirender	Rust	Apache-2.0	false	16
+https://github.com/edwardwohaijun/unwrap	Rust	MIT	false	17
+https://github.com/efealtiparmakoglu/lzf	Rust	MIT	false	1,15
+https://github.com/egor4567888/rust-archiver	Rust		false	1
+https://github.com/eirslett/shoeset	Rust	MIT	false	20
+https://github.com/ejangi/ziplock	Rust	NOASSERTION	false	20
+https://github.com/elamani-drawing/huffmanrs	Rust	MIT	false	1
+https://github.com/elamani-drawing/lzrs	Rust	MIT	false	3
+https://github.com/elamani-drawing/morseus	Rust	MIT	false	1
+https://github.com/elewinters/icecutter	Rust		false	1
+https://github.com/elijah0528/tacc	Rust	MIT	false	6
+https://github.com/elmattic/blue-book	Rust	Apache-2.0	false	8
+https://github.com/elpablazo/papiro	Rust	MIT	false	2
+https://github.com/emrebicer/btrblocks-rs	Rust	MIT	false	1
+https://github.com/encounter/lzokay-rs	Rust	MIT	false	14
+https://github.com/engsiam/boltarc	Rust	MIT	false	1
+https://github.com/enricozb/xip	Rust		false	7
+https://github.com/entropy-tamer/choppa	Rust	MIT	false	1
+https://github.com/erenxkuki/OpenDB	Rust	MIT	false	1
+https://github.com/erikyryang/toolbox	TypeScript		false	11
+https://github.com/ermanergoz/USurf-file-manager	Kotlin	MIT	false	11
+https://github.com/ermolushka/xpack	Rust		false	2
+https://github.com/eshaan2418/lazuli	Rust	MIT	false	1
+https://github.com/esmil/sqfs	Rust		false	16
+https://github.com/etemesi254/zune-entropy	Rust		false	1
+https://github.com/etidart/archiver	Rust	GPL-3.0	false	1
+https://github.com/eugeneb50/pfc	Rust	MIT	false	1
+https://github.com/eugenebokhan/lzfse-cli	Rust	MIT	false	15
+https://github.com/expressjs/compression	JavaScript	MIT	false	9
+https://github.com/ext-sakamoro/ALICE-Codec	Rust	NOASSERTION	false	1,6
+https://github.com/ext-sakamoro/ALICE-DB	Rust	NOASSERTION	false	1
+https://github.com/ext-sakamoro/ALICE-Streaming-Protocol	Rust	NOASSERTION	false	1,6
+https://github.com/ext-sakamoro/ALICE-Sync	Rust	NOASSERTION	false	1
+https://github.com/ext-sakamoro/ALICE-Voice	Rust	NOASSERTION	false	6
+https://github.com/exxvius/sqz	Rust	MIT	false	1
+https://github.com/ezpzfile/ezpz	Rust	MIT	false	1,2,6,7
+https://github.com/ezwep/chatgpt-exporter	JavaScript	MIT	false	12
+https://github.com/fab918/nxformat	Rust	MIT	false	7
+https://github.com/fabiangonzadev/recomplauncher-rom-auto-extract	Rust	GPL-3.0	false	8,19,20
+https://github.com/fabox-os/LinRAR	Rust	GPL-3.0	false	19,20
+https://github.com/fabvalaaah/rlec	C	MIT	false	11
+https://github.com/facebookincubator/nimble	C++	Apache-2.0	false	9
+https://github.com/fadden/CiderPress2	C#	Apache-2.0	false	12
+https://github.com/fadden/ciderpress	C++	NOASSERTION	false	12
+https://github.com/fadden/nulib2	C	BSD-3-Clause	false	12
+https://github.com/fahmikemal/LinRAR	Rust	MIT	false	1,19
+https://github.com/fanrsd/quantumcompress	Rust	Apache-2.0	false	1
+https://github.com/farchanjo/substrate	Rust	NOASSERTION	false	2
+https://github.com/farhad-labs/SmartCompression	Rust	NOASSERTION	false	1,5,6
+https://github.com/fengkx/webarchiver	Rust	MIT	false	2,5
+https://github.com/ferforastieri/cais	Rust		false	2
+https://github.com/fernpi/JpegView-Rust	Rust	NOASSERTION	false	1
+https://github.com/ferrumhq/anvilzip	Rust	NOASSERTION	false	20
+https://github.com/fiatsiz/voidar	Rust	Apache-2.0	false	7
+https://github.com/fibnas/rargz	Rust	MIT	false	1,2,5,19
+https://github.com/fimo-org/fimo	Rust		false	2
+https://github.com/fin-w/wordforms-rust	Rust	GPL-3.0	false	4
+https://github.com/finnbear/minicdn	Rust	MIT	false	1
+https://github.com/fitzgen/bindgen-tutorial-bzip2-sys	Rust	Unlicense	true	17
+https://github.com/fixtan/Tote	Rust	MIT	false	19,20
+https://github.com/fjh32/tls_file_backup	Rust		false	1
+https://github.com/fjmaco/valkey-roaring	Rust	MIT	false	1
+https://github.com/flounder1911/vaultzip	Rust	MIT	false	1,2,7,19,20
+https://github.com/flp2113/bonsai-video-compressor	Rust	MIT	false	1
+https://github.com/fostergd/disc_archiving_app	Rust	NOASSERTION	false	7
+https://github.com/fpgaminer/rust-lzma	Rust	MIT	false	13
+https://github.com/fralonra/paperdoll-tar	Rust	MIT	false	7
+https://github.com/frambudi75/NexaCompress	Rust	Apache-2.0	false	6
+https://github.com/frett27/plaud-decode	Rust	MIT	false	2
+https://github.com/fulcrumgenomics/bgzf	Rust		false	1
+https://github.com/fulcrumgenomics/pooled-writer	Rust	MIT	false	1
+https://github.com/furaxdev/xsh	Rust		true	2
+https://github.com/furkan5665st/rarust	Rust	MIT	false	19
+https://github.com/fvckgrimm/twitch-recorder-rs	Rust		false	2
+https://github.com/fyh386/Omall	Rust	AGPL-3.0	false	2
+https://github.com/g2p/xvf	Rust	ISC	false	8
+https://github.com/gao-xl/OpenUnpack	Rust	MIT	false	8
+https://github.com/gchq/CyberChef	JavaScript	Apache-2.0	false	9
+https://github.com/gdyr/csv2vviz	Rust		false	7
+https://github.com/gendx/lzma-rs	Rust	MIT	false	13
+https://github.com/genonullfree/minitar	Rust		false	7
+https://github.com/georgebarwood/flate3	Rust		false	1
+https://github.com/geraldwuhoo/ytars	Rust	AGPL-3.0	false	2
+https://github.com/geronimo-iia/spma	Rust	Apache-2.0	false	1
+https://github.com/ghaschel/node-uharc	JavaScript	NOASSERTION	false	11
+https://github.com/ghaschel/nuharc	JavaScript	MIT	false	11
+https://github.com/ghdtjrtka/mothzip	Rust	MIT	true	5,8,19,20
+https://github.com/gheffern/bzip2-benchmarks	Rust	Apache-2.0	false	17
+https://github.com/giandotmp3/kafra	Rust	NOASSERTION	false	7
+https://github.com/gianlucamazza/semanticbrowser	Rust	MIT	true	8
+https://github.com/gildas-le-drogoff/convert-to-parquet-rust	Rust		false	1
+https://github.com/gildas-lormeau/SingleFile	JavaScript	AGPL-3.0	false	12
+https://github.com/glapa-grossklag/rle	Rust	BSD-3-Clause	false	1
+https://github.com/glime32/degonfle	Rust	MIT	false	1
+https://github.com/gmersy/HIRE	Rust	MIT	false	1,3
+https://github.com/go165/archive-path-audit	Rust	MIT	false	8
+https://github.com/gokselozgur5/blackbox-tsdb	Rust	MIT	false	1
+https://github.com/golden-expiriensu/huffman	Rust		false	1
+https://github.com/google/draco	C++	Apache-2.0	false	9
+https://github.com/gordonlu/deeplossless	Rust	MIT	false	1
+https://github.com/gregordinary/ferrotape	Rust	Apache-2.0	false	2
+https://github.com/grimh3xx/fwhash	Rust	MIT	false	13
+https://github.com/grimmdev/Lore	Rust	NOASSERTION	false	1
+https://github.com/growler/smol-tar.rs	Rust		false	2
+https://github.com/gtfostudios/sqwsh	Rust	Apache-2.0	false	6
+https://github.com/gtreshchev/RuntimeArchiver	C++	MIT	true	12
+https://github.com/guallart/huffman-rs	Rust	MIT	false	7
+https://github.com/guimaraeslucas/g3fc	Rust	GPL-2.0	false	2,7,11
+https://github.com/guluyummy/LiteUnzip	Rust	MIT	false	7,8,19,20
+https://github.com/gvinciguerra/PGM-index	C++	Apache-2.0	false	9
+https://github.com/gwihlidal/smush-rs	Rust	Apache-2.0	false	6
+https://github.com/gyscos/zstd-rs	Rust	BSD-3-Clause	false	1
+https://github.com/hack3ric/hive-asar	Rust	MIT	false	7
+https://github.com/hakinexus/stov	Rust	MIT	false	2,5
+https://github.com/haku-field/related-albums		CC-BY-SA-4.0	false	10
+https://github.com/hakulat2023/wispzip	Rust	MIT	false	1,5,19,20
+https://github.com/halogenOS/android_external_rust_bzip2-rs	Rust	Apache-2.0	false	17
+https://github.com/halogenOS/android_external_rust_lzma-rust2	Rust	Apache-2.0	false	13
+https://github.com/halohazhang/wechat-mp-obsidian-archiver	Python	MIT	false	12
+https://github.com/haripatel07/RustPress	Rust	MIT	false	1
+https://github.com/harlixay7/ReclaimArc	Rust	Apache-2.0	false	2,19
+https://github.com/haru0416-dev/coffer	Rust	Apache-2.0	false	1
+https://github.com/hasenbanck/lzma-rust2	Rust	Apache-2.0	false	13
+https://github.com/hashadex/disrupt-bigfile	Rust	MIT	false	2
+https://github.com/hawkff/zippity	Rust	MIT	false	2,19,20
+https://github.com/hdunl/r7z	Rust	Apache-2.0	false	1,5,20
+https://github.com/headroomlabs-ai/headroom	Python	Apache-2.0	false	9
+https://github.com/hehestl/hehel-zip	Rust	MIT	false	19,20
+https://github.com/helpvarsai-alt/packlint	Rust	MIT	false	2
+https://github.com/henriquegemignani/py-lzokay	Rust	MIT	true	14
+https://github.com/hexz-org/hexz	Rust	Apache-2.0	false	7
+https://github.com/hey-jj/brieflz	Rust	Zlib	false	1,4,6
+https://github.com/hey-jj/lzbase62	Rust	MIT	false	1
+https://github.com/hey-jj/lzjb	Rust	MIT	false	1,4,6
+https://github.com/hey-jj/lzutf8	Rust	MIT	false	1
+https://github.com/hilather/ayzenpack	Rust	Apache-2.0	false	1
+https://github.com/hilather/ratarmount-rs	Rust	MIT	false	1
+https://github.com/hilather/rsync-archive	Rust	MIT	false	1,2,13,20
+https://github.com/hiroshil/lzma-sdk-rust	Rust	LGPL-2.1	false	13
+https://github.com/hivepaas/hivepack-rs	Rust	MIT	false	1,2,19,20
+https://github.com/hivepaas/packwing	Rust	GPL-3.0	false	5,12,19,20
+https://github.com/hjosugi/iroha-zip	Rust	Apache-2.0	false	2
+https://github.com/holkeapterhl/archive-password-cracker	Rust	MIT	false	7
+https://github.com/holtwood-genomics/fq-compressor-rust	Rust	GPL-3.0	false	1,10
+https://github.com/hongshuboy/HuffmanZip	Java	Apache-2.0	false	11
+https://github.com/horacehoff/pixel-clustering-format	Rust		false	1
+https://github.com/horseee/Awesome-Efficient-LLM	Python		false	9
+https://github.com/horseee/LLM-Pruner	Python	Apache-2.0	false	9
+https://github.com/hrbrmstr/cisa-known-exploited-vulns	HTML	MIT	false	12
+https://github.com/http-rs/accept-encoding	Rust	Apache-2.0	true	1
+https://github.com/huangsam/grit	Rust	MIT	false	1
+https://github.com/hubcio/stdin2file	Rust		false	1
+https://github.com/hugcis/rust-rans	Rust		false	1
+https://github.com/huttspawn/kessel	Rust		false	8
+https://github.com/huyictc-source/ICTC-Archive	Rust	MIT	false	19,20
+https://github.com/huzaifa207/lookfirst	Rust	MIT	false	2
+https://github.com/hyperpolymath/protocol-squisher	Rust	MPL-2.0	false	7
+https://github.com/hyprforge-suite/hyprforge-files	Rust	MIT	false	20
+https://github.com/hzqd/tla	Rust		false	13
+https://github.com/iamminseongKim/Filee-lite	Rust	MIT	false	7
+https://github.com/iamtonmoy0/rust-compressor	Rust		false	1
+https://github.com/icedracon/dns-min	Rust	MIT	false	6
+https://github.com/iceinvein/unarchiver	Rust		false	8
+https://github.com/icyflame/cutouts	Ruby	MIT	false	12
+https://github.com/iczelia/bzip3	C	LGPL-3.0	false	9
+https://github.com/idevslop/seshat-archive	Rust	MIT	false	2
+https://github.com/idhyt/mmfplace	Rust	GPL-3.0	false	2
+https://github.com/idpass/idphoto	Rust	MIT	false	1
+https://github.com/iemirakman/CrunchCat	Rust	MIT	false	5,11,12
+https://github.com/igankevich/deko	Rust	MIT	false	1
+https://github.com/igankevich/kpea	Rust		false	2,7
+https://github.com/igankevich/zar	Rust		false	2
+https://github.com/ignicat/aperture	Rust	NOASSERTION	false	2
+https://github.com/ikigai-rs/ikigai-compress	Rust	Apache-2.0	false	1
+https://github.com/ikremniou/unrparc	Rust		false	2
+https://github.com/ilodezis/paperjam	Rust	AGPL-3.0	false	2
+https://github.com/image-rs/deflate-rs	Rust	Apache-2.0	false	1
+https://github.com/imager-io/imager	Rust	MPL-2.0	false	1,9
+https://github.com/imager-io/imager-advanced	Rust	AGPL-3.0	true	1
+https://github.com/imager-io/imager-core	Rust	MPL-2.0	true	1
+https://github.com/imager-io/imager-io-js	Rust	MPL-2.0	false	1
+https://github.com/imager-io/imager-tools	Rust		true	1
+https://github.com/imager-io/x264-dev	Rust	MIT	false	1
+https://github.com/imazen/imi	Rust	Apache-2.0	false	7
+https://github.com/imazen/misa77	Rust	NOASSERTION	false	1,4
+https://github.com/imazen/zenflate	Rust	NOASSERTION	false	1
+https://github.com/imazen/zenzop	Rust	NOASSERTION	false	1
+https://github.com/imazen/zenzstd	Rust	MIT	false	1
+https://github.com/imbecility/nvavif-py	Rust	MIT	false	1
+https://github.com/imbecility/oxipng-py	Rust		false	1
+https://github.com/imjasonh/oci2squashfs		Apache-2.0	false	16
+https://github.com/indmak/RarZap	Rust	MIT	false	19
+https://github.com/infinilabs/zipora	Rust	NOASSERTION	false	1
+https://github.com/infinitefield/yawc	Rust	MPL-2.0	false	1
+https://github.com/infinityabundance/zentropy	Rust	NOASSERTION	false	1
+https://github.com/informationsea/bgzip-rs	Rust	MIT	false	1
+https://github.com/ing-systems/bzip3-rs	Rust	Apache-2.0	false	17
+https://github.com/inikep/lizard	C	NOASSERTION	false	9
+https://github.com/inikep/lzbench	C	NOASSERTION	false	9
+https://github.com/innocence100/flimg	Rust	Apache-2.0	false	18,20
+https://github.com/instagram-rs/instagram	Rust	MIT	false	2
+https://github.com/invictus-1/Shoko	Rust	GPL-3.0	false	5,11,19,20
+https://github.com/ionite34/uzip	Rust	MIT	false	1
+https://github.com/iosebi2899/explorer-io	Rust		false	2
+https://github.com/iotaledger-archive/tryte-compress-rs	Rust	MIT	true	1,4
+https://github.com/itinerant-bot/backup-rs	Rust	MIT	false	20
+https://github.com/itoj14/Quart	Rust	AGPL-3.0	false	7
+https://github.com/itz-ankit/moltzip	Rust	Apache-2.0	false	1,2,19,20
+https://github.com/iulianbondari/t-saur	Rust	Apache-2.0	false	1,5,7,10
+https://github.com/ivan-guerra/huffman	Rust	Unlicense	false	1
+https://github.com/j03-dev/cmprs	Rust		false	1
+https://github.com/j3rr7/eaf	Rust	MIT	false	7,19,20
+https://github.com/jabbott-iii/Cryptare	Go	Apache-2.0	true	11
+https://github.com/jafreck/lz4r	Rust		false	1
+https://github.com/jafreck/zstdr	Rust	NOASSERTION	false	1
+https://github.com/jakemarsden/reddit-feed-archiver.rs	Rust	MIT	false	2
+https://github.com/jakobwesthoff/antiq	Rust	MPL-2.0	false	2,5
+https://github.com/jamesbrindle/FolderCompressAndEncrypt	C#	MIT	false	11
+https://github.com/jamesgober/compress-lib	Rust	Apache-2.0	false	1
+https://github.com/jamesslock/pngprism	Rust	Apache-2.0	false	1
+https://github.com/janosh/pdf-compressor	Rust	MIT	false	1
+https://github.com/jarx-dev/RustExplorer	Rust	MIT	false	19,20
+https://github.com/jasgigli/giglizip	Rust	NOASSERTION	false	1
+https://github.com/jasimameen/file_compressor	Dart		false	11
+https://github.com/jav-ed/compressor	Rust	NOASSERTION	false	1
+https://github.com/jaxjixmix/wasm-dns-toolkit	Rust		false	6
+https://github.com/jbinto/resident	Rust	AGPL-3.0	false	8
+https://github.com/jcdubois/heatshrink-rs	Rust	ISC	false	1
+https://github.com/jdogo-dev/jdogo-rust	Rust	Apache-2.0	false	1,6
+https://github.com/jeiel85/minimal-zip-concept	Rust		false	1
+https://github.com/jeremielate/rust-squashfs	Rust		false	16
+https://github.com/jestermaxdelta/licompress	Rust	Apache-2.0	false	11
+https://github.com/jiayaoqijia/bzip2-rattle	Rust	GPL-3.0	false	17
+https://github.com/jiayaoqijia/tar-rattle	Rust	GPL-3.0	false	8
+https://github.com/jiayaoqijia/zip-rattle	Rust	GPL-3.0	false	2
+https://github.com/jiya-mira/ngx-compress-rs	Rust	Apache-2.0	false	1
+https://github.com/jltsiren/htscodecs-wrapper	Rust	BSD-3-Clause	false	6
+https://github.com/jmarceno/VerFSNext	Rust	Apache-2.0	false	1
+https://github.com/jocarrd/graupel	Rust	Apache-2.0	false	1,6
+https://github.com/johan-perso/fileweightloss-landing	HTML	MIT	false	11
+https://github.com/johannesmutter/fix-my-takeout	Rust		false	2
+https://github.com/john-savepoint/ff7-toolkit	Rust		false	7
+https://github.com/jonas-tfo/seqshrink	Rust		false	1
+https://github.com/joohaongi-source/ongi-zip	Rust		false	20
+https://github.com/jpeckenpaugh/ll-pact-livive-net	Rust	MIT	false	1,6
+https://github.com/jpt/unvise	Rust	MIT	false	4,7
+https://github.com/jrmuizel/rust-lzo	Rust	GPL-2.0	false	14
+https://github.com/juancarlosmaggi/jbig2-rs	Rust	Apache-2.0	false	1
+https://github.com/juankamaurel/xuan	Rust	MIT	false	2
+https://github.com/jubako/arx	Rust	MIT	false	1,2
+https://github.com/jubako/jubako	Rust	MIT	false	1
+https://github.com/judemille/seven-zip.rs	Rust	MPL-2.0	false	7,20
+https://github.com/juntyr/ebcc-rs	Rust	MPL-2.0	false	1
+https://github.com/juntyr/lc-framework-rs	Rust	MPL-2.0	false	1
+https://github.com/juntyr/numcodecs-rs	Rust	MPL-2.0	false	1
+https://github.com/juntyr/qpet-sperr-rs	Rust	MPL-2.0	false	1
+https://github.com/juntyr/qpet-sz-rs	Rust	MPL-2.0	false	1
+https://github.com/juntyr/sperr-rs	Rust	MPL-2.0	false	1
+https://github.com/juntyr/tthresh-rs	Rust	MPL-2.0	false	1
+https://github.com/jussyDr/lzo-sys	Rust	GPL-2.0	false	14
+https://github.com/jussyDr/lzo1x	Rust	GPL-2.0	false	14
+https://github.com/jvishnefske/autofix-sandbox	Rust		true	7
+https://github.com/jvitormelo/anyzip	Rust	Apache-2.0	false	2,19,20
+https://github.com/jwilger/union_square-archive-20260705	Rust	MIT	true	8
+https://github.com/kYPISA/Janus	Rust	MIT	false	1,5,13
+https://github.com/kabudu/qatq	Rust	Apache-2.0	false	1
+https://github.com/kai39x/ArcSafe	Rust	MIT	false	2,8
+https://github.com/kalyangupta12/Airborne-Unpacking-Engine	Rust	MIT	false	8
+https://github.com/kampersanda/tongrams-rs	Rust	MIT	false	1
+https://github.com/kapsikkum/LocalWayback	Rust	AGPL-3.0	false	2
+https://github.com/karlorz/grok-build-archive	Rust	Apache-2.0	false	2
+https://github.com/kavrion/kernel-fs	Rust	NOASSERTION	false	16
+https://github.com/kebrahimpour/jpegxs-rs	Rust		false	6
+https://github.com/keplersj/ovit	Rust		false	2
+https://github.com/keres-rs/keres	Rust	Apache-2.0	false	1
+https://github.com/ketamour/XanZIP	Rust		false	1,5
+https://github.com/kgv/format_archive	Rust	Apache-2.0	true	7
+https://github.com/kh0ra/anvil	Rust	MIT	false	1
+https://github.com/kharonsec/SecurityArc	Rust		false	7,19,20
+https://github.com/khoda81/mercy	Rust		false	1
+https://github.com/kirinonakar/ArchiveRclick	Rust	MIT	false	2
+https://github.com/kirmorozov/roaring128	Rust	Apache-2.0	false	1
+https://github.com/kissarat/never-lose	JavaScript	GPL-3.0	false	12
+https://github.com/klauspost/compress	Go	NOASSERTION	false	9
+https://github.com/kmeisthax/rapidtar	Rust		false	5
+https://github.com/knot126/NxArchiveSupport	C		true	10
+https://github.com/knowlet/rpg-archive-launcher	Rust	Apache-2.0	false	20
+https://github.com/kodomonocch1/see_proto	Rust		false	1
+https://github.com/kofj/rust-squashfs	Rust		false	16
+https://github.com/konjoai/vectro	Rust	MIT	false	1
+https://github.com/korotole/coma	C++		false	11
+https://github.com/koutheir/binary-security-check	Rust	MIT	true	2
+https://github.com/krystianleman/SzyfroWizer	Rust		false	1,5
+https://github.com/kthy/furnel	Rust	NOASSERTION	false	1
+https://github.com/kuba--/zip	C	MIT	false	9
+https://github.com/kunalsinghdadhwal/vidvault	Rust	MIT	false	1
+https://github.com/kuroko1t/claude-vault	Rust	MIT	false	2
+https://github.com/kuronekony4n/SuperZip	Rust	GPL-3.0	false	1,18,19,20
+https://github.com/kutaygunal/kzip	Rust	NOASSERTION	false	1,2
+https://github.com/kwhorne/xpress	Rust	MIT	false	1
+https://github.com/kxlsx/huffman-coding-rs	Rust	GPL-3.0	false	1
+https://github.com/kyleconroy/grain	Go	MIT	false	12
+https://github.com/l5yth/funkfabrik-b	Rust	NOASSERTION	false	2
+https://github.com/labi-le/deal	Rust	MIT	false	2
+https://github.com/laboctsunekawa/Portable-Network-Archive	Rust	Apache-2.0	false	7
+https://github.com/ladiclock/compress-jpeg	Rust	MIT	false	1
+https://github.com/lamco-admin/lamfold	Rust	Apache-2.0	false	16
+https://github.com/laxe4k/backup-folders	Rust	MIT	false	20
+https://github.com/lazervel/zipper		MIT	false	12
+https://github.com/lbouaraba/atlas	Rust	MIT	false	13
+https://github.com/leandromoreira/digital_video_introduction	Jupyter Notebook	BSD-3-Clause	false	9
+https://github.com/leizaf/rand-archive	Rust		false	7
+https://github.com/lemonfiber-plugins/unpackerr	Rust	NOASSERTION	false	8
+https://github.com/lemonhub-io/bzip2-rs	Rust	Apache-2.0	false	17
+https://github.com/leoxcho/ProjectDestiny-Research	Rust		false	8
+https://github.com/lepelog/u8arc	Rust	MIT	false	7
+https://github.com/leviathan400/OP2Formats-Old	Rust	GPL-3.0	true	7
+https://github.com/levyry/puncture	Rust	Apache-2.0	false	3
+https://github.com/lgingerich/frse	Rust	Apache-2.0	false	1
+https://github.com/libreamartists/huffman-codec	Rust	Unlicense	false	6
+https://github.com/lifthrasiir/aqueous	Rust	NOASSERTION	false	1,4,7
+https://github.com/lightpohl/gb-dl	JavaScript	MIT	false	12
+https://github.com/lightpohl/podcast-dl	JavaScript	MIT	false	12
+https://github.com/liliwiki/OneZip	Rust	MIT	false	1,2,19,20
+https://github.com/lilydjwg/x.rs	Rust	BSD-3-Clause	false	7
+https://github.com/limnifs/lzma	Rust	Apache-2.0	true	13
+https://github.com/linux-packaging-rs/squashfuse-rs	Rust	MIT	false	16
+https://github.com/lisp-mirror/cl-tar	Common Lisp	MIT	false	10
+https://github.com/liulk/ext2squash	Rust	MIT	false	16
+https://github.com/llnl/zfp	C++	BSD-3-Clause	false	9
+https://github.com/lmdelm-dev/salsyx	Rust	MIT	false	2
+https://github.com/lnx-search/upack	Rust	Apache-2.0	false	1
+https://github.com/logancammish/smartextract	Rust	GPL-3.0	false	2,19,20
+https://github.com/loopmachine/slack-archive	Rust	GPL-3.0	false	2
+https://github.com/loro-dev/columnar	Rust	MIT	false	1
+https://github.com/losfair/sqfs-verity	Rust		false	16
+https://github.com/lostatc/sqlarfs-rs	Rust	MIT	false	7
+https://github.com/lovasoa/tinyzip	Rust		false	2
+https://github.com/luben/zstd-jni	C	BSD-2-Clause	false	9
+https://github.com/luizinhoh2o1/ntk	Rust	MIT	false	1
+https://github.com/lukaslz/tickbits	Rust	Apache-2.0	false	1
+https://github.com/lukaszgryglicki/babeltele	Rust	AGPL-3.0	false	1
+https://github.com/lukefleed/compressed-intvec	Rust	Apache-2.0	false	1
+https://github.com/lukehsiao/fvideo	Rust		false	1
+https://github.com/lukr54/cram	Rust	Apache-2.0	false	1,2,7,19,20
+https://github.com/luojinghao6-art/fuck-compressor	Rust	NOASSERTION	false	1,2
+https://github.com/lxaw/chibi-txt	Rust		false	11
+https://github.com/lxl66566/aos_up	Rust	MIT	false	7
+https://github.com/lxl66566/arc-reader-rs	Rust	MIT	false	10
+https://github.com/lxl66566/windows-dwarfs-tools	Rust	Apache-2.0	false	1
+https://github.com/lxndr/flpak	Rust	Apache-2.0	false	2
+https://github.com/lxqt/lxqt-archiver	C	GPL-2.0	false	12
+https://github.com/lz4/lz4	C	NOASSERTION	false	9
+https://github.com/lzzybell/hatchzip-zh	Rust	Apache-2.0	false	2,20
+https://github.com/m-haisham/warpa	Rust	MIT	false	2
+https://github.com/m0ppers/rpck	Rust	Unlicense	false	5
+https://github.com/m4b/goblin	Rust	MIT	false	2
+https://github.com/m4tx/idencomp	Rust	MIT	false	1
+https://github.com/m4tx/rans-rs	Rust	MIT	false	1
+https://github.com/macstab/lzvolt	Rust	Apache-2.0	false	6
+https://github.com/magiclen/xcompress	Rust	MIT	false	7,13,19
+https://github.com/mail4metablocks/codecs	Rust	Apache-2.0	false	6
+https://github.com/mandrean/har-rs	Rust	MIT	false	7
+https://github.com/mangelwurzel/TextArch	C	GPL-3.0	false	10
+https://github.com/mapgrove/adaptive-dem	Rust	BSD-3-Clause	false	1
+https://github.com/marcdmv/packcraft	Rust	Apache-2.0	false	1,5
+https://github.com/marcelstevano15/system-logs-diagnostic	Rust	GPL-3.0	false	7
+https://github.com/marekkijo/7zip-mac	Swift	GPL-3.0	false	12
+https://github.com/margynn/rust_zstd	Rust		true	1
+https://github.com/mariaward46/deep-formatter-kit	Rust		false	7
+https://github.com/marius851000/hack_archive_server	Rust		false	2
+https://github.com/markankamaransheogarat-sys/rpack	Rust	MIT	false	1,5
+https://github.com/markndg/blazex	Rust	Apache-2.0	false	7
+https://github.com/marlogg74mp/zipmount	Rust	GPL-3.0	false	2,20
+https://github.com/marmelroy/Zip	Swift	MIT	false	9
+https://github.com/martinlindhe/eqformat_pfs	Rust	MIT	false	7
+https://github.com/martinnester/leb128-codec	Rust		false	1,6
+https://github.com/masamallow/zipwin	Rust	MIT	false	1
+https://github.com/mathilde-trade/mathilde-binary-transport	Rust	Apache-2.0	false	1,6
+https://github.com/matteopolak/tcd	Rust	GPL-3.0	false	2
+https://github.com/matthiasmullie/minify	PHP	MIT	false	9
+https://github.com/matzefriedrich/zip-extensions-rs	Rust	MIT	false	1
+https://github.com/maxgfr/pdfvault	Rust	MIT	false	1
+https://github.com/maxleverup/lensfw	Rust	NOASSERTION	false	13
+https://github.com/maxpert/simdlz	Rust	MIT	false	1
+https://github.com/mbrubeck/mar	Rust	MPL-2.0	false	2
+https://github.com/mbuesch/mailarch	Rust	Apache-2.0	false	2
+https://github.com/mcarbonell/neural-tablebases	Rust	MIT	false	1
+https://github.com/mcbabel/Steam-Manifest-Downloader	Rust	GPL-2.0	false	2
+https://github.com/mchristou/compression_tool	Rust	MIT	false	3
+https://github.com/mcmilk/7-Zip-zstd	C++	NOASSERTION	false	12
+https://github.com/mcxen/GeekZip	Rust		false	8
+https://github.com/meftunca/vxg	Rust	MIT	false	1,3
+https://github.com/megasoft1978/bytepleat	Rust	MIT	false	1,5
+https://github.com/megastep/makeself	Shell	GPL-2.0	false	9
+https://github.com/meh/rust-lzma	Rust		false	13
+https://github.com/meilisearch/grenad	Rust	MIT	false	1
+https://github.com/meillaya/eterea	Rust	MIT	false	2
+https://github.com/mel0k1/isc-archive	C	MIT	false	10
+https://github.com/melcar/cmprsd	Rust	MIT	false	1
+https://github.com/mellowagain/pomu	Go	BSD-3-Clause	true	12
+https://github.com/meow-land/mwlz	Rust	Apache-2.0	false	1
+https://github.com/mgolcu00/askzip	Rust	Apache-2.0	false	1,2
+https://github.com/mheistermann/lightfield_loader	Rust	AGPL-3.0	true	7
+https://github.com/mholt/archiver	Go	MIT	true	9
+https://github.com/mhx/dwarfs	C++	NOASSERTION	false	9
+https://github.com/micheal-ndoh/web	Rust		false	1
+https://github.com/microsoft/preflate-rs	Rust	Apache-2.0	false	1
+https://github.com/mikayelgr/mca	Rust	BSD-3-Clause	true	1
+https://github.com/mikexarau/Universal-File-Compressor-Web-Application	Python	GPL-3.0	false	11
+https://github.com/milesgranger/blosc2-rs	Rust	MIT	false	1,4
+https://github.com/milesgranger/cramjam	Rust	MIT	false	1,4
+https://github.com/milesgranger/isal-rs	Rust	BSD-3-Clause	false	1
+https://github.com/milesgranger/minilzo3	Rust	GPL-2.0	false	1,4,14
+https://github.com/mingruankeji/hx6zip	Rust	Apache-2.0	false	1,5,20
+https://github.com/mit-han-lab/gan-compression	Python	NOASSERTION	false	9
+https://github.com/mitiko/incan74re	Rust	GPL-3.0	false	1,3
+https://github.com/mitiko/weath3rb0i	Rust	GPL-3.0	false	1,3
+https://github.com/miyachan/torako	Rust	Unlicense	false	5,12
+https://github.com/mlund/xdms-rs	Rust	Apache-2.0	false	1
+https://github.com/moha528/winsar	Rust	MIT	false	1,8,19,20
+https://github.com/mohsenyz/claude-tx-saver	Rust	MIT	false	1
+https://github.com/monaaoua9/columnar-tsdb	Rust	MIT	false	1
+https://github.com/monomadic/fastlz-nom	Rust		false	1
+https://github.com/moradology/blosc-decode	Rust	MIT	false	1
+https://github.com/moradology/deltiff	Rust	MIT	false	1
+https://github.com/moradology/tifflzw	Rust	Apache-2.0	false	1
+https://github.com/morgenich/quarz	Rust	NOASSERTION	false	19,20
+https://github.com/mosabbir-maruf/Unarc	Rust	MIT	false	2,8,19
+https://github.com/moujahedkhouja/pdf-minimizer	Rust	Apache-2.0	false	1
+https://github.com/moz-sec/unicom	Rust	MIT	false	1
+https://github.com/mqudsi/static-compress	Rust	MIT	false	1
+https://github.com/mroczect/arctgz	Rust	MIT	false	7
+https://github.com/msderganc/rawr	Rust	MIT	false	19,20
+https://github.com/mstr3sl/StarArchive	Rust	NOASSERTION	false	7
+https://github.com/muja/unrar.rs	Rust	Apache-2.0	false	19
+https://github.com/munhq/distil	Rust	MIT	false	1
+https://github.com/mushfau/snugly	Rust	MIT	false	1,5,13
+https://github.com/mustafaferhatimamoglu/structpack	Rust	Apache-2.0	false	7
+https://github.com/mxmlnkn/ratarmount	Python	MIT	false	9
+https://github.com/myWsq/sfa	Rust	MIT	false	1,2
+https://github.com/n0tshinigami/archive-password-recovery	HTML		false	11
+https://github.com/nFeelon/flq-audio	Rust	MIT	false	1,6
+https://github.com/nab138/unxip-rs	Rust		false	2
+https://github.com/nabijaczleweli/hrx.rs	Rust	MIT	false	2,7
+https://github.com/nadimtuhin/archiver	PHP	MIT	false	11
+https://github.com/nager/Nager.FileCompress	C#	MIT	false	11
+https://github.com/nankhor/kite-pack	Rust	GPL-3.0	false	1
+https://github.com/nat-shin/code-graph-engine	Rust		true	8
+https://github.com/nathanwhit/rlzma	Rust		false	13
+https://github.com/nathawatc/rarc	Rust	GPL-3.0	false	2,19
+https://github.com/nbaraz/rust-lzma	Rust		false	13
+https://github.com/ndaniel/fqzip	Rust	GPL-3.0	false	1
+https://github.com/ndnci/slimmy	Rust	Apache-2.0	false	1
+https://github.com/neonwave-dev/sempack	Rust	Apache-2.0	false	1
+https://github.com/neosmart/zipcat	Rust	MIT	false	1
+https://github.com/nephilus/portstamp	Rust	Apache-2.0	false	8
+https://github.com/neri/compress	Rust	MIT	false	1
+https://github.com/neri/lzsa	Rust	MIT	false	1
+https://github.com/neri/tek	Rust		false	4
+https://github.com/nesper8/whitecap	Rust	MIT	false	2,17,19
+https://github.com/new-the-unarchiver/newtua-cli	Rust	LGPL-3.0	false	7
+https://github.com/new-the-unarchiver/newtua-core	Rust	LGPL-3.0	false	7,8
+https://github.com/new-the-unarchiver/newtua-formats	Rust	LGPL-3.0	false	2,4,7
+https://github.com/new-the-unarchiver/newtua-mscompress	Rust	LGPL-2.1	false	6
+https://github.com/newjar/rzx	Rust	MIT	false	7
+https://github.com/nextonesfaster/lzham	Rust	MIT	false	1,6
+https://github.com/nfrasser/pyoxipng	Rust	MIT	false	1
+https://github.com/nfrechette/acl	C++	MIT	false	9
+https://github.com/ngullotta/hdrs	Rust	WTFPL	false	3
+https://github.com/nh13/rebgzf	Rust	MIT	false	1
+https://github.com/nianticlabs/spz	C++	MIT	false	9
+https://github.com/nic-obert/frequency_tree_compression	Rust	MIT	false	1
+https://github.com/nick-botticelli/lzrw3a-decompress	C	GPL-3.0	false	11
+https://github.com/nicolasabelanet/hcompress	Rust	MIT	false	1
+https://github.com/nicolashedoire/pagecodec-lab	Rust	MIT	false	6
+https://github.com/nicomem/gawr	Rust	Apache-2.0	true	2
+https://github.com/nifeos/nifefs	Rust	Apache-2.0	false	7
+https://github.com/nih-at/libzip	C	NOASSERTION	false	9
+https://github.com/nika-begiashvili/libarchivejs	JavaScript	MIT	false	12
+https://github.com/niklasf/rust-huffman-compress	Rust	Apache-2.0	false	1
+https://github.com/nilsmartel/quick-compression	Rust		false	1
+https://github.com/nim444/ferrozip	Rust		false	1,4,20
+https://github.com/nineforge0/forge9	Rust	MIT	false	2
+https://github.com/nlfiedler/exaf-rs	Rust	MIT	false	5,7
+https://github.com/noctisynth/acgdp	Rust	Apache-2.0	false	19,20
+https://github.com/nocturneop15/RustySalamander-7Zip	Rust	GPL-2.0	false	20
+https://github.com/nonoma66-byte/TaxoLang	Rust	MIT	false	7
+https://github.com/nopecube/nop-compress	Python	GPL-3.0	false	11
+https://github.com/nopnop9090/autounpacker	Rust	MIT	false	19,20
+https://github.com/nosignal-org/nosignalmesh	Rust	NOASSERTION	false	7
+https://github.com/not-the-ccp/avelune	Rust	NOASSERTION	false	1,6
+https://github.com/notareal1/arcb	Rust	MIT	false	1
+https://github.com/nothingelsematters/information-theory	Rust		false	1
+https://github.com/nullsauce/ffmpeg-rs	Rust	WTFPL	false	1
+https://github.com/nullvoider07/Memory-Archive	Rust	Apache-2.0	false	7
+https://github.com/numandev1/react-native-compressor	Kotlin	MIT	false	9
+https://github.com/nuoyazhizhou/tokenslim	Rust	MIT	false	1
+https://github.com/nwrenger/doenermann-bot	Rust	GPL-3.0	false	2
+https://github.com/nyar-os/OpenZipper	Rust	Apache-2.0	false	1,2,8,20
+https://github.com/nyolamike/dotnyo	Rust	MIT	false	1,3
+https://github.com/nyxos-project/nyx-archive	Rust	MIT	false	19,20
+https://github.com/nzbfast/rarfast	Rust	Apache-2.0	false	19
+https://github.com/obin1000/CompreViz	Rust	Apache-2.0	false	1
+https://github.com/ohsnyt/bzip2-rust	Rust	Apache-2.0	false	17
+https://github.com/oleg-golev/float-codec	Rust		false	6
+https://github.com/olegnazarov23/rift	Rust	Apache-2.0	false	1
+https://github.com/olivetty/brotli-decoder	Rust	MIT	false	4
+https://github.com/olivetty/zstd-decoder	Rust	MIT	false	4
+https://github.com/omnizip/omnizip-py	Rust	Apache-2.0	false	6,7,8
+https://github.com/omnizip/omnizip-rs	Rust	Apache-2.0	false	6,13
+https://github.com/omnizip/omnizip-ts	Rust	Apache-2.0	false	7,8
+https://github.com/onekey-sec/unblob	Python	MIT	false	9
+https://github.com/oniani/huffman	Rust	MIT	false	1
+https://github.com/onsails/prosto	Rust	MIT	false	1
+https://github.com/onurcancamci/7zip-browser	Rust	GPL-3.0	false	20
+https://github.com/openSUSE-Rust/roast	Rust	MPL-2.0	false	5
+https://github.com/openbimrs/mmc	Rust	AGPL-3.0	false	8
+https://github.com/opencodepers/terrane	Rust	MIT	false	7
+https://github.com/openvinotoolkit/nncf	Python	Apache-2.0	false	9
+https://github.com/orchetron/secondwind	Rust	Apache-2.0	false	1
+https://github.com/oscar-franzen/dynamic-markov-compression	Rust		false	3
+https://github.com/otis-hc/bzip2-turbo	Rust	0BSD	false	17
+https://github.com/otterholte/rightclick-convert	Rust	GPL-3.0	false	1
+https://github.com/ouch-org/ouch	Rust	NOASSERTION	false	1,4,9
+https://github.com/our0boros/AnyZip	Rust		false	1
+https://github.com/outsideoftime/new-7z	C#	MIT	false	11,12
+https://github.com/overby-me/oxidized-bzip2	Rust		false	17
+https://github.com/ovh/osarchiver	Python	NOASSERTION	false	12
+https://github.com/owayss/huffman-encoding	Rust		false	1
+https://github.com/oxidized-mc/compression	Rust	MIT	false	1
+https://github.com/p0rtL6/yalz	Rust		false	1
+https://github.com/p1mo/ufs	Rust		false	1,2,20
+https://github.com/p4ranoic0/gemapdf	Rust	Apache-2.0	false	1
+https://github.com/p4ymak/range_rover	Rust		false	1
+https://github.com/p7zip-project/p7zip	C	NOASSERTION	false	9
+https://github.com/pablogonz12/btrfs-game-compressor	Rust	MIT	false	1
+https://github.com/packurl/wasm_br	Rust	GPL-3.0	false	1,4
+https://github.com/packurl/wasm_lzma	Rust	Apache-2.0	false	13
+https://github.com/packurl/wasm_paq	Rust	GPL-3.0	false	1,4
+https://github.com/paddor/burli	Rust	MIT	false	1,6
+https://github.com/paddor/lz4rip	Rust	MIT	false	1
+https://github.com/paddor/lz4rip-rb	Rust	MIT	false	1
+https://github.com/paddor/m77rip	Rust	MIT	false	1,6
+https://github.com/paddor/ozlrip	Rust	MIT	false	4
+https://github.com/paddor/riplz	Rust	MIT	false	1
+https://github.com/paddor/zrip	Rust	MIT	false	1,6
+https://github.com/paddor/zrip-rb	Rust	MIT	false	1
+https://github.com/pakkoapp-oss/pakko	C#	Apache-2.0	false	11
+https://github.com/paolobarbolini/bzip2-rs	Rust	Apache-2.0	false	1,17
+https://github.com/papb/zip	TypeScript	MIT	false	12
+https://github.com/paperrust/paperrust	Rust	GPL-3.0	false	2
+https://github.com/pasabanov/svgc	Rust	AGPL-3.0	false	1
+https://github.com/pashifika/comic-auto-resize	Rust	Apache-2.0	false	1
+https://github.com/passcod/tomo	Rust		false	7
+https://github.com/passcod/zarc	Rust	NOASSERTION	true	7
+https://github.com/patodois/lztans	Rust	Apache-2.0	false	1,4
+https://github.com/pawstash/pawstash	Rust	GPL-3.0	false	5,12
+https://github.com/pbtechlab/Falcon	Rust	MIT	false	1,6
+https://github.com/pcodec/pcodec	Rust	Apache-2.0	false	1,6
+https://github.com/peanutmow/catzip	Rust	AGPL-3.0	false	1,2,6,7
+https://github.com/peazip/PeaZip	Pascal	LGPL-3.0	false	9,12
+https://github.com/peazip/peazip.github.io	HTML		false	12
+https://github.com/penso/msgvault-gpui	Rust	MIT	false	2
+https://github.com/perlyer/rsrar	Rust	NOASSERTION	false	2,20
+https://github.com/peterbudai/redux	Rust	MIT	false	1
+https://github.com/philtems/exepack	Rust		false	1
+https://github.com/philtems/tems-crypt	Rust		false	1
+https://github.com/phlx0/pakk	Rust	GPL-2.0	false	1
+https://github.com/pi-stachio/mts	Rust	MIT	false	1,3
+https://github.com/picoHz/lzzzz	Rust	MIT	false	1,4
+https://github.com/pirchh/tickpack	Rust	MIT	false	1,6
+https://github.com/pkgforge/squishy	Rust	MIT	false	16
+https://github.com/planet0104/bzip2-js	Rust		false	17
+https://github.com/plougher/squashfs-tools	C	GPL-2.0	false	9
+https://github.com/pmarreck/compact_pro	Zig	MIT	false	10
+https://github.com/pngz-dev/vlac	Rust	Unlicense	false	1,6
+https://github.com/pothos/zpaqlpy	Rust	GPL-3.0	false	1,18
+https://github.com/powturbo/TurboPFor-Integer-Compression	C	GPL-2.0	false	9
+https://github.com/ppundsh/cbxshell-rs	Rust	NOASSERTION	false	2,19,20
+https://github.com/pratikacharya1234/XDPD-Capability-Acquisition-Engine	Rust	Apache-2.0	false	1
+https://github.com/pratyaydeep/kibbr	Rust	AGPL-3.0	false	1
+https://github.com/prinsss/twitter-web-exporter	TypeScript	MIT	false	12
+https://github.com/probnode/probe	Rust	Apache-2.0	false	1
+https://github.com/programmersd21/oxar	Rust	Apache-2.0	false	1,2,6,20
+https://github.com/progre/simple-backup	Rust		false	20
+https://github.com/progzone122/archarchive	Rust	GPL-3.0	false	2
+https://github.com/proxmox/pxar	Rust		false	2,7
+https://github.com/ptrpaws/cocaine.trade	Rust		false	2
+https://github.com/pythonomenology/SPAR	Rust	MIT	false	7
+https://github.com/qip/ltoarc	Rust	Apache-2.0	false	5
+https://github.com/qossayrida/HuffmanCoding	Java		false	11
+https://github.com/qpwqp069-sys/RustArch	Rust	MIT	false	20
+https://github.com/qtrcipher/squash	Rust	Apache-2.0	false	1,5
+https://github.com/qualcomm/aimet	Python	NOASSERTION	false	9
+https://github.com/queer/flop	Rust	NOASSERTION	false	7
+https://github.com/quenzvezda/Batch-Organize-Compress	Rust	Apache-2.0	false	8
+https://github.com/quickwit-oss/bitpacking	Rust	MIT	false	1
+https://github.com/r-lyeh/stdarc.c	C	Unlicense	false	12
+https://github.com/r3clusionn/archive-utility	Rust	MIT	false	1,2,7
+https://github.com/r3cursive/peel-cli	Rust	MIT	false	8
+https://github.com/r3dlight/relief	Rust	GPL-3.0	false	1,3
+https://github.com/r614/rustic	Rust	MIT	false	1,6
+https://github.com/rafsuntaskin/video-archive-studio	Rust	GPL-3.0	false	1
+https://github.com/rahuling/packvault	Rust	MIT	false	19,20
+https://github.com/rajpreetcodes/archive-lab	Rust		false	8,20
+https://github.com/rana/svb	Rust	MIT	false	1,3
+https://github.com/rana/tms	Rust		false	1,3
+https://github.com/ranto-dev/oxpress	Rust		false	1
+https://github.com/raskolafiw/hatchzip	Rust	Apache-2.0	false	20
+https://github.com/rath/portway	Rust	MIT	false	1
+https://github.com/ratushnyi-labs/xsfx	Rust	MIT	false	1,13
+https://github.com/ravion-dev/shrinkwise	Rust	MIT	false	1
+https://github.com/rbga/Multi-Threaded-Real-Time-Image-and-Video-Compression-using-OpenCV	C++		false	11
+https://github.com/rcsofttech85/php-file-helper	PHP		true	11
+https://github.com/reathloo/locoVerte	JavaScript	GPL-3.0	false	11
+https://github.com/redwarp/lzw	Rust	MIT	false	1
+https://github.com/reiver/go-raft	Go	MIT	false	10
+https://github.com/reiver/raft-format			false	10
+https://github.com/rektide/misa77-rs	Rust	MIT	false	1,6
+https://github.com/rektide/zxcide	Rust	BSD-3-Clause	false	1,6
+https://github.com/remram44/doublegit	Rust	MIT	false	2
+https://github.com/renkagod/tg-chat-dump	Python	MIT	false	12
+https://github.com/reponame/pngoo-rs	Rust		false	1
+https://github.com/rfaulhaber/rz	Rust	GPL-3.0	false	7,20
+https://github.com/rgcsekaraa/metabeam	Rust	NOASSERTION	false	8
+https://github.com/rgimad/real-lzma-rs-test	Rust		false	13
+https://github.com/rhnu/archive-buffer	Rust	NOASSERTION	false	19,20
+https://github.com/rhythmvapormanage/social-media-downloader-desktop-app	Rust	NOASSERTION	false	7
+https://github.com/riagentic/sca	Rust	MIT	false	1,2
+https://github.com/richox/orz	Rust	Apache-2.0	false	1,9
+https://github.com/rickert-lab/blaupause	Rust	GPL-3.0	false	2
+https://github.com/rikyoz/bit7z	C++	MPL-2.0	false	9
+https://github.com/rinchen/rcn	Rust	MIT	false	1
+https://github.com/rirurin/cri-archive-lib	Rust	GPL-3.0	false	7
+https://github.com/rishavbuilder/box-format-sdk	Kotlin	MIT	false	10
+https://github.com/rjzak/bwmd	Rust	Apache-2.0	false	1
+https://github.com/rjzak/cargo-pack	Rust	MIT	false	1
+https://github.com/rmems/synth-context	Rust		false	1
+https://github.com/rmwahid/win-rere	Rust	MIT	false	5
+https://github.com/rndlabs/zim-rs	Rust	Apache-2.0	false	2
+https://github.com/rndmcnlly/vwbdd	Rust	MIT	false	1
+https://github.com/robesthude-eng/RustyRAR	Rust	MIT	false	2,19,20
+https://github.com/robkorn/urbit-content-archiver	Rust	MIT	false	5,12
+https://github.com/rockenman1234/FerrumCrimper	Rust	GPL-2.0	true	7
+https://github.com/rockenrooster/Furl	Rust	MIT	false	7,19,20
+https://github.com/rogu3bear/wichita-housing-logistics	Rust	MIT	true	2
+https://github.com/rolan-r-n-r/InvisioVault_R	Python	NOASSERTION	false	11
+https://github.com/romanmatv/image_optimizer	Rust	GPL-3.0	false	1
+https://github.com/romizone/WinRA	Python	MIT	false	11
+https://github.com/root-hunter/tc	Rust	MIT	false	1
+https://github.com/rorosen/zeekstd	Rust	BSD-2-Clause	false	1
+https://github.com/rowanjove/TuXuArchive	Rust	Apache-2.0	false	2
+https://github.com/rrrlasse/eXdupe	C	NOASSERTION	false	12
+https://github.com/rsookram/ofc	Rust	MIT	false	7
+https://github.com/rsshir60/hatchdroid	Rust	Apache-2.0	false	19,20
+https://github.com/rushikeshmore/DataCortex	Rust	MIT	false	1
+https://github.com/rustkit-ai/tersify	Rust	MIT	false	1
+https://github.com/rustmailer/bichon	Rust	AGPL-3.0	false	1,9
+https://github.com/ryndearu/ytarchive-rs	Rust	MIT	false	5
+https://github.com/s-silt/bftool	Rust	MIT	false	2
+https://github.com/s1t5/mail-archiver	C#	GPL-3.0	false	12
+https://github.com/s4njee/xcompress	Rust	MIT	false	1,2,8,19,20
+https://github.com/saeedshamc/ZipSentinel	Rust	MIT	false	8
+https://github.com/sagebind/naru	Rust	MIT	false	2
+https://github.com/saintsc-ai/MyZIP	Rust	MIT	false	1,5
+https://github.com/sam15jain/file_compressor	JavaScript		false	11
+https://github.com/sambrim/rust-stash	Rust		false	2
+https://github.com/samt-qa/RaRix	Rust	MIT	false	1,2,5,19,20
+https://github.com/samuraisatoshi/tipiti	Rust	NOASSERTION	false	1
+https://github.com/sapato01/macos-compress	Swift	MIT	false	11
+https://github.com/sarus-suite/enroot-to-oci	Rust		false	16
+https://github.com/saworbit/orbit	Rust	Apache-2.0	false	1
+https://github.com/sbeckeriv/warc	Rust	MIT	true	7
+https://github.com/scantonomous/karst-core	Rust	AGPL-3.0	false	8
+https://github.com/schnaader/fairytale	C	LGPL-3.0	false	12
+https://github.com/scholer/pptx-downsizer	Python	GPL-3.0	false	11
+https://github.com/scottidler/stow	Rust	MIT	false	13
+https://github.com/scryer-media/bzip2-turbo	Rust	LGPL-2.1	false	17
+https://github.com/scryer-media/lzma-turbo	Rust	Apache-2.0	false	13
+https://github.com/scryer-media/rarpar	Rust	GPL-3.0	false	13
+https://github.com/scryer-media/sevenz-turbo	Rust	Apache-2.0	false	13
+https://github.com/sdushantha/vsco-dl	Python	MIT	false	12
+https://github.com/selfhostr/arcmail	Rust	MIT	false	2
+https://github.com/sendement/polka	Rust	MIT	false	5
+https://github.com/sequico/wexport	Rust	GPL-3.0	false	2
+https://github.com/sergeivaskov/logs-tokenizer	Rust	MIT	false	1
+https://github.com/sfeirc/Gorilla-TS-Compression	Rust	MIT	false	1
+https://github.com/sguzman/zpars	Rust	MIT	false	18
+https://github.com/shampoofactory/lzfse_rust	Rust	Apache-2.0	false	1,4,15
+https://github.com/shanyungyang/rarename	Rust	MIT	false	19
+https://github.com/shayan1019/zipforge	Rust	MIT	false	2,19,20
+https://github.com/shige0501/Arcty	Rust	Apache-2.0	false	8
+https://github.com/shiimizu/ena	Rust	MIT	true	5,12
+https://github.com/shinemost/bzip2-sys	Rust		false	17
+https://github.com/shiraininc/rzip	Rust	Apache-2.0	false	13
+https://github.com/shizukutanaka/Kado	Rust	MIT	true	8
+https://github.com/shmishtopher/VAU	Rust	Apache-2.0	false	2
+https://github.com/showermat/squashfs-ng-rs	Rust	Apache-2.0	false	16
+https://github.com/shrank-io/shrank	Rust	Apache-2.0	false	8
+https://github.com/shubham23471/warc-image-extractor-rs	Rust		false	8
+https://github.com/sidharthan2001/bitzipper-desktop	HTML		false	11
+https://github.com/signalbreak-labs/ogham	Rust	Apache-2.0	false	1
+https://github.com/silentsokolov/rust-smaz	Rust	MIT	false	1
+https://github.com/silverbeak/lzf_headers	Rust	MIT	false	15
+https://github.com/silverbeak/lzfdecompressor	Rust	MIT	false	15
+https://github.com/simplerustthings/rusty-rar-archiver	Rust		false	19
+https://github.com/siqueiraa/chbackup	Rust	MIT	false	1
+https://github.com/skadic/rreader	Rust	GPL-3.0	false	1
+https://github.com/skejt23/ZenKit-Rust	Rust	NOASSERTION	false	7
+https://github.com/skmtkytr/gpzip	Rust		false	6
+https://github.com/skrillax-dev/silkroad-patch-archiver	Rust	MIT	false	2
+https://github.com/smavgs/smavgs	Rust	NOASSERTION	false	1,2
+https://github.com/smit4k/conversia	Rust	MIT	false	1
+https://github.com/snaphat/apultra-rs	Rust	Unlicense	false	1,4
+https://github.com/snchimata/tokenfold	Rust	Apache-2.0	false	1,9
+https://github.com/sneak256/qemu-fs-rs	Rust	GPL-2.0	false	16
+https://github.com/snipeTR/9gag-data-downloader	Rust	AGPL-3.0	false	2
+https://github.com/sobhanbera/vidify	Rust		false	1
+https://github.com/soliumsite/Rata	Rust	NOASSERTION	false	1,5
+https://github.com/someplaceguy/hashsync	Rust	GPL-3.0	false	1
+https://github.com/sonofper/codec-rs	Rust		false	6
+https://github.com/sorairolake/rzopfli	Rust		false	1
+https://github.com/soumyadebroy3/gpress	Rust	Apache-2.0	false	1
+https://github.com/sourcepirate/LFS	Rust		false	13
+https://github.com/spa5k/chronicles	Rust	MIT	false	2,8
+https://github.com/specCon18/sk_extract	Rust	MIT	false	7
+https://github.com/spf13/afero	Go	Apache-2.0	false	9
+https://github.com/sreckojovancevic/lzfilm	Rust	MIT	false	13,15
+https://github.com/srijs/sirocco	Rust	Apache-2.0	false	1,4
+https://github.com/srosthai/image-compressor	JavaScript	MIT	false	11
+https://github.com/ssb-ngi-pointer/bipf-rs-archived	Rust		true	7
+https://github.com/ssb-ngi-pointer/ssb-bendy-butt-rs-archived	Rust		true	7
+https://github.com/sstadick/gzp	Rust	Unlicense	false	1
+https://github.com/stamich/adaptive-ce	Rust	NOASSERTION	false	1
+https://github.com/stefan-zander/brotlic	Rust	Apache-2.0	false	1
+https://github.com/stefandekanski/pluq	Rust	Apache-2.0	false	2,8,19
+https://github.com/stephenberry/zstandard	Rust	Apache-2.0	false	1,4,6
+https://github.com/stephenombuya/C-Projects	C		false	11
+https://github.com/stickmongus/smc-archiver	Rust		false	20
+https://github.com/stlalpha/ADrift-detector-legacy	Rust	MIT	true	8
+https://github.com/structured-world/structured-zstd	Rust	Apache-2.0	false	1,4
+https://github.com/sts10/bottle-rs	Rust	BSD-3-Clause	false	2
+https://github.com/stuckanovite/ward	Rust	MIT	false	2
+https://github.com/subwaycookiecrunch/ketodisk	Rust	MIT	false	1
+https://github.com/sudo-linux-neko/1-1	Rust	GPL-3.0	false	2
+https://github.com/sudo-linux-neko/1-2	Rust	GPL-3.0	false	2
+https://github.com/sudo-linux-neko/ai-trades	Rust	GPL-3.0	false	2
+https://github.com/sudo-linux-neko/fin	Rust	GPL-3.0	false	2
+https://github.com/sudo-linux-neko/game	Rust	GPL-3.0	false	2
+https://github.com/sudo-linux-neko/hi-101	Rust	GPL-3.0	false	2
+https://github.com/sudo-linux-neko/trade-linux	Rust	GPL-3.0	false	2
+https://github.com/sudo-linux-neko/trading	Rust	GPL-3.0	false	2
+https://github.com/sumatrasys/ZUR-URU	Rust	NOASSERTION	false	7
+https://github.com/sunilrw/ffrr	Rust	NOASSERTION	false	19
+https://github.com/sunsided/color-codec	Rust	Apache-2.0	false	1,6
+https://github.com/sunsided/macro-scheme	Rust		false	1
+https://github.com/supermarsx/pst-pst-pst	Rust	MIT	false	2
+https://github.com/superuser-miguel/septima	Rust		false	1,5,6,20
+https://github.com/surya-koritala/Glyd	Rust	Apache-2.0	false	1
+https://github.com/susbakun/deflate_algorithm	Rust	MIT	false	3
+https://github.com/svenvvv/alcatraz_pak	Rust	GPL-3.0	false	8
+https://github.com/swc-project/sje-sha256	Rust	Apache-2.0	true	7
+https://github.com/sysrv64/KArchiver	Kotlin	NOASSERTION	false	12
+https://github.com/syukugai/zipbox	Rust	MIT	false	20
+https://github.com/szinn/MailKeep	Rust		false	2
+https://github.com/t12lve/BloodyRAR	Rust	MIT	false	1,5
+https://github.com/t3mp1l/archive_bruteforcer	Rust	MIT	false	19,20
+https://github.com/tac0mania/taco	Rust	Apache-2.0	false	1
+https://github.com/tagadvance/mach5	Rust	Apache-2.0	false	1
+https://github.com/takanemu/archivefs	Rust		false	19,20
+https://github.com/takanoriyanagitani/rs-wikibzip2pages	Rust	Apache-2.0	false	17
+https://github.com/tamada/bzip2rs	Rust	MIT	false	17
+https://github.com/tamada/totebag	Rust	MIT	false	5,7
+https://github.com/tamnd/iris-bench	Rust	Apache-2.0	false	1
+https://github.com/tamnd/kura	Rust	MIT	false	1
+https://github.com/tamnd/rudb	Rust	Apache-2.0	false	1
+https://github.com/tamnd/rupg	Rust	Apache-2.0	false	1
+https://github.com/taoensso/nippy	Clojure	EPL-1.0	false	9
+https://github.com/tbraun96/kzx	Rust	Apache-2.0	false	1
+https://github.com/technicalnihilist-lgtm/squeeze-compressor	Java	MIT	false	11
+https://github.com/technokeys-ai/TechnoZip	Rust	NOASSERTION	false	1,5,20
+https://github.com/tejasbenibagde/fil	TypeScript	MIT	false	11
+https://github.com/tengkoru/roneyview	Rust		false	7,19
+https://github.com/tensorflow/compression	Python	Apache-2.0	false	9
+https://github.com/tensorflow/model-optimization	Python	Apache-2.0	false	9
+https://github.com/tenuo-ai/safe_unzip	Rust	Apache-2.0	false	2,8
+https://github.com/teschmitt/bzippr	Rust	AGPL-3.0	false	1,17
+https://github.com/thatjuan/pack-recover	Rust		false	7,19
+https://github.com/the-firmament/magicspell	Rust	MIT	false	1,5
+https://github.com/theKlisha/uj-pixlib	Rust		false	1
+https://github.com/theabbie/wiresqueeze	Rust	MIT	false	1
+https://github.com/thefcraft/tfbin	Rust		false	2
+https://github.com/thehackdesk/ZipFox	Rust	MIT	false	8,20
+https://github.com/theleaks/UbiKeyZipper	Rust	MIT	false	1
+https://github.com/themahikaishar/rax-locker	Rust		false	1
+https://github.com/themankindproject/simd-bp128-rs	Rust	MIT	false	1,4
+https://github.com/theroyalwhee0/bale	Rust	Apache-2.0	false	2,7
+https://github.com/theubusu/sqfs	Rust		false	16
+https://github.com/thomasaiwilcox/Cove-Format	Rust	Apache-2.0	false	7,10
+https://github.com/thomasleplus/gdrive-archive	Python	Apache-2.0	false	12
+https://github.com/thqttunvt/razip	Rust	MIT	false	1
+https://github.com/tianfeng66/qingya-mac-archiver	Swift	MIT	false	12
+https://github.com/ticki/osmium	Rust		false	7
+https://github.com/ticky/webarchive	Rust	NOASSERTION	false	7
+https://github.com/ticpu/rust-unityextractor	Rust	BSD-3-Clause	false	2
+https://github.com/tinyhumansai/tinyjuice	Rust	GPL-3.0	false	1
+https://github.com/tirithen/extr	Rust	GPL-3.0	false	7,8
+https://github.com/tmaklin/ntcomp	Rust	Apache-2.0	false	1,4
+https://github.com/tn3w/graveyard	Rust	Apache-2.0	false	2
+https://github.com/tnsk/hangar	Rust	MIT	false	1,2
+https://github.com/todaymare/compressor	Rust	MIT	false	1
+https://github.com/tokimo-lab/tokimo-package-universal-archiver	Rust	MIT	false	19,20
+https://github.com/tomarrell/rust-elias-fano	Rust	MIT	false	1
+https://github.com/tommy-skywalker/statement-analyzer	Rust		false	7
+https://github.com/tommyo123/Vice_Snapshot_to_PRG	Rust	NOASSERTION	false	1
+https://github.com/tpt-solutions/tpt-media	Rust	NOASSERTION	false	7
+https://github.com/tr1s/tris-webpack-boilerplate	SCSS	MIT	false	9
+https://github.com/trazfr/lz4jb	Rust	MIT	false	1
+https://github.com/troglobit/zoo	C	Unlicense	false	12
+https://github.com/tsdko/pullcord	Go	Unlicense	false	12
+https://github.com/tue-p8n/ptwm	Rust	MIT	false	1
+https://github.com/tukaani-project/xz	C	NOASSERTION	false	9
+https://github.com/turtle261/candlezip	Rust	GPL-3.0	false	3
+https://github.com/tychh/foldry	Rust	Apache-2.0	false	5
+https://github.com/tzap-org/zmanager	Rust	Apache-2.0	false	1,5,7,8,19
+https://github.com/u7ko4/RarkZip	Rust	MIT	false	19
+https://github.com/ublk-org/rublk	Rust	GPL-2.0	false	1
+https://github.com/ucyo/rscompress	Rust	MIT	false	1
+https://github.com/uek-1/pngpeg	Rust		false	1
+https://github.com/ugurakcali/ugr_archiver	Rust		false	7,19,20
+https://github.com/uint82/padhet	Rust		false	7
+https://github.com/ulquiorracode/odd-int-rs	Rust		false	1
+https://github.com/umgefahren/image-comp-lib-rust	Rust	CC0-1.0	false	1,3
+https://github.com/umpty/fitunder	Rust	MIT	false	1
+https://github.com/uriGrif/jpeg-encoder	Rust		false	1
+https://github.com/uxcarlbrown/amber-formatter-kit	Rust		false	7
+https://github.com/v0l/hole	Rust		true	2
+https://github.com/v0l/nostrsearch	Rust		false	2
+https://github.com/valentinogrande/vcf	Rust	MIT	false	1
+https://github.com/valentinogrande/zbitmap	Rust	MIT	false	1
+https://github.com/vantacorehq/zwrap	Rust	MIT	false	1
+https://github.com/vars1ty/Aggregate	Rust	NOASSERTION	false	1
+https://github.com/varunswaika/huffman	Rust	MIT	false	1
+https://github.com/vedLinuxian/helix-salvager	Rust	Apache-2.0	false	19,20
+https://github.com/velentr/squashfile	Rust		false	16
+https://github.com/velkchor/RustRAR	Rust	MIT	false	19
+https://github.com/velvia/compressed-vec	Rust	Apache-2.0	false	1
+https://github.com/vercingetorx/amber	Rust	MIT	false	2,7
+https://github.com/virchich/codecrafters-dns-server-rust	Rust		false	6
+https://github.com/vishalranaut/intervalkiln	Rust	Apache-2.0	false	1
+https://github.com/visoire/searcher-tool	Rust		false	2
+https://github.com/vitaegd-spec/Cerberus	Rust	Apache-2.0	false	19,20
+https://github.com/vitaly-zdanevich/telegram_channel_to_static_website	Rust	MIT	false	2
+https://github.com/vkcz/quadtree_img	Rust	AGPL-3.0	false	1
+https://github.com/vllm-project/llm-compressor	Python	Apache-2.0	false	9
+https://github.com/vortex-data/vortex	Rust	Apache-2.0	false	1,9
+https://github.com/vs-sr-dev/pc-brokensword5-doc	Python		false	10
+https://github.com/vs-sr-dev/pc-fftype0-doc	Python	NOASSERTION	false	10
+https://github.com/vs-sr-dev/pc-streetsofkamurocho-doc	Python		false	10
+https://github.com/vs-sr-dev/pc-talesofberseria-doc	Python	MIT	false	10
+https://github.com/vs-sr-dev/pc-thelegendofheroes6-doc	Python		false	10
+https://github.com/vurtun/lib	C		false	9
+https://github.com/walangstudio/fa10	Rust	MIT	false	5
+https://github.com/wangyifan349/rcrypt	Rust	NOASSERTION	false	20
+https://github.com/warchs/rstf-rust	Rust	MIT	false	5,12
+https://github.com/wareash/poseidon-circuit	Rust	MIT	true	2
+https://github.com/warreth/YMDE	Python	AGPL-3.0	true	12
+https://github.com/washedbucket/Extras	Rust	BSD-3-Clause	false	6
+https://github.com/watt-mind/openPapir	Rust	MIT	false	2
+https://github.com/wattostudios/GameExtractor	Java	GPL-2.0	false	12
+https://github.com/wcampbell0x2a/backhand	Rust	Apache-2.0	false	1,16
+https://github.com/wcampbell0x2a/lzma-adaptive-sys	Rust	GPL-2.0	false	13
+https://github.com/wcampbell0x2a/sorensen	Rust		false	1
+https://github.com/wcauchois/lzma-rs	Rust	Apache-2.0	false	13
+https://github.com/weaveVM/wvm-archiver	Rust	NOASSERTION	false	5
+https://github.com/webc-site/fastalp	Rust		false	1
+https://github.com/webfold-ai/wirefold	Rust	Apache-2.0	false	1,6
+https://github.com/wflixu/mdz	Rust	MIT	false	2,7
+https://github.com/whizzes/mince	Rust	MIT	false	1
+https://github.com/whoisquickyyy/crush-00	Rust		false	1
+https://github.com/whyamihere773/Pawchive-Downloader	Python	NOASSERTION	false	12
+https://github.com/willxxy/huffman-rust	Rust	MIT	false	1
+https://github.com/winbeau/maczip	Rust	MIT	false	2,20
+https://github.com/wittkung/ttzip-core	Rust	BSD-3-Clause	false	1,2,20
+https://github.com/wolfiesch/ferroflate	Rust	MIT	false	1
+https://github.com/wrightdylan/codecs	Rust	Apache-2.0	false	1,6
+https://github.com/wutuobangai/QzoneArchive-fix	Rust	GPL-3.0	false	2
+https://github.com/wyc0704/diexia	Rust	MIT	false	1
+https://github.com/wyhaya/aef	Rust		false	5
+https://github.com/xMcacutt/RKV2-Tools	C#		false	10
+https://github.com/xMcacutt/Yukes-DIP-Tools	C#		false	10
+https://github.com/xMcacutt/Yukes-MPC-Extractor	C#		false	10
+https://github.com/xMcacutt/Yukes-MPQ-Unpacker	C#		false	10
+https://github.com/xMcacutt/Yukes-PAC-Unpacker	C#		false	10
+https://github.com/xMcacutt/Yukes-TEX-Unpacker	C#		false	10
+https://github.com/xRopers/zscan	Rust	GPL-2.0	false	1,14
+https://github.com/xataio/deltax	Rust	Apache-2.0	false	1
+https://github.com/xeokit/xeokit-convert	JavaScript	AGPL-3.0	false	11
+https://github.com/xevrion/hatchzip	Rust	Apache-2.0	false	2,19,20
+https://github.com/xevrion/hatchzip-link	Rust	MIT	false	2
+https://github.com/xhy7/rust-compression	Rust	MIT	false	1
+https://github.com/xiaodaozhi/xdzip	Rust	Apache-2.0	false	1,7,8,19,20
+https://github.com/xiaoyuzhou21/unpackvet	Rust	MIT	false	2
+https://github.com/xidq/asset_bundler	Rust		false	1
+https://github.com/xiph/opus	C	NOASSERTION	false	9
+https://github.com/xlogn/coldslayer	Rust	AGPL-3.0	false	5
+https://github.com/xmip-io/xmip-core-archive-aws-s3	Rust	AGPL-3.0	false	2
+https://github.com/xmip-io/xmip-core-archive-azure-blob	Rust	AGPL-3.0	false	2
+https://github.com/xmip-io/xmip-core-archive-file	Rust	AGPL-3.0	false	2
+https://github.com/xmip-io/xmip-core-archive-google-cloud-storage	Rust	AGPL-3.0	false	2
+https://github.com/xmip-io/xmip-core-archive-mariadb	Rust	AGPL-3.0	false	2
+https://github.com/xmip-io/xmip-core-archive-mssql	Rust	AGPL-3.0	false	2
+https://github.com/xmip-io/xmip-core-archive-parquet	Rust	AGPL-3.0	false	2
+https://github.com/xmip-io/xmip-core-archive-postgresql	Rust	AGPL-3.0	false	2
+https://github.com/xmip-io/xmip-core-archive-sql	Rust	AGPL-3.0	false	2
+https://github.com/xmip-io/xmip-core-archive-sqlite	Rust	AGPL-3.0	false	2
+https://github.com/xorgy/lzf-rust	Rust		false	15
+https://github.com/y-scope/clp	C++	Apache-2.0	false	9
+https://github.com/yangzhg/Squallz	Rust	NOASSERTION	false	1,20
+https://github.com/yanliugsx/amber-formatter-kit	Rust		false	7
+https://github.com/yann83/DragDropPDF	Python	AGPL-3.0	false	11
+https://github.com/yexi-by/tg-archive	Rust	MIT	false	2
+https://github.com/yhay81/blobdive	Rust	MIT	false	2
+https://github.com/ymeadows/krapfli	Rust	MIT	false	1
+https://github.com/ymelois/lotus-lib	Rust	MIT	false	4
+https://github.com/ymelois/oodle-rs	Rust	Apache-2.0	false	1
+https://github.com/ymelois/oodle-safe	Rust	MIT	false	1,4
+https://github.com/ymelois/oodle-sys	Rust	MIT	false	1,4
+https://github.com/ymelois/oozle	Rust	GPL-3.0	true	4
+https://github.com/ymelois/wfcache-api	Rust	GPL-3.0	true	4
+https://github.com/yochaiak/soul-compress	Rust	AGPL-3.0	false	1
+https://github.com/yogthos/libwce	Rust	MIT	false	1,6
+https://github.com/yoshiii-xyz/archive-lint	Rust	MIT	false	2,8
+https://github.com/yoshiii-xyz/archivelist	Rust	MIT	false	2
+https://github.com/yreidev/velogate	Rust	Apache-2.0	false	1
+https://github.com/yuno-research/solana_car	Rust		false	7
+https://github.com/yuno-research/solana_tx_decoding	Rust		false	7
+https://github.com/yuri-rod/token-reducer	Rust	MIT	false	1
+https://github.com/yurlith/veraqis-recover	Rust	Apache-2.0	false	20
+https://github.com/yybit/nu_plugin_compress	Rust	Apache-2.0	false	1
+https://github.com/yybit/zchunk-rs	Rust	MIT	false	1
+https://github.com/zackasattackas/DiskCleanupPS	C#		false	11
+https://github.com/zaydmulani09/logjar	Rust	MIT	false	1
+https://github.com/zbag-app/zbag-app-tauri	Rust	NOASSERTION	true	2
+https://github.com/zbyso23/STASH-RS	Rust	MIT	false	7
+https://github.com/zcsizmadia/xz-native	Rust	0BSD	false	1,4,13
+https://github.com/zcsizmadia/zstd-native	Rust	NOASSERTION	false	1,4
+https://github.com/zeekmartin/alec-codec	Rust	NOASSERTION	false	6
+https://github.com/zeitge/agz	Rust	NOASSERTION	false	1
+https://github.com/zelon88/HRConvert2	PHP	GPL-3.0	false	12
+https://github.com/zenatron/pi-compress	Rust		false	1,3
+https://github.com/zeozeozeo/egui_clickpack_db	Rust	Apache-2.0	false	2
+https://github.com/zeozeozeo/rpf9	Rust	Unlicense	false	10
+https://github.com/zeskeertwee/vach	Rust	MIT	false	7
+https://github.com/zetbaitsu/Compressor	Kotlin		false	9
+https://github.com/zeux/meshoptimizer	C++	MIT	false	9
+https://github.com/zevatov/NRA	Python	MIT	true	10
+https://github.com/zhaohuaxs/lambda7z	Rust	MIT	false	19,20
+https://github.com/zheerkhalid/archiveforge	Rust	MIT	false	1,8,19,20
+https://github.com/zhitongblog/ziplark	HTML	MIT	false	12
+https://github.com/zhk-kk/maf	Rust	MIT	false	7
+https://github.com/ziap/pngpart	Rust	MIT	false	1
+https://github.com/zlib-ng/minizip-ng	C	NOASSERTION	false	9
+https://github.com/zlib-ng/zlib-ng	C	Zlib	false	9
+https://github.com/zondatw/magic-pack	Rust	MIT	false	1
+https://github.com/zshipko/bindle-file	Rust	ISC	false	7
+https://github.com/zv/SHA3ImplementedInsideofaRARfile	Rust		false	19
+https://github.com/zypherianastrid/ExtPeak	Rust	MIT	false	1,8

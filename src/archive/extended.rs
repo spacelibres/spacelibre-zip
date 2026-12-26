@@ -120,6 +120,9 @@ pub(super) fn visit(
     mode: &mut Mode<'_>,
 ) -> Result<()> {
     p.check()?;
+    if let Some(id) = fmt.codec.filter(|id| blocks::handles(id)) {
+        return blocks::visit(file, id, fmt.kind, path, p, mode);
+    }
     match fmt.kind {
         Kind::Wim | Kind::Swm | Kind::Esd => wim::visit(file, p, mode)?,
         Kind::Squash | Kind::Cram => images::visit(file, fmt.kind, p, mode)?,
@@ -130,7 +133,7 @@ pub(super) fn visit(
             payload.codec = rpm_payload(&mut file)?;
             cpio_entries(source(file, payload)?, p, mode)?;
         }
-        Kind::Cpio => cpio_entries(source(file, fmt)?, p, mode)?,
+
         Kind::Legacy => legacy(file, path, password, p, mode)?,
         Kind::Cab => {
             let mut cabinet = cab::Cabinet::new(BufReader::new(file))?;
@@ -155,35 +158,9 @@ pub(super) fn visit(
                 }
             }
         }
-        Kind::Tar => {
-            let mut tar = tar::Archive::new(source(file, fmt)?);
-            for item in tar.entries()? {
-                p.check()?;
-                let mut member = item?;
-                mode.entry(tar_entry(&member)?, &mut member)?;
-            }
-            // Force the decoder to finish and check trailers even after the TAR end marker.
-            measure(&mut tar.into_inner(), p)?;
-        }
-        Kind::Stream => {
+        Kind::Tar | Kind::Cpio | Kind::Stream => {
             let packed = file.metadata()?.len();
-            let mut reader = source(file, fmt)?;
-            let size = if matches!(mode, Mode::List(_)) {
-                measure(&mut reader, p)?
-            } else {
-                0
-            };
-            let name = stem(path);
-            mode.entry(
-                Entry {
-                    name,
-                    dir: false,
-                    size,
-                    packed: Some(packed),
-                    encrypted: false,
-                },
-                &mut reader,
-            )?;
+            read_data(source(file, fmt)?, fmt.kind, packed, path, p, mode)?;
         }
         Kind::Iso | Kind::Udf => optical(file, fmt.kind, p, mode)?,
         Kind::Uue | Kind::Xxe => {
@@ -432,7 +409,7 @@ impl<R: Read> Read for CheckedMember<R> {
         Ok(n)
     }
 }
-fn cpio_entries(source: Box<dyn Source>, p: &Progress, mode: &mut Mode<'_>) -> Result<()> {
+fn cpio_entries(source: impl Read, p: &Progress, mode: &mut Mode<'_>) -> Result<()> {
     let mut stream = BufReader::new(source);
     loop {
         p.check()?;
@@ -482,4 +459,48 @@ fn cpio_entries(source: Box<dyn Source>, p: &Progress, mode: &mut Mode<'_>) -> R
         }
         reader.finish()?;
     }
+}
+pub(super) fn read_data(
+    reader: impl Read,
+    kind: Kind,
+    packed: u64,
+    path: &Path,
+    p: &Progress,
+    mode: &mut Mode<'_>,
+) -> Result<()> {
+    match kind {
+        Kind::Cpio => cpio_entries(reader, p, mode)?,
+        Kind::Tar => {
+            let mut tar = tar::Archive::new(reader);
+            for item in tar.entries()? {
+                p.check()?;
+                let mut member = item?;
+                mode.entry(tar_entry(&member)?, &mut member)?;
+            }
+            // Force the decoder to finish and check trailers even after the TAR end marker.
+            measure(&mut tar.into_inner(), p)?;
+        }
+        Kind::Stream => {
+            let mut reader = reader;
+            let size = if matches!(mode, Mode::List(_)) {
+                measure(&mut reader, p)?
+            } else {
+                0
+            };
+            let name = stem(path);
+            mode.entry(
+                Entry {
+                    name,
+                    dir: false,
+                    size,
+                    packed: Some(packed),
+                    encrypted: false,
+                },
+                &mut reader,
+            )?;
+        }
+
+        _ => return Err(Error::Unsupported),
+    }
+    Ok(())
 }

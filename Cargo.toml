@@ -1,12 +1,16 @@
 [package]
 name = "spacelibre-zip"
-version = "0.1.9"
+version = "0.1.10"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/spacelibres/spacelibre-zip"
 description = "A multilingual native desktop archive manager"
 
 [dependencies]
+bzip3-rs = "=1.2.0"
+lzf-rust = "=0.1.0"
+lzfse_rust = "=0.2.1"
+rust-lzo1x = "=0.5.0"
 ms-compress = { version = "=0.2.1", default-features = false, features = ["std", "lzms"] }
 atlas-fs-core = "=26.2.0-a"
 compcol = { version = "=0.8.3", default-features = false, features = ["xpress_huffman", "std"] }

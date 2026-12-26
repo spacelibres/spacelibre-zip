@@ -206,11 +206,11 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 55);
-    assert_eq!(FORMATS.len(), 76);
+    assert_eq!(count, 67);
+    assert_eq!(FORMATS.len(), 88);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
-        52
+        56
     );
 }
 
@@ -838,4 +838,90 @@ fn zip_workers_preserve_selection_and_cleanup() {
     fs::write(&dest, bytes).unwrap();
     assert!(unpack(&dest, &cat, "", &Default::default(), Some(base), &p).is_err());
     assert!(!base.join("threads (1)").exists());
+}
+#[test]
+fn block_streams_and_bad_frames() {
+    let root = tempfile::tempdir().unwrap();
+    let base = root.path();
+    let p = Progress::default();
+    let input = base.join("data");
+    let bytes = b"payload".repeat(170000);
+    fs::write(&input, &bytes).unwrap();
+    for ext in ["lzo", "lzf", "lzfse", "bz3"] {
+        let path = base.join(format!("data.{ext}"));
+        create(std::slice::from_ref(&input), &path, 6, "", &p).unwrap();
+        let mut encoded = fs::read(&path).unwrap();
+        assert!(encoded.len() < bytes.len() / 2);
+        let cat = inspect(&path, "", &p).unwrap();
+        let out = unpack(&path, &cat, "", &Default::default(), Some(base), &p)
+            .unwrap()
+            .unwrap();
+        assert!(fs::read(out.join("data")).unwrap() == bytes);
+        encoded.pop();
+        fs::write(&path, &encoded).unwrap();
+        assert!(inspect(&path, "", &p).is_err(), "truncated {ext}");
+    }
+    for (ext, sample) in [
+        ("lzf", &b"ZV\x00\x00\x04test"[..]),
+        ("lzfse", b"bvx-\x04\0\0\0testbvx$"),
+    ] {
+        let path = base.join(format!("note.{ext}"));
+        fs::write(&path, sample).unwrap();
+        let cat = inspect(&path, "", &p).unwrap();
+        let dest = unpack(&path, &cat, "", &Default::default(), Some(base), &p)
+            .unwrap()
+            .unwrap();
+        assert_eq!(fs::read(dest.join("note")).unwrap(), b"test");
+    }
+    let path = base.join("huge.bz3");
+    fs::write(&path, b"BZ3v1\xff\xff\xff\x7f").unwrap();
+    assert!(matches!(inspect(&path, "", &p), Err(Error::Limit)));
+}
+#[test]
+fn independent_bzip3_streams() {
+    let dir = tempfile::tempdir().unwrap();
+    let fixtures = std::env::var_os("BZ3_FIXTURES")
+        .map(PathBuf::from)
+        .or_else(|| {
+            let home = std::env::var_os("CARGO_HOME")
+                .map(PathBuf::from)
+                .or_else(|| dirs::home_dir().map(|h| h.join(".cargo")))?;
+            fs::read_dir(home.join("registry/src"))
+                .ok()?
+                .flatten()
+                .map(|d| d.path().join("bzip3-rs-1.2.0/tests/cli/data"))
+                .find(|p| p.is_dir())
+        })
+        .expect("set BZ3_FIXTURES to bzip3-rs 1.2.0 tests/cli/data");
+    for name in ["hello.bin", "seq64.bin", "empty.bin", "kilo.bin"] {
+        let path = fixtures.join(format!("{name}.bz3"));
+        let p = Progress::default();
+        let cat = inspect(&path, "", &p).unwrap();
+        let out = unpack(&path, &cat, "", &Default::default(), Some(dir.path()), &p)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            fs::read(out.join(name)).unwrap(),
+            fs::read(fixtures.join(name)).unwrap()
+        );
+    }
+}
+#[test]
+fn published_matrix_matches_build() {
+    let rows = include_str!("../../docs/formats.tsv").lines().skip(1);
+    assert_eq!(rows.clone().count(), FORMATS.len());
+    for (row, format) in rows.zip(FORMATS) {
+        let cells = row.split('\t').collect::<Vec<_>>();
+        assert_eq!(cells.len(), 8);
+        assert_eq!(cells[0], format.label);
+        assert_eq!(cells[1], format.suffix);
+        assert_eq!(cells[6] == "yes", format.writable());
+        assert_eq!(cells[7] != "-", format.writable());
+    }
+    assert_eq!(
+        include_str!("../../CHANGELOG.md")
+            .lines()
+            .find_map(|line| line.strip_prefix("## ")),
+        Some(env!("CARGO_PKG_VERSION"))
+    );
 }

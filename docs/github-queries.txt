@@ -1,0 +1,20 @@
+topic:compression language:Rust
+topic:archive language:Rust
+topic:compression-algorithm language:Rust
+topic:decompression language:Rust
+topic:archiver language:Rust
+compression codec language:Rust
+archive format language:Rust
+archive extraction language:Rust
+topic:compression
+topic:archive-format
+topic:file-compression
+topic:archiver
+lzma language:Rust
+lzo language:Rust
+lzf language:Rust
+squashfs language:Rust
+bzip language:Rust
+zpaq language:Rust
+rar archive language:Rust
+7z archive language:Rust

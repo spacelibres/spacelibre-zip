@@ -165,3 +165,24 @@ fn volumes() {
         assert!(fs::read(output.join("sample.txt")).unwrap() == data);
     }
 }
+#[test]
+#[ignore = "requires lzop"]
+fn lzop() {
+    let tmp = tempfile::tempdir().unwrap();
+    let base = tmp.path();
+    let input = base.join("payload");
+    let bytes = b"Interoperable LZO1X data".repeat(30000);
+    fs::write(&input, &bytes).unwrap();
+    let ours = base.join("ours.lzo");
+    let foreign = base.join("external.lzo");
+    let p = Progress::default();
+    create(std::slice::from_ref(&input), &ours, 6, "", &p).unwrap();
+    let result = Command::new("lzop").arg("-dc").arg(&ours).output().unwrap();
+    assert!(result.status.success() && result.stdout == bytes);
+    run(Command::new("lzop").arg("-o").arg(&foreign).arg(&input));
+    let cat = inspect(&foreign, "", &p).unwrap();
+    let out = unpack(&foreign, &cat, "", &Default::default(), Some(base), &p)
+        .unwrap()
+        .unwrap();
+    assert!(fs::read(out.join("external")).unwrap() == bytes);
+}

@@ -1,0 +1,39 @@
+# 格式支持与开源库核查
+
+## 三份清单
+
+| 文件 | 回答的问题 | 本次范围 |
+| --- | --- | --- |
+| [formats.tsv](formats.tsv) | 当前桌面应用能执行哪些操作 | 56 个基础格式、32 个组合，含归档、镜像、单文件流和编码。别名不重复计数 |
+| [codec-sources.tsv](codec-sources.tsv) | 实际使用了哪些压缩、容器和文件系统库 | 43 个 Rust crate，包含不同版本共 50 份源码包。列出项目地址、版本、许可证表达式和 SHA-256 |
+| [github-candidates.tsv](github-candidates.tsv) | 有哪些仓库值得进一步筛选 | GitHub 搜索结果去重后 1,897 个候选，其中主语言为 Rust 的有 1,594 个 |
+
+应用可读写范围以[格式说明](../README.md#格式清单)和[代码注册表](../src/archive/formats.rs)为准。矩阵中的 test 表示可以尝试读完并执行该格式可用的校验。没有校验码的流无法保证发现所有错误。
+
+## 版本核查
+
+| 格式 | 已接入的实现 | 可复查的验证 |
+| --- | --- | --- |
+| LZOP | [rust-lzo1x](https://github.com/antimatter-studios/rust-lzo1x) | 单段 LZO1X、头及块校验，Linux 使用独立 lzop 命令行互读 |
+| LZF | [lzf-rust](https://github.com/xorgy/lzf-rust) | ZV 流、原始块向量、压缩流回读、截断拒绝。尚未对照 liblzf 命令行 |
+| LZFSE | [lzfse_rust](https://github.com/shampoofactory/lzfse_rust) | 原始块向量、可压缩数据与截断检查。尚未对照 Apple 的命令行 |
+| Bzip3 | [bzip3-rs](https://github.com/ing-systems/bzip3-rs) | BZ3v1 流，4 份上游 CLI 样本、CRC、块上限。尚未运行独立的 C 版 CLI |
+| SWM、ESD | [atlas-wim](https://github.com/05Narwhal/atlas-wim)、[ms-compress](https://github.com/CaddyGlow/ms-compress) 及本项目的分卷与固实容器实现 | [wimlib 双向互读](../tests/wim_variants.rs)。不覆盖启动部署、加密 ESD 或所有 Windows 元数据 |
+| ZIP64 | [zip](https://github.com/zip-rs/zip2) 及本项目的跨卷目录转换 | [加密小分卷与超过 4 GiB 的 5 卷样本](../tests/zip64.rs)，由 7-Zip 检查大样本 |
+
+单文件流和 TAR、CPIO 通过有界管道传递数据。把块大小、解压总量、路径和取消检查放在引擎中，外部工具只参与独立验证。每次增加格式时要验证空输入、不可压缩数据、正常压缩、多卷和损坏文件。独立工具或样本未验证的项目在表中单列。
+
+## 检索方式与边界
+
+2026-12-26，按[20 条检索式](github-queries.txt)查询 GitHub 公开非 fork 仓库。按星标排序，Rust 限定查询逐页收集，单条至多 1,000 项，跨语言查询取首 100 项。共取 35 页、2,486 条命中。按仓库全名去重并保留命中的查询行号。该范围不能覆盖全部公开项目或全球所有格式。
+
+候选表含归档工具、编解码库、实验实现以及同名的非相关项目。GitHub 返回明确 SPDX 标识的条目有 1,413 个，其余为空或 NOASSERTION。检索结果不等同于许可审核、代码安全检查或应用支持。检索工具只读取公开元数据。请根据对应版本的 LICENSE、实现和测试再次评估。
+
+下一步优先核查独立 PNA、ZPAQ、StuffIt 和老式磁盘镜像样本。比如 [omnizip-rs](https://github.com/omnizip/omnizip-rs) 的 omnizip-zpaq 0.21.136 使用自有容器头，当前没有把它作为标准 .zpaq 处理。项目名含 Rust 也可能依赖 C/C++，接入前核对编译特性、传递依赖和源文件。
+
+## 复现
+
+- `cargo run --locked --release --example formats` 输出当前版本的格式表。
+- `cargo run --locked --release --example codec_sources` 从本机 Cargo 缓存收集选定的源码包，核对锁文件中的 SHA-256，生成 `target/spacelibre-zip-codecs-版本号.zip`。ZIP 保留原始 .crate 文件及索引，解包后按各自的许可使用。它不包含全部界面依赖或 GitHub 仓库的提交历史。
+- `cargo run --locked --release --example survey` 调用 GitHub CLI 查询元数据。缓存位于 `target/survey`，在干净工作区运行可重新抓取。仓库改名、上下架和排序变化会改变结果。
+- 变更通过格式化、Clippy、发布版测试后递增补丁版本，分别提交到 Git。三平台构建按同一提交核对，保留[版本记录](../CHANGELOG.md)。

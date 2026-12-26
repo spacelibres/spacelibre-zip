@@ -1,0 +1,51 @@
+crate	version	repository	license	sha256
+ar	0.9.0	https://github.com/mdsteele/rust-ar	MIT	d67af77d68a931ecd5cbd8a3b5987d63a1d1d1278f7f6a60ae33db485cdebb69
+atlas-cramfs	26.2.0-a	https://github.com/05Narwhal/atlas-cramfs	MIT OR Apache-2.0	cf2cfb2cc4414222157472db9304c9dc39cc994ef40b68341eca5012c5241776
+atlas-fs-core	26.2.0-a	https://github.com/05Narwhal/atlas-fs-core	MIT OR Apache-2.0	11c4df6e452894058f1585741f21b1818ab4d85c753b4cbb598740b0a85e729b
+atlas-wim	26.2.0-a	https://github.com/05Narwhal/atlas-wim	MIT OR Apache-2.0	bc801ce51273bd135bb0f92569aa778aa3d90eccb6d2b2dce13ac795f87428e6
+brotli	9.1.6	https://github.com/dropbox/rust-brotli	BSD-3-Clause AND MIT	3f0a0059e8bade81e72d4f7f1c4a13f23b8463f325e2c847b0eb144fd795d8d2
+brotli-decompressor	6.4.2	https://github.com/dropbox/rust-brotli-decompressor	BSD-3-Clause/MIT	968e28b51837a735d00f25c8d10cca6ab376cec4813a65bb8eab1bbce97502c2
+bzip2	0.6.1	https://github.com/trifectatechfoundation/bzip2-rs	MIT OR Apache-2.0	f3a53fac24f34a81bc9954b5d6cfce0c21e18ec6959f44f56e8e90e4bb7c346c
+bzip3-rs	1.2.0	https://github.com/ing-systems/bzip3-rs	Apache-2.0	b2ac58f7e794b2ee58ff71d9cb9be8be2821815cf994d9ea127ebf3a1a7aac7f
+cab	0.6.0	https://github.com/mdsteele/rust-cab	MIT	171228650e6721d5acc0868a462cd864f49ac5f64e4a42cde270406e64e404d2
+compcol	0.8.3	https://github.com/KarpelesLab/compcol	MIT	bbbbf6bd3532a52d89b1247fce23780714c161dbd6adbaca6760517e1d61bafc
+cpio	0.4.2	https://github.com/jcreekmore/cpio-rs	MIT	dd609f59ec3371b104ae6b123ff63e89736dc50bae0bb6650295993487197f48
+deflate64	0.1.12	https://github.com/anatawa12/deflate64-rs	MIT	ac6b926516df9c60bfa16e107b21086399f8285a44ca9711344b9e553c5146e2
+delharc	0.6.2	https://github.com/royaltm/rust-delharc	MIT OR Apache-2.0	3658b90877f637514897c3dcbd628e0d290bcc7fee551a398b3994ebdc62d51e
+delharc	0.8.0	https://github.com/royaltm/rust-delharc	MIT OR Apache-2.0	9cfdcd2bee8dc367afd9064f3b0849156a4c29fc70d98370dae62773594d04dd
+disk-core	0.3.7	https://github.com/danifunker/rusty-backup	MIT	35c9c09c28efb3f24e0b338cc42794acd5428eea320cb220449705278c0ef05b
+flate2	1.1.11	https://github.com/rust-lang/flate2-rs	MIT OR Apache-2.0	626d4928326b646e70f65ed36fc7cf9f206bdb68a0019ee7c6b4709da4e084c4
+fs-squashfs	0.3.1	https://github.com/danifunker/rusty-backup	MIT	4141ca27b306058dd9cc994ba5423a25a4b5548666380072c63b8a2f16f971bb
+libbz2-rs-sys	0.2.8	https://github.com/trifectatechfoundation/libbzip2-rs	bzip2-1.0.6	1d7ec35daa100c021d93d843dffb47767f7a042751403fccb254424fb4ba9252
+libmkiso	0.1.5	https://github.com/CaddyGlow/mkiso-rs	MIT	262387b6106a83fc5a389eba8a513fee4024ef83e60f22aff8a3bbe462b03289
+libzstd-bitexact-rs	0.157.0	https://github.com/danifunker/libzstd-bitexact-rs	BSD-3-Clause	8b1f70c29953c0f4651a21c2739052a5b94902686897c016fd6f142cd4232e09
+lz4_flex	0.14.2	https://github.com/pseitz/lz4_flex	MIT	f56455fff36934a9500d69062aec1c77037179b6f0669e4d5d6b72b84722d6a3
+lzf-rust	0.1.0	https://github.com/xorgy/lzf-rust	ISC AND BSD-2-Clause	ee937cef8b51a71158f13cb9327fb5b7774149b41bafad7ac7aee4e0833a95bd
+lzfse_rust	0.2.1	https://github.com/shampoofactory/lzfse_rust	MIT OR Apache-2.0	5edeac3ec657925dececc672bdd58fa2212291886ddcb3e08aa46924c78340c6
+lzma-rs	0.3.0	https://github.com/gendx/lzma-rs	MIT	297e814c836ae64db86b36cf2a557ba54368d03f6afcd7d947c266692f71115e
+lzma-rust2	0.23.0	https://github.com/hasenbanck/lzma-rust2/	Apache-2.0	f1c46f3fcd2e888afdb01a07efc071cb21300e07c68d32c3e8b01b5c8cb1fcaa
+lzma-rust2	0.24.0	https://github.com/hasenbanck/lzma-rust2/	Apache-2.0	490750560fa7851fbbf5d3ab1a8750f09350ed361ed8aed85b1e1e40587812ee
+lzma-rust2	0.26.1	https://github.com/hasenbanck/lzma-rust2/	Apache-2.0	77b1ef24c57b441d91c7f70c72848ba55b1cf17838843d0a4ea75a9115284221
+lzma-rust2	0.27.0	https://github.com/hasenbanck/lzma-rust2/	Apache-2.0	20067898f0c218545f6e00c366a15d9e266ef4214de13dd68923f4d57a62ce9f
+lzxd	0.2.7	https://github.com/Lonami/lzxd	MIT OR Apache-2.0	c17f346186eccb574ba5581acefc514f0c70a642db4f96e245034a0a158a7168
+miniz_oxide	0.8.9	https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide	MIT OR Zlib OR Apache-2.0	1fa76a2c86f704bdb222d66965fb3d63269ce38518b83cb0575fca855ebb6316
+miniz_oxide	0.9.1	https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide	MIT OR Zlib OR Apache-2.0	b63fbc4a50860e98e7b2aa7804ded1db5cbc3aff9193adaff57a6931bf7c4b4c
+ms-compress	0.2.1	https://github.com/CaddyGlow/ms-compress	LGPL-2.1-only AND LGPL-2.1-or-later AND Zlib AND Apache-2.0 AND MIT	319b99243f88f9fd7cc338135241d91b711be88fb2ce2a4a3ee0fb09ae283d05
+oxiarc-core	0.4.2	https://github.com/cool-japan/oxiarc	Apache-2.0	7105e98c1e12eb2d8a4e003419455b13747f5b31d02740f451f5413491d1cf84
+oxiarc-lzhuf	0.4.2	https://github.com/cool-japan/oxiarc	Apache-2.0	d3c6c90e86124a4921f8a497bfcb041f03e44a88457bb2ea32b9371f391da5e9
+ppmd-rust	1.6.0	https://github.com/hasenbanck/ppmd-rust	CC0-1.0 OR MIT-0	4edb17caef3dff99bf51ec861740f49c9f101414b977badc7799eaa8e3f5784c
+rars	0.12.4	https://github.com/bitplane/rars	Apache-2.0	f10c4922c8ceb429e2eed0b2f61672f673d53a42fdfeb07fd0e143777ee9a979
+rars	0.13.6	https://github.com/bitplane/rars	Apache-2.0	f627403b1b05b3ee9a75d1f8696efe2f1e71df82b220d5306fca174cb6b85682
+rust-lzo1x	0.5.0	https://github.com/antimatter-studios/rust-lzo1x	MIT	3c3370b82fff528e845c5dda4cb6ffc50db9a0a7dd52fb95066df74d242ac75a
+ruzstd	0.9.1	https://github.com/KillingSpark/zstd-rs	MIT	69e4ce4a039f42bf25920b95667e4d789e98749ab11bbb8d2c2936f788421bb5
+salzweg	0.1.4	https://github.com/redwarp/lzw	MIT	29a9ec85db1460d952e6556b945c1f3e287ddb44b79d6d72171daac24d4950d2
+sevenz-rust2	0.24.2	https://github.com/hasenbanck/sevenz-rust	Apache-2.0	30146010a60b5773ef63f7b0033576c7a0487ecc87a30d97b787ca8e27c85140
+sevenz-rust2	0.30.0	https://github.com/hasenbanck/sevenz-rust	Apache-2.0	efc3f083f72b3e6eb599b32659a3fad0297d5b0eb36ba219c56c7143c3fc768d
+snap	1.1.2	https://github.com/BurntSushi/rust-snappy	BSD-3-Clause	199905e6153d6405f9728fe44daace35f8f837bbf830bb6e85fbd5828709a886
+stuffr	0.31.0	https://github.com/codedeviate/stuffr	MIT	c1525f4dbe4b3f8bb639241bb6bdcb11f1130c813371467bb15a52b0dc6df906
+stuffr-core	0.31.0	https://github.com/codedeviate/stuffr	MIT	d5295df5d8113efe0871570fb80a14bed55c766c3ba14484d8c7ac5f39811fb3
+stuffr-formats	0.31.0	https://github.com/codedeviate/stuffr	MIT AND BSD-2-Clause AND 0BSD AND BSD-3-Clause AND Info-ZIP	52f353885c32dc2c781a3cad910c6c57a3d45ceb538107b0fe983e6926810f6f
+tar	0.4.47	https://github.com/composefs/tar-rs	MIT OR Apache-2.0	371538b942cd836601a670383ddda29bd103594ebfeec5b0aa66e3de8365287c
+unarc-rs	0.8.1	https://github.com/mkrueger/unarc-rs	MIT OR Apache-2.0	76dbdf523293e3ebd5ebc20c62dabd76a10f2288ad33b6a5fb3c112d91924e18
+zip	9.10.1	https://github.com/zip-rs/zip2	MIT	2818a6b0a5ec71ca380f55ac6af397b26bfdb8e3764115e2e628245e096a6611
+zlib-rs	0.6.10	https://github.com/trifectatechfoundation/zlib-rs	Zlib	7e4ed0bf7436019eef56a2c8f4a7a7b420b63852ef94040b93a82877682feb14

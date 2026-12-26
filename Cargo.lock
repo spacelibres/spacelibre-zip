@@ -369,6 +369,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "bzip3-rs"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b2ac58f7e794b2ee58ff71d9cb9be8be2821815cf994d9ea127ebf3a1a7aac7f"
+dependencies = [
+ "num_cpus",
+ "rayon",
+]
+
+[[package]]
 name = "cab"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1759,6 +1769,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "lzf-rust"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ee937cef8b51a71158f13cb9327fb5b7774149b41bafad7ac7aee4e0833a95bd"
+
+[[package]]
+name = "lzfse_rust"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5edeac3ec657925dececc672bdd58fa2212291886ddcb3e08aa46924c78340c6"
+
+[[package]]
 name = "lzma-rs"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1997,6 +2019,16 @@ checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
 dependencies = [
  "autocfg",
  "libm",
+]
+
+[[package]]
+name = "num_cpus"
+version = "1.17.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "91df4bbde75afed763b708b7eee1e8e7651e02d97f6d5dd763e89367e957b23b"
+dependencies = [
+ "hermit-abi",
+ "libc",
 ]
 
 [[package]]
@@ -2798,6 +2830,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "rust-lzo1x"
+version = "0.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3c3370b82fff528e845c5dda4cb6ffc50db9a0a7dd52fb95066df74d242ac75a"
+
+[[package]]
 name = "rustc-hash"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3170,12 +3208,13 @@ checksum = "199905e6153d6405f9728fe44daace35f8f837bbf830bb6e85fbd5828709a886"
 
 [[package]]
 name = "spacelibre-zip"
-version = "0.1.9"
+version = "0.1.10"
 dependencies = [
  "ar",
  "atlas-cramfs",
  "atlas-fs-core",
  "atlas-wim",
+ "bzip3-rs",
  "cab",
  "compcol",
  "cpio",
@@ -3187,6 +3226,8 @@ dependencies = [
  "fs-squashfs",
  "getrandom",
  "libmkiso",
+ "lzf-rust",
+ "lzfse_rust",
  "md-5",
  "ms-compress",
  "percent-encoding",
@@ -3194,6 +3235,7 @@ dependencies = [
  "resvg",
  "rfd",
  "roxmltree",
+ "rust-lzo1x",
  "serde",
  "serde_json",
  "sevenz-rust2 0.30.0",

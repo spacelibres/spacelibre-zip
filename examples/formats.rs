@@ -1,0 +1,42 @@
+//! Print the exact set of input/output profiles of this build as TSV.
+use spacelibre_zip::archive::{FORMATS, Kind};
+fn main() {
+    println!("format\tsuffix\tprofile\tlist\ttest\textract\tcreate\tsplit");
+    for format in FORMATS {
+        let kind = match (format.kind, format.codec) {
+            (Kind::Cpio | Kind::Tar, Some(_)) => "combination",
+            (Kind::Stream, _) => "stream",
+            (Kind::Uue | Kind::Xxe, _) => "encoding",
+            (
+                Kind::Wim
+                | Kind::Esd
+                | Kind::Swm
+                | Kind::Squash
+                | Kind::Cram
+                | Kind::Iso
+                | Kind::Udf,
+                _,
+            ) => "image",
+            (Kind::Legacy, _) => "legacy",
+            (Kind::Rpm, _) => "package",
+            _ => "archive",
+        };
+        let (create, split) = if format.writable() {
+            (
+                "yes",
+                match format.kind {
+                    Kind::Zip => "001,z01,ZIP64",
+                    Kind::Swm => "swm",
+                    Kind::Rar => "partNN.rar",
+                    _ => "001",
+                },
+            )
+        } else {
+            ("no", "-")
+        };
+        println!(
+            "{}\t{}\t{kind}\tyes\tyes\tyes\t{create}\t{split}",
+            format.label, format.suffix
+        );
+    }
+}

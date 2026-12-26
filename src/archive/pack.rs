@@ -63,6 +63,9 @@ pub(super) fn write(
     password: &str,
     p: &Progress,
 ) -> Result<()> {
+    if let Some(id) = fmt.codec.filter(|id| blocks::handles(id)) {
+        return blocks::write(out, id, fmt.kind, entries, paths, p);
+    }
     match fmt.kind {
         Kind::Wim | Kind::Swm | Kind::Esd | Kind::Squash | Kind::Cram => {
             images::write(out, fmt.kind, entries, paths, p)?
@@ -158,39 +161,10 @@ pub(super) fn write(
                     }
                     ar.into_inner()?.finish()?;
                 }
-                Kind::Cpio => {
+                Kind::Cpio | Kind::Tar => {
                     let mut sink = sink;
-                    for (i, (e, path)) in entries.iter().zip(paths).enumerate() {
-                        p.check()?;
-                        if e.name == "TRAILER!!!" {
-                            return Err(Error::Unsafe(e.name.clone()));
-                        }
-                        let size = u32::try_from(e.size).map_err(|_| Error::Limit)?;
-                        let mut w = cpio::newc::Builder::new(&e.name)
-                            .ino(i as u32 + 1)
-                            .mode(if e.dir { 0o040755 } else { 0o100644 })
-                            .write(&mut sink, size);
-                        if !e.dir {
-                            io::copy(&mut input(path, e, p)?, &mut w)?;
-                        }
-                        w.finish()?;
-                    }
-                    cpio::newc::trailer(sink)?.finish()?;
-                }
-                Kind::Tar => {
-                    let mut ar = tar::Builder::new(sink);
-                    for (e, path) in entries.iter().zip(paths) {
-                        p.check()?;
-                        if e.dir {
-                            ar.append_dir(&e.name, path)?;
-                        } else {
-                            let mut data = input(path, e, p)?;
-                            let mut header = tar::Header::new_gnu();
-                            header.set_metadata(&data.file.metadata()?);
-                            ar.append_data(&mut header, &e.name, &mut data)?;
-                        }
-                    }
-                    ar.into_inner()?.finish()?;
+                    archive_data(&mut sink, fmt.kind, entries, paths, p)?;
+                    sink.finish()?;
                 }
                 _ => {
                     let mut ar = container(fmt.kind)?.create(sink, &Default::default())?;
@@ -298,4 +272,50 @@ pub(super) fn rar_builder(
         }
     }
     Ok(ar)
+}
+pub(super) fn archive_data(
+    mut sink: impl Write,
+    kind: Kind,
+    entries: &[Entry],
+    paths: &[PathBuf],
+    p: &Progress,
+) -> Result<()> {
+    match kind {
+        Kind::Cpio => {
+            for (i, (e, path)) in entries.iter().zip(paths).enumerate() {
+                p.check()?;
+                if e.name == "TRAILER!!!" {
+                    return Err(Error::Unsafe(e.name.clone()));
+                }
+                let size = u32::try_from(e.size).map_err(|_| Error::Limit)?;
+                let mut w = cpio::newc::Builder::new(&e.name)
+                    .ino(i as u32 + 1)
+                    .mode(if e.dir { 0o040755 } else { 0o100644 })
+                    .write(&mut sink, size);
+                if !e.dir {
+                    io::copy(&mut input(path, e, p)?, &mut w)?;
+                }
+                w.finish()?;
+            }
+            cpio::newc::trailer(sink)?.flush()?;
+        }
+        Kind::Tar => {
+            let mut ar = tar::Builder::new(sink);
+            for (e, path) in entries.iter().zip(paths) {
+                p.check()?;
+                if e.dir {
+                    ar.append_dir(&e.name, path)?;
+                } else {
+                    let mut data = input(path, e, p)?;
+                    let mut header = tar::Header::new_gnu();
+                    header.set_metadata(&data.file.metadata()?);
+                    ar.append_data(&mut header, &e.name, &mut data)?;
+                }
+            }
+            ar.into_inner()?.flush()?;
+        }
+
+        _ => return Err(Error::Unsupported),
+    }
+    Ok(())
 }

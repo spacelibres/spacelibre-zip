@@ -1,4 +1,5 @@
 mod armor;
+mod blocks;
 mod extended;
 mod formats;
 mod images;

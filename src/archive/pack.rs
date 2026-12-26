@@ -64,6 +64,7 @@ pub(super) fn write(
     p: &Progress,
 ) -> Result<()> {
     match fmt.kind {
+        Kind::Wim | Kind::Squash | Kind::Cram => images::write(out, fmt.kind, entries, paths, p)?,
         Kind::Xar => xar::write(out, entries, paths, p)?,
         Kind::Seven => {
             use sevenz_rust2::{

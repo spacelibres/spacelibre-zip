@@ -17,11 +17,12 @@
 
 ## 格式清单
 
-可读取 47 种基础格式，另支持 24 种组合。合计 71 个浏览、测试、提取选项，其中 50 个可创建。基础格式包括归档、单文件压缩流、编码、软件包和镜像，数量不能直接用来比较独立压缩算法。每种格式的支持范围取决于具体版本、压缩方法和文件结构。
+可读取 50 种基础格式，另支持 24 种组合。合计 74 个浏览、测试、提取选项，其中 53 个可创建。基础格式包括归档、单文件压缩流、编码、软件包和镜像，数量不能直接用来比较独立压缩算法。每种格式的支持范围取决于具体版本、压缩方法和文件结构。
 
 | 类别 | 数量 | 格式 | 操作 |
 | --- | ---: | --- | --- |
 | 归档 | 10 | ZIP、7Z、RAR、TAR、CPIO、AR、CAB、LZH、ARJ、XAR | 读写 |
+| 系统与文件系统镜像 | 3 | WIM、SquashFS、CramFS | 读写 |
 | 光盘镜像 | 2 | ISO 9660、UDF | 读写 |
 | 单文件编码 | 2 | UUEncode、XXEncode | 读写 |
 | 单文件压缩 | 12 | Gzip、Bzip2、XZ、Zstandard、LZ4、LZMA、Lzip、Brotli、Snappy、Unix Compress、Zlib、Deflate | 读写 |
@@ -33,6 +34,8 @@
 - 组合后缀为 `.tar` 或 `.cpio` 加上 `.gz`、`.bz2`、`.xz`、`.zst`、`.lz4`、`.lzma`、`.lz`、`.br`、`.sz`、`.Z`、`.zlib` 或 `.deflate`。单文件压缩流解出时使用去掉后缀的文件名。要保留原名、目录或多个文件，请选择归档或组合格式。
 - TGZ、TXZ、CBR、CBZ、LHA 等别名不重复计数。JAR、WAR、EAR、APK、DOCX、EPUB、WHL 等按 ZIP 读取，DEB 读取 AR 外层，采用 XAR 的 macOS PKG/MPKG 可提取外层成员。只处理内含文件，不安装软件、不运行包内脚本、不校验包签名。详见[格式注册表](src/archive/formats.rs)。
 - RAR 写入使用 RAR 5，读取支持单卷。AR 只接受文件，CAB 使用 MSZIP 写入且不保留空目录，LZH 写入使用 LH5，ARJ 仅存储且写入名称限定为 Latin-1。UU、XX 只处理传统单段编码。ISO 和 UDF 为数据镜像，需有足够的临时磁盘空间。
+- WIM 写入单映像，支持 XPRESS 压缩与重复文件数据去重。可读取常规非固实 WIM，包含多映像和 LZX 压缩。仅处理文件和目录，不恢复 ACL、备用数据流或系统启动设置。暂不支持 SWM 和固实 ESD。
+- SquashFS 4 写入使用 Gzip，读取支持 Gzip、XZ、LZMA、LZ4、LZO、Zstandard。CramFS 写入使用 4 KiB 块和 zlib，每个文件小于 16 MiB，文件名最长 252 字节，镜像最大 256 MiB。带版本 2 文件系统标识的 CramFS 会核对 CRC。
 - [XAR](src/archive/xar.rs) 写入采用 zlib 压缩，读取支持无压缩、zlib、Bzip2、LZMA 和 XZ 成员。创建限制为 40,000 项，目录表最大 32 MiB。XAR 写入需要临时空间存放压缩数据。
 - CPIO 写入 newc，读取 newc 和校验和变体。RPM 支持普通 CPIO 或 Gzip、XZ、Zstandard、Bzip2 包装的 CPIO。文件系统链接和特殊设备条目会导致拒绝打开。部分旧格式的文件名可能按旧编码或转义字节显示。
 - 暂不支持分卷、原地修改、系统右键菜单、WIM、SquashFS、CramFS 等。测试会读取文件并执行格式提供的校验，普通 TAR 没有文件内容校验和。解压保留目录结构，不还原所有权、时间戳和执行权限。
@@ -60,7 +63,7 @@ cargo run --release --locked -- example.zip
 
 ## English
 
-A native Rust desktop archive manager for Windows, macOS and Linux. Drop one archive to browse, test or extract it. Search by extension in the Formats dialog. There are 47 base formats including containers, codecs, encodings and disk images, plus 24 TAR/CPIO combinations. Of these 71 input profiles, 50 support creation. Aliases are excluded. ZIP, 7Z and RAR 5 support optional AES-256 content encryption. The UI supports English, Simplified Chinese, Traditional Chinese and Japanese. Run `cargo build --release --locked` with stable Rust. See the [CI builds](https://github.com/spacelibres/spacelibre-zip/actions) for platform artifacts.
+A native Rust desktop archive manager for Windows, macOS and Linux. Drop one archive to browse, test or extract it. Search by extension in the Formats dialog. There are 50 base formats including containers, codecs, encodings and disk images, plus 24 TAR/CPIO combinations. Of these 74 input profiles, 53 support creation. Aliases are excluded. ZIP, 7Z and RAR 5 support optional AES-256 content encryption. WIM, SquashFS and CramFS support both creation and extraction of files and directories. The UI supports English, Simplified Chinese, Traditional Chinese and Japanese. Run `cargo build --release --locked` with stable Rust. See the [CI builds](https://github.com/spacelibres/spacelibre-zip/actions) for platform artifacts.
 
 ## License
 

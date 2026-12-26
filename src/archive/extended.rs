@@ -121,6 +121,8 @@ pub(super) fn visit(
 ) -> Result<()> {
     p.check()?;
     match fmt.kind {
+        Kind::Wim => wim::visit(file, p, mode)?,
+        Kind::Squash | Kind::Cram => images::visit(file, fmt.kind, p, mode)?,
         Kind::Xar => xar::visit(file, p, mode)?,
         Kind::Rpm => {
             let mut file = file;

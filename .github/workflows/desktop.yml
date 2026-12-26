@@ -16,13 +16,16 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libxkbcommon-dev libwayland-dev libgl1-mesa-dev libx11-dev
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libgl1-mesa-dev libx11-dev wimtools squashfs-tools util-linux-extra
       - name: Install stable Rust
         run: rustup update stable --no-self-update
       - name: Check formatting
         run: cargo +stable fmt --check
       - name: Test
         run: cargo +stable test --locked --release
+      - name: Verify image exchange with system tools
+        if: runner.os == 'Linux'
+        run: cargo +stable test --locked --release --test interoperability -- --ignored
       - name: Build
         run: cargo +stable build --locked --release
       - uses: actions/upload-artifact@v4

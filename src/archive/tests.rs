@@ -206,11 +206,11 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 50);
-    assert_eq!(FORMATS.len(), 71);
+    assert_eq!(count, 53);
+    assert_eq!(FORMATS.len(), 74);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
-        47
+        50
     );
 }
 
@@ -501,4 +501,42 @@ fn xar_metadata_and_content_integrity() {
     fs::write(&pkg, &data).unwrap();
     assert!(unpack(&pkg, &cat, "", &HashSet::new(), Some(root.path()), &p).is_err());
     assert!(!root.path().join("sample (1)").exists());
+}
+
+#[test]
+fn filesystem_images() {
+    let root = tempfile::tempdir().unwrap();
+    let base = root.path();
+    let folder = base.join("tree");
+    fs::create_dir_all(folder.join("first")).unwrap();
+    fs::create_dir_all(folder.join("second")).unwrap();
+    let data = b"test text data".repeat(18000);
+    fs::write(folder.join("one"), &data).unwrap();
+    fs::write(folder.join("two"), &data).unwrap();
+    for ext in ["wim", "cramfs", "squashfs"] {
+        let path = base.join(format!("image.{ext}"));
+        let p = Progress::default();
+        create(std::slice::from_ref(&folder), &path, 6, "", &p).unwrap();
+        assert!(path.metadata().unwrap().len() < data.len() as u64);
+        let cat = inspect(&path, "", &p).unwrap();
+        let out = unpack(&path, &cat, "", &Default::default(), Some(base), &p)
+            .unwrap()
+            .unwrap();
+        assert!(out.join("tree/first").is_dir() && out.join("tree/second").is_dir());
+        for f in ["one", "two"] {
+            assert!(fs::read(out.join("tree").join(f)).unwrap() == data);
+        }
+        let mut bytes = fs::read(&path).unwrap();
+        bytes.truncate(63);
+        fs::write(&path, bytes).unwrap();
+        assert!(inspect(&path, "", &p).is_err());
+    }
+    let large = base.join("large.bin");
+    File::create(&large).unwrap().set_len(1 << 24).unwrap();
+    let dest = base.join("large.cramfs");
+    assert!(matches!(
+        create(&[large], &dest, 6, "", &Progress::default()),
+        Err(Error::Limit)
+    ));
+    assert!(!dest.exists());
 }

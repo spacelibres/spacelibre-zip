@@ -1,7 +1,9 @@
 mod armor;
 mod extended;
 mod formats;
+mod images;
 mod pack;
+mod wim;
 mod xar;
 pub use formats::{FORMATS, Format, Kind, extensions, format, stem, supported};
 use sevenz_rust2::{ArchiveReader, Password};

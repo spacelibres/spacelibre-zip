@@ -256,6 +256,9 @@ impl Draft {
         if fmt.kind == Kind::Arj {
             ui.label(t(Latin));
         }
+        if fmt.kind == Kind::Cram {
+            ui.label(t(CramLimit));
+        }
         if fmt.levels() {
             ui.horizontal(|ui| {
                 ui.label(t(Level));

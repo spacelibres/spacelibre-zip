@@ -65,6 +65,7 @@ strings! {
     Formats:"支持的格式","支援的格式","Formats","対応形式";
     Single:"此格式仅支持单个文件","此格式僅支援單一檔案","One regular file only","単一ファイル専用";
     Latin:"ARJ 仅支持 Latin-1 文件名，中文请选 ZIP 或 7Z","ARJ 僅支援 Latin-1 檔名，中文請選 ZIP 或 7Z","ARJ requires Latin-1 names. Use ZIP or 7Z for Unicode.","ARJ は Latin-1 の名前のみ対応。日本語には ZIP か 7Z を選択してください";
+    CramLimit:"单文件小于 16 MiB，镜像最大 256 MiB","單檔小於 16 MiB，映像上限 256 MiB","Files under 16 MiB, image up to 256 MiB","各ファイルは16 MiB未満、イメージは最大256 MiB";
     Flat:"此格式仅支持文件，不支持目录","此格式只支援檔案，不支援目錄","Files only, no directories","フォルダーは非対応です";
     Multi:"归档","封存檔","Archives","書庫";
     Streams:"单文件","單一檔案","Single file","単一ファイル";

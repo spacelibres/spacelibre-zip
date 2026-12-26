@@ -147,6 +147,34 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "175571dd1d178ced59193a6fc02dde1b972eb0bc56c892cde9beeceac5bf0f6b"
 
 [[package]]
+name = "atlas-cramfs"
+version = "26.2.0-a"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cf2cfb2cc4414222157472db9304c9dc39cc994ef40b68341eca5012c5241776"
+dependencies = [
+ "atlas-fs-core",
+ "miniz_oxide 0.8.9",
+]
+
+[[package]]
+name = "atlas-fs-core"
+version = "26.2.0-a"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "11c4df6e452894058f1585741f21b1818ab4d85c753b4cbb598740b0a85e729b"
+dependencies = [
+ "thiserror 2.0.24",
+]
+
+[[package]]
+name = "atlas-wim"
+version = "26.2.0-a"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bc801ce51273bd135bb0f92569aa778aa3d90eccb6d2b2dce13ac795f87428e6"
+dependencies = [
+ "atlas-fs-core",
+]
+
+[[package]]
 name = "atomic-waker"
 version = "1.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -512,6 +540,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "compcol"
+version = "0.8.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bbbbf6bd3532a52d89b1247fce23780714c161dbd6adbaca6760517e1d61bafc"
+
+[[package]]
 name = "concurrent-queue"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -616,6 +650,21 @@ checksum = "792875f53bfca91efff5671af88fdc4e2522c9f2252002f23045316c3aaaba4f"
 dependencies = [
  "libc",
 ]
+
+[[package]]
+name = "crc"
+version = "3.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5eb8a2a1cd12ab0d987a5d5e825195d372001a4094a0376319d5a0ad71c1ba0d"
+dependencies = [
+ "crc-catalog",
+]
+
+[[package]]
+name = "crc-catalog"
+version = "2.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "217698eaf96b4a3f0bc4f3662aaa55bdf913cd54d7204591faa790070c6d0853"
 
 [[package]]
 name = "crc16"
@@ -780,6 +829,17 @@ dependencies = [
  "option-ext",
  "redox_users",
  "windows-sys 0.101.0",
+]
+
+[[package]]
+name = "disk-core"
+version = "0.3.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "35c9c09c28efb3f24e0b338cc42794acd5428eea320cb220449705278c0ef05b"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "serde",
 ]
 
 [[package]]
@@ -1157,6 +1217,20 @@ name = "foreign-types-shared"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b"
+
+[[package]]
+name = "fs-squashfs"
+version = "0.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4141ca27b306058dd9cc994ba5423a25a4b5548666380072c63b8a2f16f971bb"
+dependencies = [
+ "disk-core",
+ "flate2",
+ "libzstd-bitexact-rs",
+ "lz4_flex",
+ "lzma-rs",
+ "tempfile",
+]
 
 [[package]]
 name = "futures-core"
@@ -1631,6 +1705,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "libzstd-bitexact-rs"
+version = "0.157.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8b1f70c29953c0f4651a21c2739052a5b94902686897c016fd6f142cd4232e09"
+
+[[package]]
 name = "linebender_resource_handle"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1676,6 +1756,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f56455fff36934a9500d69062aec1c77037179b6f0669e4d5d6b72b84722d6a3"
 dependencies = [
  "twox-hash",
+]
+
+[[package]]
+name = "lzma-rs"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "297e814c836ae64db86b36cf2a557ba54368d03f6afcd7d947c266692f71115e"
+dependencies = [
+ "byteorder",
+ "crc",
 ]
 
 [[package]]
@@ -3065,15 +3155,22 @@ checksum = "199905e6153d6405f9728fe44daace35f8f837bbf830bb6e85fbd5828709a886"
 
 [[package]]
 name = "spacelibre-zip"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "ar",
+ "atlas-cramfs",
+ "atlas-fs-core",
+ "atlas-wim",
  "cab",
+ "compcol",
  "cpio",
  "digest 0.11.3",
  "dirs",
+ "disk-core",
  "eframe",
  "flate2",
+ "fs-squashfs",
+ "getrandom",
  "libmkiso",
  "md-5",
  "percent-encoding",

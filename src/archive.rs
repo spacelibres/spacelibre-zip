@@ -1,4 +1,5 @@
 mod armor;
+mod binhex;
 mod blocks;
 mod extended;
 mod floppy;

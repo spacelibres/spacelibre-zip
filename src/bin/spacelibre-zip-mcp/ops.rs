@@ -142,6 +142,10 @@ impl Workspace {
                     "restore":"latest","previous":true,"journal_split":false,
                     "methods":["store","single CM order 0 or 1","zpaq 7.15 LZ77 rb=0"],"postprocessor":"recognized LZ77 only","max_block_bytes":67108864});
             }
+            if f.kind == Kind::BinHex {
+                row["profile"] = json!({"version":"4.0","max_write_name_bytes":31,"name_encoding":"Mac Roman",
+                    "max_combined_fork_bytes":67108864,"resource_fork_suffix":".rsrc","crc16":["header","data","resource"]});
+            }
             if f.kind == Kind::MacBinary {
                 row["profile"] = json!({"read":["I","II","III"],"write":"III","max_write_name_bytes":31,
                     "name_encoding":"Mac Roman","resource_fork_suffix":".rsrc","payload_checksum":false});

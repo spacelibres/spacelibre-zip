@@ -129,6 +129,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "array-init"
+version = "2.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3d62b7694a562cdf5a74227903507c56ab2cc8bdd1f781ed5cb4cf9c9f810bfc"
+
+[[package]]
 name = "arrayref"
 version = "0.3.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -191,6 +197,44 @@ name = "base64"
 version = "0.22.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
+
+[[package]]
+name = "binhex-rs"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1566c65f8d1a993bb340258f25ff5561dc1cb467d0e9a67ae90ab1c0e9b926b5"
+dependencies = [
+ "binrw",
+ "crc",
+ "fourcc-rs",
+ "log",
+ "macintosh-utils",
+ "thiserror 2.0.24",
+]
+
+[[package]]
+name = "binrw"
+version = "0.15.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6ad120d555272286c1017d25165ab8bd74806f13fc85b258484ec7e4ce75458f"
+dependencies = [
+ "array-init",
+ "binrw_derive",
+ "bytemuck",
+]
+
+[[package]]
+name = "binrw_derive"
+version = "0.15.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6df92e0e9baae4dc82c7bad7715ca40c0a5c71539057bf2ea04a5c29c980410b"
+dependencies = [
+ "either",
+ "owo-colors",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
 
 [[package]]
 name = "bit-set"
@@ -1298,6 +1342,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b"
 
 [[package]]
+name = "fourcc-rs"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1fd6d4455339ea4eaf43266293511b372bdc08351a9f4085dba56b8eb11d588d"
+dependencies = [
+ "binrw",
+ "fourcc-rs-macros",
+ "serde",
+]
+
+[[package]]
+name = "fourcc-rs-macros"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2af9c22f4348a9858a604ca2a973444a8b7ce952b59d1c642acfabb5777af974"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
 name = "fs-squashfs"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2003,6 +2069,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c17f346186eccb574ba5581acefc514f0c70a642db4f96e245034a0a158a7168"
 
 [[package]]
+name = "macintosh-utils"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e8c38010014f404cb90c5c72132ae3065e59912a090d48f8d30b585cdc397c51"
+dependencies = [
+ "binrw",
+ "bitflags 2.13.2",
+ "chrono",
+ "encoding_rs",
+ "fourcc-rs",
+]
+
+[[package]]
 name = "md-5"
 version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2573,6 +2652,12 @@ dependencies = [
  "libc",
  "windows-sys 0.101.0",
 ]
+
+[[package]]
+name = "owo-colors"
+version = "4.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "87951d615e539b79093477ecd12fd25e8870d41a7f842dfb76bbda747f971117"
 
 [[package]]
 name = "oxiarc-core"
@@ -3512,12 +3597,13 @@ dependencies = [
 
 [[package]]
 name = "spacelibre-zip"
-version = "0.1.21"
+version = "0.1.22"
 dependencies = [
  "ar",
  "atlas-cramfs",
  "atlas-fs-core",
  "atlas-wim",
+ "binhex-rs",
  "bzip3-rs",
  "cab",
  "compcol",

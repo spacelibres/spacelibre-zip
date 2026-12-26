@@ -1,6 +1,6 @@
 [package]
 name = "spacelibre-zip"
-version = "0.1.21"
+version = "0.1.22"
 default-run = "spacelibre-zip"
 edition = "2024"
 license = "MIT"
@@ -56,6 +56,7 @@ walkdir = "2"
 zip = { version = "9.10", default-features = false, features = ["aes-crypto", "deflate-flate2-zlib-rs", "deflate64", "bzip2", "lzma", "time"] }
 
 [dev-dependencies]
+binhex-rs = "=0.1.1"
 dsk-floppy = "=0.2.2"
 
 [profile.release]

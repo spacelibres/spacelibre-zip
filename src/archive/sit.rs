@@ -75,7 +75,7 @@ fn unrle(mut src: &[u8], len: usize) -> Result<Vec<u8>> {
     }
     Ok(out)
 }
-fn rle(bytes: &[u8], best: usize, p: &Progress) -> Result<Option<Vec<u8>>> {
+pub(super) fn rle(bytes: &[u8], best: usize, p: &Progress) -> Result<Option<Vec<u8>>> {
     let mut out = vec![];
     for (i, run) in bytes.chunk_by(|a, b| a == b).enumerate() {
         if i % 65536 == 0 {

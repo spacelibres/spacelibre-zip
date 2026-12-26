@@ -24,6 +24,7 @@ pub enum Kind {
     Uue,
     Xxe,
     MacBinary,
+    BinHex,
     Stream,
     Legacy,
     Fat,
@@ -50,7 +51,7 @@ impl Format {
     pub fn single(self) -> bool {
         matches!(
             self.kind,
-            Kind::Stream | Kind::Uue | Kind::Xxe | Kind::MacBinary
+            Kind::Stream | Kind::Uue | Kind::Xxe | Kind::MacBinary | Kind::BinHex
         )
     }
     pub fn password(self) -> bool {
@@ -104,6 +105,7 @@ formats! {
     Uue "uue" "UUEncode",
     Xxe "xxe" "XXEncode",
     MacBinary "macbin" "MacBinary",
+    BinHex "hqx" "BinHex 4.0",
     Rpm "rpm" "RPM",
     Arc "arc" "ARC",
     Zoo "zoo" "ZOO",
@@ -321,6 +323,7 @@ pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<For
         (b"xar!", "xar"),
         (super::pna::SIGNATURE, "pna"),
         (b"SIT!", "sit"),
+        (b"(This file must be converted with BinHex 4.0)", "hqx"),
         (b"StuffIt (c)", "sit"),
         (super::zpaq::TAG, "zpaq"),
         (b"MSCF", "cab"),

@@ -1,5 +1,9 @@
 # 版本记录
 
+## 0.1.22
+
+- 新增 BinHex 4.0（HQX）单文件编码与解码。提取数据分支和资源分支，分别校验头部及两份内容。
+
 ## 0.1.21
 
 - 新增 MacBinary 封装读取、MacBinary III 单文件写入，以及 .sit.bin 中经典 StuffIt、SIT5 的直接读取。单独打开 MacBinary 时资源分支另存为 .rsrc。

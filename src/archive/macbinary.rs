@@ -18,7 +18,7 @@ pub(super) fn crc(bytes: &[u8]) -> u16 {
     }
     n
 }
-fn name(raw: &[u8]) -> Result<String> {
+pub(super) fn name(raw: &[u8]) -> Result<String> {
     let text = MACINTOSH.decode_without_bom_handling(raw).0;
     if text.contains(['/', '\\']) {
         return Err(Error::Unsafe(text.into_owned()));

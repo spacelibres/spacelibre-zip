@@ -3,6 +3,10 @@
 fn main() {
     use resvg::usvg;
     use std::{env, fs, path::PathBuf};
+    // cfg(windows) describes the build script host, not the target binary.
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
+        return;
+    }
     let themes: serde_json::Value =
         serde_json::from_str(include_str!("assets/palette-tokens.json")).unwrap();
     let c = &themes[0]["colors"];

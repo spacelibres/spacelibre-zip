@@ -1,5 +1,9 @@
 # 版本记录
 
+## 0.1.17
+
+- 修复 Windows 主机交叉检查非 Windows 目标时误编译图标资源的问题。macOS 同包提供 Intel 和 Apple Silicon 架构。收录 0.1.16 与 360 压缩的同机测试数据。
+
 ## 0.1.16
 
 - FAT12 软盘镜像增加写入。支持带 FAT12 文件系统的 Atari MSA 和 ImageDisk IMD 读写，拒绝不完整的磁道和报告数据错误的扇区。

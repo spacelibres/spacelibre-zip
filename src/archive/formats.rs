@@ -28,6 +28,7 @@ pub enum Kind {
     Rpm,
     Xar,
     Pna,
+    Sit,
     Zpaq,
 }
 
@@ -84,6 +85,7 @@ formats! {
     Arj "arj" "ARJ",
     Xar "xar" "XAR",
     Pna "pna" "PNA",
+    Sit "sit" "StuffIt",
     Zpaq "zpaq" "ZPAQ stream",
     Wim "wim" "WIM",
     Swm "swm" "SWM",
@@ -301,6 +303,8 @@ pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<For
         (b"\x28\xcd\x3d\x45", "cramfs"),
         (b"xar!", "xar"),
         (super::pna::SIGNATURE, "pna"),
+        (b"SIT!", "sit"),
+        (b"StuffIt (c)", "sit"),
         (super::zpaq::TAG, "zpaq"),
         (b"MSCF", "cab"),
         (b"070701", "cpio"),

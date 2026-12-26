@@ -206,11 +206,11 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 69);
-    assert_eq!(FORMATS.len(), 90);
+    assert_eq!(count, 70);
+    assert_eq!(FORMATS.len(), 91);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
-        58
+        59
     );
 }
 
@@ -320,7 +320,7 @@ fn nested_and_encrypted_archives() {
         let password = if f.password() { "sample" } else { "" };
         let run = || -> Result<()> {
             let path = root.path().join(format!("test.{}", f.suffix));
-            let (input, name) = if f.kind == Kind::Arj {
+            let (input, name) = if matches!(f.kind, Kind::Arj | Kind::Sit) {
                 assert!(matches!(
                     create(
                         std::slice::from_ref(&input),
@@ -329,7 +329,7 @@ fn nested_and_encrypted_archives() {
                         "",
                         &Progress::default()
                     ),
-                    Err(Error::LatinOnly(_))
+                    Err(Error::LatinOnly(_) | Error::MacName(_))
                 ));
                 assert!(!path.exists());
                 (latin.clone(), "files/file.bin")

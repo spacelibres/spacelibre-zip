@@ -5,6 +5,7 @@ mod formats;
 mod images;
 mod pack;
 mod pna;
+mod sit;
 mod volumes;
 mod volumes_zip;
 mod wim;
@@ -40,6 +41,7 @@ pub enum Error {
     SingleFile,
     FlatOnly,
     LatinOnly(String),
+    MacName(String),
     Other(String),
 }
 type Result<T> = std::result::Result<T, Error>;

@@ -264,6 +264,9 @@ impl Draft {
             ui.checkbox(&mut self.solid_pna, t(SolidPna))
                 .on_hover_text(t(SolidHint));
         }
+        if fmt.kind == Kind::Sit {
+            ui.label(t(MacName));
+        }
         if fmt.levels() {
             ui.horizontal(|ui| {
                 ui.label(t(Level));

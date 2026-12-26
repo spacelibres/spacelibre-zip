@@ -128,6 +128,7 @@ pub(super) fn visit(
         Kind::Squash | Kind::Cram => images::visit(file, fmt.kind, p, mode)?,
         Kind::Xar => xar::visit(file, p, mode)?,
         Kind::Pna => pna::visit(file, p, mode)?,
+        Kind::Sit => sit::visit(file, p, mode)?,
         Kind::Zpaq => zpaq::visit(file, p, mode)?,
         Kind::Rpm => {
             let mut file = file;

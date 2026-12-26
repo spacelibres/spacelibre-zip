@@ -33,15 +33,17 @@
 
 ## 格式清单
 
+StuffIt 可写经典 SIT（存储、Huffman），每级名称最多 31 个 Mac Roman 字节，不能表示的名字会报错。可读经典方法 0/2/3/13/14 及连续布局 SIT5 的 0/13/14。每个分支限 64 MiB，资源分支解为同名加 `.rsrc` 的独立文件。写入时不自动合并分支，不支持加密和 SITX。
+
 ZPAQ 目前支持流式归档中的无模型存储和指定的单 CM 上下文模型，按内容选择存储或压缩，验证已有的 SHA-1 尾记录。可读每块一个段的连续分块，每块最多 64 MiB。暂不支持日志型备份（包括上游默认模式）、任意模型、后处理程序和加密。读取时会解码，提取时暂存当前文件。
 
 [逐项读写和分卷矩阵](docs/formats.tsv) · [开源库、候选项目与验证范围](docs/README.md) · [版本变更](CHANGELOG.md)
 
-可读取 58 种基础格式，另支持 32 种组合。合计 90 个浏览、测试、提取选项，其中 69 个可创建。基础格式包括归档、单文件压缩流、编码、软件包和镜像，数量不能直接用来比较独立压缩算法。每种格式的支持范围取决于具体版本、压缩方法和文件结构。
+可读取 59 种基础格式，另支持 32 种组合。合计 91 个浏览、测试、提取选项，其中 70 个可创建。基础格式包括归档、单文件压缩流、编码、软件包和镜像，数量不能直接用来比较独立压缩算法。每种格式的支持范围取决于具体版本、压缩方法和文件结构。
 
 | 类别 | 数量 | 格式 | 操作 |
 | --- | ---: | --- | --- |
-| 归档 | 12 | ZIP、7Z、RAR、TAR、CPIO、AR、CAB、LZH、ARJ、XAR、PNA、ZPAQ stream | 读写 |
+| 归档 | 13 | ZIP、7Z、RAR、TAR、CPIO、AR、CAB、LZH、ARJ、XAR、PNA、StuffIt、ZPAQ stream | 读写 |
 | 系统与文件系统镜像 | 5 | WIM、SWM、ESD、SquashFS、CramFS | 读写 |
 | 光盘镜像 | 2 | ISO 9660、UDF | 读写 |
 | 单文件编码 | 2 | UUEncode、XXEncode | 读写 |
@@ -93,7 +95,7 @@ cargo run --release --locked -- example.zip
 
 ## English
 
-A native Rust desktop archive manager for Windows, macOS and Linux. Drop one archive to browse, test or extract it. Search by extension in the Formats dialog. There are 58 base formats including containers, codecs, encodings and disk images, plus 32 TAR/CPIO combinations. Of these 90 input profiles, 69 support creation. Aliases are excluded. ZIP, 7Z and RAR 5 support optional AES-256 content encryption. WIM, SWM, solid LZMS ESD, SquashFS and CramFS support both creation and extraction of files and directories. Enable **Split into parts** to choose a size in MiB. Keep all parts in one folder. Supported layouts include numbered byte slices with an optional checksum manifest, native ZIP and ZIP64 volumes (.z01 and .zip), and native RAR volumes. The UI supports English, Simplified Chinese, Traditional Chinese and Japanese. Run `cargo build --release --locked` with stable Rust. See the [CI builds](https://github.com/spacelibres/spacelibre-zip/actions) for platform artifacts.
+A native Rust desktop archive manager for Windows, macOS and Linux. Drop one archive to browse, test or extract it. Search by extension in the Formats dialog. There are 59 base formats including containers, codecs, encodings and disk images, plus 32 TAR/CPIO combinations. Of these 91 input profiles, 70 support creation. Aliases are excluded. ZIP, 7Z and RAR 5 support optional AES-256 content encryption. WIM, SWM, solid LZMS ESD, SquashFS and CramFS support both creation and extraction of files and directories. Enable **Split into parts** to choose a size in MiB. Keep all parts in one folder. Supported layouts include numbered byte slices with an optional checksum manifest, native ZIP and ZIP64 volumes (.z01 and .zip), and native RAR volumes. The UI supports English, Simplified Chinese, Traditional Chinese and Japanese. Run `cargo build --release --locked` with stable Rust. See the [CI builds](https://github.com/spacelibres/spacelibre-zip/actions) for platform artifacts.
 
 Linux CI checks interoperability in both directions using independent archive and image tools. The app itself needs none of those utilities.
 

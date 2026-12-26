@@ -17,6 +17,7 @@ Use the user's language. Discover the five archive tools on the configured local
 
 ## Examples
 
+For StuffIt, check the profile. Classic creation requires Mac Roman names up to 31 bytes per component. Report extracted .rsrc sidecars separately. Creating a new SIT does not recombine them. Do not rename inputs silently or promise SITX support.
 For ZPAQ, inspect the live profile. Streaming support does not cover versioned backup journals. Do not infer that a default upstream .zpaq backup can be restored.
 
 Create native ZIP64 volumes of 64 MiB with `archive_create`.

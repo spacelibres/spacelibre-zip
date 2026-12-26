@@ -38,6 +38,7 @@ impl From<Error> for Failure {
             Error::SingleFile => "single_file_required",
             Error::FlatOnly => "flat_files_only",
             Error::LatinOnly(_) => "latin1_only",
+            Error::MacName(_) => "mac_roman_31_bytes",
             Error::Other(_) => "archive_or_io_error",
         })
     }
@@ -132,6 +133,11 @@ impl Workspace {
             if f.kind == Kind::Zpaq {
                 row["profile"] = json!({"streaming":true,"journaling":false,"encrypted":false,
                     "methods":["store","single CM order 0 or 1"],"postprocessor":false,"max_block_bytes":67108864});
+            }
+            if f.kind == Kind::Sit {
+                row["profile"] = json!({"read_classic":[0,2,3,13,14],"read_contiguous_v5":[0,13,14],
+                    "write_classic":[0,3],"name_encoding":"Mac Roman","max_write_name_bytes":31,
+                    "max_fork_bytes":67108864,"resource_fork_suffix":".rsrc","encrypted":false});
             }
             rows.push(row);
         }

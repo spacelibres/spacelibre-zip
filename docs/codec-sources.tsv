@@ -42,6 +42,7 @@ salzweg	0.1.4	https://github.com/redwarp/lzw	MIT	29a9ec85db1460d952e6556b945c1f3
 sevenz-rust2	0.24.2	https://github.com/hasenbanck/sevenz-rust	Apache-2.0	30146010a60b5773ef63f7b0033576c7a0487ecc87a30d97b787ca8e27c85140
 sevenz-rust2	0.30.0	https://github.com/hasenbanck/sevenz-rust	Apache-2.0	efc3f083f72b3e6eb599b32659a3fad0297d5b0eb36ba219c56c7143c3fc768d
 snap	1.1.2	https://github.com/BurntSushi/rust-snappy	BSD-3-Clause	199905e6153d6405f9728fe44daace35f8f837bbf830bb6e85fbd5828709a886
+stuffit	0.4.2	https://github.com/benletchford/stuffit-rs	MIT OR Apache-2.0	3ec297658d5feb0654a8f05f7c547bd3466e01f480ca1071952cfd86225c4fba
 stuffr	0.31.0	https://github.com/codedeviate/stuffr	MIT	c1525f4dbe4b3f8bb639241bb6bdcb11f1130c813371467bb15a52b0dc6df906
 stuffr-core	0.31.0	https://github.com/codedeviate/stuffr	MIT	d5295df5d8113efe0871570fb80a14bed55c766c3ba14484d8c7ac5f39811fb3
 stuffr-formats	0.31.0	https://github.com/codedeviate/stuffr	MIT AND BSD-2-Clause AND 0BSD AND BSD-3-Clause AND Info-ZIP	52f353885c32dc2c781a3cad910c6c57a3d45ceb538107b0fe983e6926810f6f

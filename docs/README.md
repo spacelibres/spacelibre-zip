@@ -4,13 +4,15 @@
 
 | 文件 | 回答的问题 | 本次范围 |
 | --- | --- | --- |
-| [formats.tsv](formats.tsv) | 当前桌面应用能执行哪些操作 | 58 个基础格式、32 个组合，含归档、镜像、单文件流和编码。别名不重复计数 |
-| [codec-sources.tsv](codec-sources.tsv) | 实际使用了哪些压缩、容器和文件系统库 | 43 个 Rust crate，包含不同版本共 50 份源码包。列出项目地址、版本、许可证表达式和 SHA-256 |
+| [formats.tsv](formats.tsv) | 当前桌面应用能执行哪些操作 | 59 个基础格式、32 个组合，含归档、镜像、单文件流和编码。别名不重复计数 |
+| [codec-sources.tsv](codec-sources.tsv) | 实际使用了哪些压缩、容器和文件系统库 | 44 个 Rust crate，包含不同版本共 51 份源码包。列出项目地址、版本、许可证表达式和 SHA-256 |
 | [github-candidates.tsv](github-candidates.tsv) | 有哪些仓库值得进一步筛选 | GitHub 搜索结果去重后 1,897 个候选，其中主语言为 Rust 的有 1,594 个 |
 
 应用可读写范围以[格式说明](../README.md#格式清单)和[代码注册表](../src/archive/formats.rs)为准。矩阵中的 test 表示可以尝试读完并执行该格式可用的校验。没有校验码的流无法保证发现所有错误。
 
 ## 版本核查
+
+[StuffIt 测试](../tests/stuffit.rs) 使用 stuffit 0.4.2 源码包内的 SIT5 方法 0、13 和经典方法 3 样本。另测双分支、头校验、损坏后清理及第三方解码。其他方法仍需扩大样本覆盖。
 
 [ZPAQ 互读测试](../tests/zpaq.rs) 使用 [zpaq 7.15](https://github.com/zpaq/zpaq/releases/tag/7.15) 的 `s0.0`、`s0.0c1.1` 和 `s0.0c64.1.255`。覆盖跨块续写、空文件和目录。仅识别受支持的模型描述，程序不执行归档内的字节码。日志型归档明确拒绝。
 
@@ -32,7 +34,7 @@
 
 候选表含归档工具、编解码库、实验实现以及同名的非相关项目。GitHub 返回明确 SPDX 标识的条目有 1,413 个，其余为空或 NOASSERTION。检索结果不等同于许可审核、代码安全检查或应用支持。检索工具只读取公开元数据。请根据对应版本的 LICENSE、实现和测试再次评估。
 
-下一步优先核查 ZPAQ 日志归档、StuffIt 和老式磁盘镜像样本。比如 [omnizip-rs](https://github.com/omnizip/omnizip-rs) 的 omnizip-zpaq 0.21.136 使用自有容器头，当前没有把它作为标准 .zpaq 处理。项目名含 Rust 也可能依赖 C/C++，接入前核对编译特性、传递依赖和源文件。
+下一步优先核查 ZPAQ 日志归档、StuffIt 变体和老式磁盘镜像样本。比如 [omnizip-rs](https://github.com/omnizip/omnizip-rs) 的 omnizip-zpaq 0.21.136 使用自有容器头，当前没有把它作为标准 .zpaq 处理。项目名含 Rust 也可能依赖 C/C++，接入前核对编译特性、传递依赖和源文件。
 
 ## 复现
 

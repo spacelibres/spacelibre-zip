@@ -75,6 +75,7 @@ pub(super) fn write(
         Kind::Zoo => zoo::write(out, entries, paths, level, p)?,
         Kind::Sq => sq::write(out, &entries[0], &paths[0], p)?,
         Kind::T64 => t64::write(out, entries, paths, p)?,
+        Kind::D64 => d64::write(out, entries, paths, p)?,
         Kind::Pna => pna::write(out, entries, paths, p, false)?,
         Kind::Sit => sit::write(out, entries, paths, p)?,
         Kind::MacBinary => macbinary::write(out, &entries[0], &paths[0], p)?,

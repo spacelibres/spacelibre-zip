@@ -33,6 +33,8 @@ codex mcp add spacelibre_zip -- /opt/spacelibre-zip/spacelibre-zip-mcp --root "$
 | archive_create | `{"inputs":["资料"],"output":"sample.zip","level":6,"split":"zip64","part_bytes":67108864}` | open_path 用于重新打开，另有卷数、卷序列末项和可选的校验清单。创建后应再调用 archive_test |
 | archive_extract | `{"archive":"sample.zip","entries":["资料/a.txt"]}` | directory 为实际新建的子目录。完整提取用 `{"archive":"sample.zip","all":true}` |
 
+D64 先查询 `archive_formats` 的 `{"suffix":"d64"}`。例如 `{"inputs":["DEMO.prg","DATA.seq"],"output":"disk.d64"}`。主名限 1–16 个大写英文字母、数字、连字符或内部空格，主名不能重复，扩展名限小写 .prg、.seq、.usr。最多 144 个单层文件，分别计算 `max(1, ceil(size / 254))`，合计不超过 664 块。镜像无压缩，不传级别。文件内容原样写入。
+
 T64 先查询 `archive_formats` 的 `{"suffix":"t64"}`。核对 `profile.write_names`、`profile.max_write_files` 和 `profile.max_write_end_exclusive`。使用 `{"inputs":["DEMO.prg"],"output":"demo.t64"}`，不传压缩级别。仅封装 1 至 63 个单层 PRG 文件，每个文件前两字节是小端加载地址，后面至少一个数据字节，加载地址与数据长度之和最多 65535。T64 没有校验码，完整读取仅说明通过结构检查。
 
 SQ 先查询 `archive_formats` 的 `{"suffix":"sq"}`，核对 `single_file` 和 `profile.write`。例如 `{"inputs":["demo.txt"],"output":"demo.sq"}`。仅写经典 SQ，单文件最多 256 MiB，使用 ASCII 8.3 名称。省略 `level`。SQ2 仅验证过一种文件头的读取。不要把 .sq2 或 .qqq 当作创建后缀。

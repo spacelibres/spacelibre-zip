@@ -36,7 +36,7 @@ SQZ	sqz	legacy	yes	yes	yes	no	-
 HYP	hyp	legacy	yes	yes	yes	no	-
 ICE	ice	legacy	yes	yes	yes	no	-
 Pack-Ice	pi9	legacy	yes	yes	yes	no	-
-D64	d64	legacy	yes	yes	yes	no	-
+D64	d64	image	yes	yes	yes	yes	001
 T64	t64	image	yes	yes	yes	yes	001
 Lynx	lnx	legacy	yes	yes	yes	no	-
 ADF	adf	legacy	yes	yes	yes	no	-

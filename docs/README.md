@@ -55,6 +55,16 @@
 
 运行 `cargo test --release --locked --test t64` 使用 unarc-rs 0.8.1 提取并核对每个字节。运行 `cargo test --release --locked --lib external_archives` 交叉比对该依赖的 `test.t64` 和 `c3c6.t64`，两者数据排列顺序不同。Linux 通过 `cargo test --release --locked --test interoperability t64_programs -- --ignored` 调用 [cbmconvert](https://manpages.debian.org/testing/cbmconvert/cbmconvert.1.en.html) 的 `-N -t` 模式核对 PRG。
 
+### D64
+
+[Commodore 1541 读写器](../src/archive/d64.rs)参考 [D64 扇区、目录和块位图布局](https://www.theflatnet.de/pub/cbm/65xx/text/d64.html)。写入标准 35 磁道、174,848 字节的无压缩数据盘。第 18 磁道保留给位图与目录，其余 664 个数据块每块可用 254 字节。单个文件最多 168,656 字节。每个文件的块数单独向上取整，空文件也占一块。最多 144 个单层文件，主名规则同 T64，不同类型也不能同主名。按小写扩展名 `.prg`、`.seq` 或 `.usr` 写入对应类型，完整保留内容，不判断程序是否可执行。
+
+读取验证通用 35 磁道的空闲块计数及分配位、文件和目录链。40 和 42 磁道仅验证标准镜像追加空白磁道的布局，不检查扩展区的非标准位图。可选的扇区错误表须全部为 1。按 PETSCII 显示规则转换名称，名称内的斜杠转换为下划线，再检查可移植路径和重名。读取 REL 数据链可提取内容，不恢复随机访问记录语义。镜像没有逐文件校验和，部分位翻转无法发现。不创建 REL、保护盘或带错误表的镜像。
+
+- `cargo test --locked --release --test d64` 调用 unarc-rs 0.8.1 独立验证输出，覆盖完整目录、满盘、跨块、缺卷和损坏拒绝。
+- `cargo test --locked --release --lib external_archives` 交叉读取该依赖自带的 `d64/test.d64`。样本随附说明记录了 VICE c1541 和 cbmconvert 的制作步骤，包含空 SEQ、REL、大小写名称及第二目录扇区。核对 10 个文件的内容。
+- Linux 运行 `cargo test --locked --release --test interoperability d64_exchange -- --ignored`，用 [cbmconvert](https://manpages.debian.org/testing/cbmconvert/cbmconvert.1.en.html) 的 `-N -d` 提取本程序输出，再读取 `-n -D4` 创建的镜像。
+
 ### 磁盘镜像及其他格式
 
 [软盘镜像测试](../tests/floppy.rs) 使用 dsk-floppy 0.2.2 交叉解码 MSA、IMD、D88、普通 TD0 和 CQM，并反向检查 MSA 和 D88。[D88 结构说明](https://www.pc98.org/project/doc/d88.html)用于核对磁道偏移和扇区标志。D88 双向测试用独立实现编码的 1440 KiB 2HD 镜像和本项目创建的 720 KiB 2DD 镜像，还覆盖旧磁道表与交错扇区。样本由测试生成。文件系统由 fatfs 写入、unarc-rs 读取。IMD 参考 [ImageDisk 手册第 6 节](https://oldcomputers.dyndns.org/public/pub/manuals/imd.pdf#page=29)。尚未验证真实软驱或复古硬件。

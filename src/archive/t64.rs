@@ -19,13 +19,7 @@ fn program_name(e: &Entry) -> Result<&str> {
     }
     e.name
         .strip_suffix(".prg")
-        .filter(|name| {
-            (1..=16).contains(&name.len())
-                && name.trim() == *name
-                && name.bytes().all(|b| {
-                    b.is_ascii_uppercase() || b.is_ascii_digit() || matches!(b, b' ' | b'-')
-                })
-        })
+        .filter(|name| cbm::valid_stem(name))
         .ok_or_else(|| Error::PrgName(e.name.clone()))
 }
 

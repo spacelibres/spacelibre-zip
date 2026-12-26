@@ -173,12 +173,16 @@ fn round_trip(payload: &[u8]) {
     let program = root.path().join("DEMO.prg");
     let prg = [&[1, 8, 0][..], &payload[..payload.len().min(60000)]].concat();
     fs::write(&program, &prg).unwrap();
+    let seq = root.path().join("DEMO.seq");
+    fs::write(&seq, payload).unwrap();
     let mut failures = vec![];
     let mut count = 0;
     for f in FORMATS.iter().filter(|f| f.writable()) {
         let run = || -> Result<()> {
             let (name, input, payload) = if f.kind == Kind::T64 {
                 ("DEMO.prg", &program, prg.as_slice())
+            } else if f.kind == Kind::D64 {
+                ("DEMO.seq", &seq, payload)
             } else {
                 ("note.bin", &input, payload)
             };
@@ -215,7 +219,7 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 83);
+    assert_eq!(count, 84);
     assert_eq!(FORMATS.len(), 99);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
@@ -309,6 +313,16 @@ fn external_archives() {
             for e in cat.entries.iter().filter(|e| !e.dir) {
                 assert_eq!(fs::metadata(dest.join(&e.name))?.len(), e.size);
             }
+            if file.starts_with("d64/") {
+                let mut reader = unarc_rs::d64::D64Archive::new(File::open(&path)?).unwrap();
+                let mut count = 0;
+                while let Some(h) = reader.get_next_entry().unwrap() {
+                    assert_eq!(reader.read(&h).unwrap(), fs::read(dest.join(h.name))?);
+                    count += 1;
+                }
+                assert_eq!(count, 10);
+                assert_eq!(cat.entries.len(), count);
+            }
             if file.starts_with("t64/") {
                 let mut reader = unarc_rs::t64::T64Archive::new(File::open(&path)?).unwrap();
                 let mut count = 0;
@@ -364,11 +378,10 @@ fn nested_and_encrypted_archives() {
     fs::write(latin.join("file.bin"), [1, 2, 3]).unwrap();
     fs::write(latin.join("skip"), [4, 5]).unwrap();
     let mut failures = vec![];
-    for f in FORMATS.iter().filter(|f| {
-        f.writable()
-            && !f.single()
-            && !matches!(f.kind, Kind::Ar | Kind::Arc | Kind::Zoo | Kind::T64)
-    }) {
+    for f in FORMATS
+        .iter()
+        .filter(|f| f.writable() && !f.single() && !f.flat())
+    {
         let password = if f.password() { "sample" } else { "" };
         let run = || -> Result<()> {
             let path = root.path().join(format!("test.{}", f.suffix));

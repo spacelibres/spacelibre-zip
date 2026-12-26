@@ -208,6 +208,8 @@ fn every_writable_suffix_round_trips_over_stdio() {
         json!({"inputs":["note.bin"],"output":"bad.t64"}),
     );
     for (suffix, key, value) in [
+        ("d64", "write", json!(["prg", "seq", "usr"])),
+        ("d64", "write_data_blocks", json!(664)),
         ("t64", "compressed", json!(false)),
         ("t64", "write", json!(["prg"])),
         ("t64", "max_write_files", json!(63)),
@@ -301,7 +303,7 @@ fn every_writable_suffix_round_trips_over_stdio() {
     for (row, fmt) in rows.iter().zip(FORMATS) {
         assert_eq!(row["suffix"], fmt.suffix);
         assert_eq!(row["create"], fmt.writable());
-        let (input, expected) = if fmt.suffix == "t64" {
+        let (input, expected) = if matches!(fmt.suffix, "t64" | "d64") {
             ("DEMO.prg", program.as_slice())
         } else {
             ("note.bin", data.as_slice())

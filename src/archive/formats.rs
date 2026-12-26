@@ -16,6 +16,7 @@ pub enum Kind {
     Zoo,
     Sq,
     T64,
+    D64,
     Wim,
     Swm,
     Esd,
@@ -74,6 +75,12 @@ impl Format {
         matches!(
             self.kind,
             Kind::Stream | Kind::Uue | Kind::Xxe | Kind::MacBinary | Kind::BinHex | Kind::Sq
+        )
+    }
+    pub fn flat(self) -> bool {
+        matches!(
+            self.kind,
+            Kind::Ar | Kind::Arc | Kind::Zoo | Kind::T64 | Kind::D64
         )
     }
     pub fn password(self) -> bool {
@@ -144,7 +151,7 @@ formats! {
     Legacy "hyp" "HYP",
     Legacy "ice" "ICE",
     Legacy "pi9" "Pack-Ice",
-    Legacy "d64" "D64",
+    D64 "d64" "D64",
     T64 "t64" "T64",
     Legacy "lnx" "Lynx",
     Legacy "adf" "ADF",

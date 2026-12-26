@@ -2,6 +2,8 @@ mod arc;
 mod armor;
 mod binhex;
 mod blocks;
+mod cbm;
+mod d64;
 mod dos;
 mod extended;
 mod floppy;
@@ -53,6 +55,7 @@ pub enum Error {
     ZooName(String),
     SqName(String),
     PrgName(String),
+    D64Name(String),
     PrgAddress(String),
     LatinOnly(String),
     MacName(String),

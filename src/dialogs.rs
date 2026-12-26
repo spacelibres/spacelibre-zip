@@ -267,6 +267,9 @@ impl Draft {
         if matches!(fmt.kind, Kind::Sit | Kind::MacBinary | Kind::BinHex) {
             ui.label(t(MacName));
         }
+        if fmt.kind == Kind::D64 {
+            ui.label(t(CbmDisk));
+        }
         if fmt.kind == Kind::T64 {
             ui.label(t(Tape));
         }
@@ -405,10 +408,7 @@ impl Draft {
         if valid && fmt.single() && (self.paths.len() != 1 || !self.paths[0].is_file()) {
             valid = false;
         }
-        if valid
-            && matches!(fmt.kind, Kind::Ar | Kind::Arc | Kind::Zoo | Kind::T64)
-            && self.paths.iter().any(|p| p.is_dir())
-        {
+        if valid && fmt.flat() && self.paths.iter().any(|p| p.is_dir()) {
             valid = false;
             ui.colored_label(c.warning, t(Flat));
         }

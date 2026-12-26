@@ -150,6 +150,45 @@ fn t64_programs() {
     assert_eq!(extracted, vec![raw]);
 }
 
+#[test]
+#[ignore = "requires cbmconvert"]
+fn d64_exchange() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    let src = root.join("DEMO.prg");
+    let archive = root.join("demo.d64");
+    let dest = root.join("out");
+    fs::create_dir(&dest).unwrap();
+    let raw = [&[1, 8][..], &b"retro".repeat(600)].concat();
+    fs::write(&src, &raw).unwrap();
+    let p = Progress::default();
+    create(&[src], &archive, 6, "", &p).unwrap();
+    run(Command::new("cbmconvert")
+        .current_dir(&dest)
+        .args(["-N", "-d"])
+        .arg(&archive));
+    let extracted: Vec<_> = fs::read_dir(&dest)
+        .unwrap()
+        .map(|e| fs::read(e.unwrap().path()).unwrap())
+        .collect();
+    assert_eq!(extracted.len(), 1);
+    assert!(extracted[0] == raw);
+    fs::write(root.join("foreign.prg"), &raw).unwrap();
+    run(Command::new("cbmconvert").current_dir(root).args([
+        "-n",
+        "-D4",
+        "foreign.d64",
+        "foreign.prg",
+    ]));
+    let foreign = root.join("foreign.d64");
+    let cat = inspect(&foreign, "", &p).unwrap();
+    assert_eq!(cat.entries.len(), 1);
+    let dir = unpack(&foreign, &cat, "", &Default::default(), Some(root), &p)
+        .unwrap()
+        .unwrap();
+    assert!(fs::read(dir.join(&cat.entries[0].name)).unwrap() == raw);
+}
+
 fn check_files(path: &Path, data: &[u8]) {
     assert!(fs::read(path.join("text.txt")).unwrap() == data);
     assert!(fs::read(path.join("copy.bin")).unwrap() == data);

@@ -41,6 +41,7 @@ impl From<Error> for Failure {
             Error::ZooName(_) => "zoo_ascii_8_3",
             Error::SqName(_) => "sq_ascii_8_3",
             Error::PrgName(_) => "t64_prg_name",
+            Error::D64Name(_) => "d64_cbm_name",
             Error::PrgAddress(_) => "t64_prg_address",
             Error::LatinOnly(_) => "latin1_only",
             Error::MacName(_) => "mac_roman_31_bytes",
@@ -145,6 +146,13 @@ impl Workspace {
                 "name":f.label, "suffix":f.suffix, "create":f.writable(),
                 "single_file":f.single(), "levels":f.levels(), "split":modes
             });
+            if f.kind == Kind::D64 {
+                row["profile"] = json!({"flat_files_only":true,"write":["prg","seq","usr"],
+                    "write_names":"unique 1-16 uppercase ASCII letters, digits, internal spaces or hyphens + lowercase extension",
+                    "write_tracks":35,"write_image_bytes":174848,"max_write_files":144,
+                    "write_data_blocks":664,"data_bytes_per_block":254,"min_blocks_per_file":1,
+                    "compressed":false,"encrypted":false,"checksum":false});
+            }
             if f.kind == Kind::T64 {
                 row["profile"] = json!({"version":"1.1","flat_files_only":true,"write":["prg"],
                     "entry_type":1,"compressed":false,"encrypted":false,"max_write_files":63,

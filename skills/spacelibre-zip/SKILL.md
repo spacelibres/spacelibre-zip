@@ -17,6 +17,8 @@ Use the user's language. Discover the five archive tools on the configured local
 
 ## Format limits
 
+For D64, check `archive_formats` with `{"suffix":"d64"}`. Write a 35-track, uncompressed 1541 disk with at most 144 flat files. Require unique stems of 1–16 uppercase ASCII letters, digits, hyphens or internal spaces and lowercase .prg, .seq or .usr. Each file costs at least one block. Round each file size up to whole 254-byte blocks before summing. The total must fit 664 blocks. Omit level. Do not claim payload checksums, preserved REL semantics or copy protection.
+
 For T64, check `archive_formats` with `{"suffix":"t64"}`. Create an uncompressed C64S 1.1 tape from 1–63 flat PRG files only. Use 1–16 uppercase ASCII letters, digits, hyphens or internal spaces followed by lowercase .prg. The first two bytes are the little-endian load address. Require nonempty data and address plus data length at most 65535. Never invent an address or rename inputs. Omit level. No payload checksum is available. Do not claim raw TAP, snapshot or emulator compatibility.
 
 For standalone Squeeze, query `archive_formats` with `{"suffix":"sq"}`. Create classic .sq from one ASCII 8.3 file up to 256 MiB. Omit level. The encoded file can grow. Do not write .sq2 or .qqq. SQ2 reading covers the tested header layout only. Inspect the recorded name before extraction because it can be a partial extension. Treat sum16 as a weak integrity check.

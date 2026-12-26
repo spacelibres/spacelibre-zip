@@ -55,6 +55,7 @@ strings! {
     MacName:"文件名限 31 字节 Mac Roman","檔名限 31 位元組 Mac Roman","Names require Mac Roman, up to 31 bytes","名前は Mac Roman で 31 バイトまでです";
     SolidPna:"固实压缩","固實壓縮","Solid compression","ソリッド圧縮";
     Journal:"日志备份","日誌備份","Journal backup","履歴バックアップ";
+    Snapshot:"快照","快照","Snapshot","履歴";
     Previous:"选择上次备份","選擇上次備份","Choose previous backup","前回のバックアップを選択";
     ClearBase:"不沿用上次备份","不沿用上次備份","Start a new history","新しい履歴を開始";
     SnapshotHint:"请添加完整快照。未选文件只保留在历史版本中。本程序仅提取最新版。","請加入完整快照。未選檔案只保留在歷史版本中。本程式僅解壓最新版。","Add the full snapshot. Omitted files remain only in history. This app extracts the latest version only.","全ファイルを選択してください。省略したファイルは履歴にのみ残ります。このアプリでは最新版のみ展開できます。";

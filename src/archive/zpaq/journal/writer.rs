@@ -59,7 +59,10 @@ pub(in crate::archive) fn write(
         dst.rewind()?;
         let mut src = BufReader::new(dst.try_clone()?);
         let first = block(&mut src, p)?;
-        let old = parse(first, &mut src, p)?;
+        let old = parse(first, &mut src, p, None)?;
+        if old.history.len() >= MAX_FILES {
+            return Err(Error::Limit);
+        }
         dst.seek(SeekFrom::End(0))?;
         old
     } else {
@@ -67,11 +70,25 @@ pub(in crate::archive) fn write(
     };
     let now = time::OffsetDateTime::now_utc();
     let date = if timestamp(now) <= j.date {
-        timestamp(now + time::Duration::seconds(1))
+        // Multiple backups may finish in the same second. Advance the
+        // previous transaction, including at midnight and month boundaries.
+        let d = j.date;
+        let pair = |div| ((d / div) % 100u64) as u8;
+        let month = time::Month::try_from(pair(100_000_000)).map_err(|_| Error::Changed)?;
+        let prior =
+            time::Date::from_calendar_date((d / 10_000_000_000) as i32, month, pair(1_000_000))
+                .and_then(|date| date.with_hms(pair(10_000), pair(100), pair(1)))
+                .map_err(|_| Error::Changed)?;
+        timestamp(
+            prior
+                .assume_utc()
+                .checked_add(time::Duration::seconds(1))
+                .ok_or(Error::Limit)?,
+        )
     } else {
         timestamp(now)
     };
-    if date < j.date {
+    if date <= j.date || date > 99991231235959 {
         return Err(Error::Changed);
     }
     let first = j.fragments.len() + 1;

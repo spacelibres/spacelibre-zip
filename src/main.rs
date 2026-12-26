@@ -98,6 +98,7 @@ impl Draft {
 }
 
 enum Action {
+    Snapshot(PathBuf, usize),
     Open(PathBuf),
     Create(Draft, PathBuf),
     Unpack(Option<PathBuf>),
@@ -262,6 +263,10 @@ impl App {
         std::thread::spawn(move || {
             let run = move || -> Result<Outcome, Error> {
                 let (path, created) = match action {
+                    Action::Snapshot(path, n) => {
+                        let cat = archive::inspect_snapshot(&path, "", Some(n), &p)?;
+                        return Ok(Outcome::Opened(path, cat, false, false));
+                    }
                     Action::Open(path) => (path, false),
                     Action::Create(d, path) => {
                         password = if d.encrypt { d.password } else { String::new() };

@@ -164,7 +164,48 @@ impl App {
                 v.rebuild()
             }
         }
-        let path = area(x + 50., y, w - 306., 36.);
+        let mut extra = 0.;
+        if let Some(current) = v.catalog.snapshot {
+            let count = v.catalog.history.len();
+            let mut choice = current;
+            extra = 214.;
+            let mut versions = ui.new_child(
+                UiBuilder::new()
+                    .max_rect(area(x + 50., y, extra - 8., 36.))
+                    .layout(Layout::left_to_right(Align::Center)),
+            );
+            ComboBox::from_id_salt("journal-history")
+                .width(extra - 8.)
+                .selected_text(format!("{} {current} / {count}", t(Snapshot)))
+                .show_ui(&mut versions, |ui| {
+                    let height = ui.spacing().interact_size.y;
+                    ScrollArea::vertical()
+                        .id_salt("versions")
+                        .max_height(240.)
+                        .show_rows(ui, height, count, |ui, rows| {
+                            for i in rows {
+                                let n = count - i;
+                                let date = v.catalog.history[n - 1].to_string();
+                                let title = format!(
+                                    "#{n}   {}-{}-{}  {}:{}:{} UTC",
+                                    &date[..4],
+                                    &date[4..6],
+                                    &date[6..8],
+                                    &date[8..10],
+                                    &date[10..12],
+                                    &date[12..]
+                                );
+                                ui.selectable_value(&mut choice, n, title);
+                            }
+                        });
+                });
+            if choice != current {
+                let path = v.path.clone();
+                self.start(crate::Action::Snapshot(path, choice));
+                return;
+            }
+        }
+        let path = area(x + 50. + extra, y, w - 306. - extra, 36.);
         p.rect_filled(path, 7, c.card);
         label(
             ui,

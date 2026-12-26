@@ -1,4 +1,4 @@
-//! ZPAQ 2.06 journaling (JIDAC). The latest complete state is reconstructed
+//! ZPAQ 2.06 journaling (JIDAC). The selected complete state is reconstructed
 //! from the transaction headers, data blocks, fragment tables and indexes.
 use super::*;
 mod writer;
@@ -110,11 +110,13 @@ struct Fragment {
     len: u32,
     hash: [u8; 20],
 }
+#[derive(Clone)]
 struct Record {
     size: u64,
     ids: Vec<u32>,
 }
 pub(super) struct Journal {
+    history: Vec<u64>,
     spool: File,
     fragments: Vec<Fragment>,
     files: BTreeMap<String, Record>,
@@ -126,6 +128,7 @@ impl Journal {
     fn new() -> Result<Self> {
         Ok(Self {
             spool: tempfile::tempfile()?,
+            history: Vec::new(),
             fragments: vec![],
             files: BTreeMap::new(),
             date: 0,
@@ -215,7 +218,16 @@ impl Journal {
         }
         Ok(())
     }
-    pub(super) fn emit(mut self, mode: &mut Mode<'_>, p: &Progress) -> Result<()> {
+    pub(super) fn emit(
+        mut self,
+        mode: &mut Mode<'_>,
+        p: &Progress,
+        snapshot: Option<usize>,
+    ) -> Result<()> {
+        if let Mode::List(index) = mode {
+            index.data.snapshot = Some(snapshot.unwrap_or(self.history.len()));
+            index.data.history = self.history;
+        }
         for (key, record) in self.files {
             p.check()?;
             let dir = key.ends_with('/');
@@ -265,8 +277,14 @@ impl Read for Sequence<'_> {
     }
 }
 
-pub(super) fn parse(mut part: Block, src: &mut BufReader<File>, p: &Progress) -> Result<Journal> {
+pub(super) fn parse(
+    mut part: Block,
+    src: &mut BufReader<File>,
+    p: &Progress,
+    snapshot: Option<usize>,
+) -> Result<Journal> {
     let mut j = Journal::new()?;
+    let mut saved = None;
     let mut pending = VecDeque::<(usize, usize, u64)>::new();
     let mut data_left = 0u64;
     let mut indexed = false;
@@ -297,6 +315,15 @@ pub(super) fn parse(mut part: Block, src: &mut BufReader<File>, p: &Progress) ->
                 if data_left > MAX_BYTES + (512 << 20) {
                     return Err(Error::Changed);
                 }
+                if j.history.len() >= MAX_FILES {
+                    return Err(Error::Limit);
+                }
+                // Retain only the requested index. Validate later transactions too,
+                // without duplicating fragment data or keeping all prior trees.
+                if snapshot == Some(j.history.len()) {
+                    saved = Some(j.files.clone());
+                }
+                j.history.push(date);
                 j.date = date;
                 indexed = false;
                 index_id = 0;
@@ -336,6 +363,12 @@ pub(super) fn parse(mut part: Block, src: &mut BufReader<File>, p: &Progress) ->
     }
     if !indexed || !pending.is_empty() || data_left != 0 {
         return Err(Error::Changed);
+    }
+    if snapshot.is_some_and(|v| v == 0 || v > j.history.len()) {
+        return Err(Error::Unsupported);
+    }
+    if let Some(files) = saved {
+        j.files = files;
     }
     Ok(j)
 }

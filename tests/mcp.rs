@@ -118,8 +118,43 @@ fn every_writable_suffix_round_trips_over_stdio() {
         "archive_create",
         json!({"inputs":["note.bin"],"output":"backup.zpaq","journal":true}),
     );
+    fs::write(root.join("note.bin"), b"changed").unwrap();
     c.ok("archive_create",json!({"inputs":["note.bin"],"output":"backup2.zpaq","journal":true,"previous":"backup.zpaq"}));
-    c.ok("archive_test", json!({"archive":"backup2.zpaq"}));
+    fs::write(root.join("note.bin"), data).unwrap();
+    assert_eq!(
+        c.ok("archive_test", json!({"archive":"backup2.zpaq"}))["snapshot"],
+        2
+    );
+    let first = json!({"archive":"backup2.zpaq","snapshot":1});
+    let page = c.ok("archive_inspect", first.clone());
+    assert_eq!(page["snapshot_count"], 2);
+    assert_eq!(page["history"][0]["snapshot"], 1);
+    assert_eq!(page["entries"][0]["size"], data.len());
+    assert_eq!(c.ok("archive_test", first)["snapshot"], 1);
+    let saved = c.ok(
+        "archive_extract",
+        json!({"archive":"backup2.zpaq","snapshot":1,"entries":["note.bin"]}),
+    );
+    assert_eq!(
+        fs::read(
+            root.join(saved["directory"].as_str().unwrap())
+                .join("note.bin")
+        )
+        .unwrap(),
+        data
+    );
+    c.denied(
+        "archive_inspect",
+        json!({"archive":"backup2.zpaq","history_offset":3}),
+    );
+    c.denied(
+        "archive_test",
+        json!({"archive":"backup2.zpaq","snapshot":0}),
+    );
+    c.denied(
+        "archive_extract",
+        json!({"archive":"backup2.zpaq","snapshot":3,"all":true}),
+    );
     for extra in [
         json!({"journal":true,"part_bytes":4096}),
         json!({"previous":"backup.zpaq"}),

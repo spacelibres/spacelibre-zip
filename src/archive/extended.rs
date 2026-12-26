@@ -117,6 +117,7 @@ pub(super) fn visit(
     password: &str,
     fmt: Format,
     p: &Progress,
+    snapshot: Option<usize>,
     mode: &mut Mode<'_>,
 ) -> Result<()> {
     p.check()?;
@@ -131,7 +132,7 @@ pub(super) fn visit(
         Kind::Sit => sit::visit(file, p, mode)?,
         Kind::MacBinary => macbinary::visit(file, mode)?,
         Kind::BinHex => binhex::visit(file, p, mode)?,
-        Kind::Zpaq => zpaq::visit(file, p, mode)?,
+        Kind::Zpaq => zpaq::visit(file, p, mode, snapshot)?,
         Kind::Rpm => {
             let mut file = file;
             let mut payload = fmt;

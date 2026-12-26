@@ -122,6 +122,10 @@ pub struct Entry {
 
 #[derive(Debug, Default)]
 pub struct Catalog {
+    /// One-based ZPAQ journal transaction used for both listing and extraction.
+    pub snapshot: Option<usize>,
+    /// ZPAQ transaction timestamps in archive order, YYYYMMDDhhmmss UTC.
+    pub history: Vec<u64>,
     pub volumes: usize,
     pub entries: Vec<Entry>,
     pub size: u64,
@@ -274,12 +278,25 @@ fn tar_entry<R: Read>(f: &tar::Entry<'_, R>) -> Result<Entry> {
 }
 
 pub fn inspect(path: &Path, password: &str, progress: &Progress) -> Result<Catalog> {
+    inspect_snapshot(path, password, None, progress)
+}
+
+/// Select a one-based ZPAQ journal snapshot. None opens the latest state.
+pub fn inspect_snapshot(
+    path: &Path,
+    password: &str,
+    snapshot: Option<usize>,
+    progress: &Progress,
+) -> Result<Catalog> {
     let (mut file, logical, parts) = volumes::open(path, progress)?;
     let path = logical.as_path();
     let mut index = Index::default();
     index.data.volumes = parts;
     index.data.packed = file.metadata()?.len();
     let fmt = formats::detect(path, &mut file)?;
+    if snapshot.is_some() && (fmt.kind != Kind::Zpaq || snapshot == Some(0)) {
+        return Err(Error::Unsupported);
+    }
     match fmt.kind {
         Kind::Zip => {
             let zip = ZipArchive::new(BufReader::new(file))?;
@@ -330,6 +347,7 @@ pub fn inspect(path: &Path, password: &str, progress: &Progress) -> Result<Catal
             password,
             fmt,
             progress,
+            snapshot,
             &mut extended::Mode::List(&mut index),
         )?,
     }
@@ -702,6 +720,9 @@ pub fn unpack(
     let (mut file, logical, parts) = volumes::open(path, progress)?;
     let path = logical.as_path();
     let fmt = formats::detect(path, &mut file)?;
+    if catalog.snapshot.is_some() && fmt.kind != Kind::Zpaq {
+        return Err(Error::Changed);
+    }
     match fmt.kind {
         Kind::Zip if parallel_zip => {
             zip_io::extract(
@@ -774,6 +795,7 @@ pub fn unpack(
             password,
             fmt,
             progress,
+            catalog.snapshot,
             &mut extended::Mode::Extract {
                 selection,
                 take: &mut take,

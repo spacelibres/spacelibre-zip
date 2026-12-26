@@ -372,7 +372,12 @@ fn block(mut src: &mut BufReader<File>, p: &Progress) -> Result<Block> {
     })
 }
 
-pub(super) fn visit(file: File, p: &Progress, mode: &mut Mode<'_>) -> Result<()> {
+pub(super) fn visit(
+    file: File,
+    p: &Progress,
+    mode: &mut Mode<'_>,
+    snapshot: Option<usize>,
+) -> Result<()> {
     let mut src = BufReader::new(file);
     let mut current: Option<Member> = None;
     let mut total = 0u64;
@@ -382,7 +387,10 @@ pub(super) fn visit(file: File, p: &Progress, mode: &mut Mode<'_>) -> Result<()>
             if current.is_some() {
                 return Err(Error::Unsupported);
             }
-            return journal::parse(part, &mut src, p)?.emit(mode, p);
+            return journal::parse(part, &mut src, p, snapshot)?.emit(mode, p, snapshot);
+        }
+        if snapshot.is_some() {
+            return Err(Error::Unsupported);
         }
         let name = part.name;
         if !name.is_empty() {

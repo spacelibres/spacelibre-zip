@@ -53,6 +53,10 @@ pub struct Formats {
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Inspect {
+    /// One-based ZPAQ journal version. Defaults to latest.
+    snapshot: Option<usize>,
+    /// Zero-based start of the ZPAQ history page (up to 100 versions).
+    history_offset: Option<usize>,
     /// Relative path of the archive or a volume.
     archive: String,
     /// Zero-based entry index.
@@ -63,12 +67,16 @@ pub struct Inspect {
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Test {
+    /// One-based ZPAQ journal version. Defaults to latest.
+    snapshot: Option<usize>,
     /// Relative path of the archive or a volume.
     archive: String,
 }
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Extract {
+    /// One-based ZPAQ journal version. Use the same value as archive_inspect.
+    snapshot: Option<usize>,
     archive: String,
     /// Existing relative parent folder. Omit for the workspace root.
     parent: Option<String>,
@@ -139,7 +147,7 @@ impl Workspace {
             }
             if f.kind == Kind::Zpaq {
                 row["profile"] = json!({"streaming":true,"journaling":true,"encrypted":false,
-                    "restore":"latest","previous":true,"journal_split":false,
+                    "restore":"by_version","default_snapshot":"latest","previous":true,"journal_split":false,
                     "methods":["store","single CM order 0 or 1","zpaq 7.15 LZ77 rb=0"],"postprocessor":"recognized LZ77 only","max_block_bytes":67108864});
             }
             if f.kind == Kind::BinHex {
@@ -203,12 +211,17 @@ impl Workspace {
             .ok_or_else(|| fail("invalid_name"))?
             .replace('\\', "/"))
     }
-    fn read(&self, name: &str, p: &Progress) -> Result<(PathBuf, ar::Catalog)> {
+    fn read(
+        &self,
+        name: &str,
+        snapshot: Option<usize>,
+        p: &Progress,
+    ) -> Result<(PathBuf, ar::Catalog)> {
         let path = self.resolve(name, false)?;
         if !path.is_file() {
             return Err(fail("file_required"));
         }
-        let catalog = ar::inspect(&path, "", p)?;
+        let catalog = ar::inspect_snapshot(&path, "", snapshot, p)?;
         Ok((path, catalog))
     }
     pub fn inspect(&self, q: Inspect, p: &Progress) -> Result {
@@ -217,7 +230,21 @@ impl Workspace {
         if !(1..=100).contains(&limit) {
             return Err(fail("invalid_page"));
         }
-        let (_, catalog) = self.read(&q.archive, p)?;
+        let (_, catalog) = self.read(&q.archive, q.snapshot, p)?;
+        let offset = q.history_offset.unwrap_or(0);
+        let count = catalog.history.len();
+        if offset > count || (count == 0 && q.history_offset.is_some()) {
+            return Err(fail("invalid_page"));
+        }
+        let history: Vec<_> = catalog
+            .history
+            .iter()
+            .enumerate()
+            .skip(offset)
+            .take(100)
+            .map(|(i, date)| json!({"snapshot":i+1,"utc":date.to_string()}))
+            .collect();
+        let after = offset + history.len();
         let total = catalog.entries.len();
         if start > total {
             return Err(fail("invalid_page"));
@@ -237,14 +264,16 @@ impl Workspace {
         let next = start + rows.len();
         Ok(
             json!({"entries":rows,"entry_count":total,"unpacked_bytes":catalog.size,
+            "history":history,"snapshot":catalog.snapshot,"snapshot_count":count,
+            "next_history_offset":(after<count).then_some(after),
             "volumes":catalog.volumes,"next_offset":(next<total).then_some(next)}),
         )
     }
     pub fn test(&self, q: Test, p: &Progress) -> Result {
-        let (path, cat) = self.read(&q.archive, p)?;
+        let (path, cat) = self.read(&q.archive, q.snapshot, p)?;
         ar::unpack(&path, &cat, "", &HashSet::new(), None, p)?;
         Ok(
-            json!({"read_complete":true,"entry_count":cat.entries.len(),"unpacked_bytes":cat.size,"volumes":cat.volumes}),
+            json!({"read_complete":true,"snapshot":cat.snapshot,"entry_count":cat.entries.len(),"unpacked_bytes":cat.size,"volumes":cat.volumes}),
         )
     }
     pub fn extract(&self, q: Extract, p: &Progress) -> Result {
@@ -261,7 +290,7 @@ impl Workspace {
         if !parent.is_dir() {
             return Err(fail("directory_required"));
         }
-        let (path, cat) = self.read(&q.archive, p)?;
+        let (path, cat) = self.read(&q.archive, q.snapshot, p)?;
         let selection: HashSet<_> = q.entries.into_iter().collect();
         let matched = cat
             .entries
@@ -281,7 +310,9 @@ impl Workspace {
         }
         let dir = ar::unpack(&path, &cat, "", &selection, Some(&parent), p)?
             .ok_or_else(|| fail("no_output"))?;
-        Ok(json!({"directory":self.relative(&dir)?,"entry_count":count,"unpacked_bytes":bytes}))
+        Ok(
+            json!({"directory":self.relative(&dir)?,"snapshot":cat.snapshot,"entry_count":count,"unpacked_bytes":bytes}),
+        )
     }
     pub fn create(&self, q: Create, p: &Progress) -> Result {
         if !self.write {

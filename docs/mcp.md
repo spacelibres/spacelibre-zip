@@ -21,7 +21,7 @@ codex mcp add spacelibre_zip -- /opt/spacelibre-zip/spacelibre-zip-mcp --root "$
 
 ## 工具与返回值
 
-可以用 `archive_formats` 查询单个后缀，例如 `{"suffix":"msa"}`。若返回 `profile`，应先检查格式限制。软盘镜像的 `write_image_bytes` 是含文件系统开销的容量。SIT 的文件名按 Mac Roman 字节计数，提取资源分支时会产生独立的 `.rsrc` 文件。ZPAQ 只恢复最新快照。用 `{"inputs":["资料"],"output":"二.zpaq","journal":true,"previous":"一.zpaq"}` 创建新版本。首次备份省略 `previous`。旧包保持不变，新目录只包含这次提供的完整输入。未选文件仍可能存在于历史版本中。不可同时指定分卷、固实模式或密码。
+可以用 `archive_formats` 查询单个后缀，例如 `{"suffix":"msa"}`。若返回 `profile`，应先检查格式限制。软盘镜像的 `write_image_bytes` 是含文件系统开销的容量。SIT 的文件名按 Mac Roman 字节计数，提取资源分支时会产生独立的 `.rsrc` 文件。ZPAQ 日志默认打开最新快照。`archive_inspect` 返回 `snapshot`、`snapshot_count` 和 `history`，每页最多 100 条，使用 `next_history_offset` 作为下一次的 `history_offset`，与目录分页独立。`utc` 格式为 `YYYYMMDDhhmmss`。查看、测试、提取旧版时，给三个工具传相同的 `snapshot`（从 1 开始）。例如 `archive_extract` 使用 `{"archive":"二.zpaq","snapshot":1,"all":true}`。流式 ZPAQ 和其他格式不接受指定版本。用 `{"inputs":["资料"],"output":"二.zpaq","journal":true,"previous":"一.zpaq"}` 创建新版本。首次备份省略 `previous`。旧包保持不变，新目录只包含这次提供的完整输入。未选文件仍可能存在于历史版本中。不可同时指定分卷、固实模式或密码。
 
 创建固实 PNA 可传入 `{"inputs":["资料"],"output":"资料.pna","solid":true}`。此选项只适用于 PNA。省略时各成员单独压缩，固实模式更适合同类小文件。两种模式都支持数字分片。指定 `"part_bytes":1048576,"split":"pna"` 可创建原生 `.part1.pna` 分卷。保留所有卷，按返回的 `open_path` 重新打开。
 

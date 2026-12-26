@@ -1,5 +1,73 @@
-use spacelibre_zip::archive::{Progress, create, inspect, unpack};
+use spacelibre_zip::archive::{Progress, create, inspect, inspect_snapshot, unpack};
 use std::{fs, process::Command};
+
+#[test]
+fn restore_each_complete_revision() {
+    use spacelibre_zip::archive::create_zpaq_journal;
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    let dir = root.join("docs");
+    fs::create_dir(&dir).unwrap();
+    let p = Progress::default();
+    let states: &[&[(&str, &str)]] = &[
+        &[("a", "aaa")],
+        &[("a", "aaa"), ("b", "")],
+        &[("a", "bbb"), ("b", "")],
+        &[("b", ""), ("c", "bbb")],
+        &[("c", "bbb")],
+        &[("c", "bbb")],
+        &[],
+    ];
+    let mut previous = None;
+    for (i, files) in states.iter().enumerate() {
+        for file in fs::read_dir(&dir).unwrap() {
+            fs::remove_file(file.unwrap().path()).unwrap();
+        }
+        for (name, data) in *files {
+            fs::write(dir.join(name), data).unwrap();
+        }
+        let output = root.join(format!("v{i}.zpaq"));
+        create_zpaq_journal(std::slice::from_ref(&dir), &output, previous.as_deref(), &p).unwrap();
+        previous = Some(output);
+    }
+    let archive = previous.unwrap();
+    let original = fs::read(&archive).unwrap();
+    let latest = inspect(&archive, "", &p).unwrap();
+    assert_eq!(latest.snapshot, Some(states.len()));
+    assert_eq!(latest.history.len(), states.len());
+    assert!(latest.history.windows(2).all(|w| w[0] < w[1]));
+    for (i, files) in states.iter().enumerate() {
+        let cat = inspect_snapshot(&archive, "", Some(i + 1), &p).unwrap();
+        assert_eq!(cat.snapshot, Some(i + 1));
+        assert_eq!(cat.history, latest.history);
+        assert_eq!(cat.entries.len(), files.len() + 1);
+        assert_eq!(
+            cat.size,
+            files.iter().map(|(_, s)| s.len() as u64).sum::<u64>()
+        );
+        let out = unpack(&archive, &cat, "", &Default::default(), Some(root), &p)
+            .unwrap()
+            .unwrap();
+        let docs = out.join("docs");
+        assert_eq!(fs::read_dir(&docs).unwrap().count(), files.len());
+        for (name, data) in *files {
+            let e = cat
+                .entries
+                .iter()
+                .find(|e| e.name == format!("docs/{name}"))
+                .unwrap();
+            assert_eq!(e.size, data.len() as u64);
+            assert_eq!(fs::read(docs.join(name)).unwrap(), data.as_bytes());
+        }
+    }
+    assert_eq!(fs::read(&archive).unwrap(), original);
+    let partial = root.join("partial.zpaq");
+    fs::write(&partial, &original[..original.len() - 1]).unwrap();
+    assert!(inspect_snapshot(&partial, "", Some(1), &p).is_err());
+    assert!(inspect_snapshot(&archive, "", Some(0), &p).is_err());
+    assert!(inspect_snapshot(&archive, "", Some(states.len() + 1), &p).is_err());
+}
+
 #[test]
 fn incremental_and_bad_journal() {
     use spacelibre_zip::archive::create_zpaq_journal;
@@ -50,6 +118,7 @@ fn compressed_stream_rejects_bad_trailer() {
     let p = Progress::default();
     fs::write(&file, b"abcdefgh".repeat(4096)).unwrap();
     create(&[file], &ar, 6, "", &p).unwrap();
+    assert!(inspect_snapshot(&ar, "", Some(1), &p).is_err());
     let mut bytes = fs::read(&ar).unwrap();
     assert!(bytes.len() < 8192);
     assert_eq!(bytes[16], 1);
@@ -134,6 +203,14 @@ fn stream_exchange() {
         fs::copy(root.join("folder/demo.txt"), root.join("folder/copy.txt")).unwrap();
         fs::remove_file(root.join("folder/empty")).unwrap();
         run(&["add", &name, "folder", "-method", method]);
+        let prior = inspect_snapshot(&file, "", Some(1), &p).unwrap();
+        assert_eq!(prior.history.len(), 2);
+        let old = unpack(&file, &prior, "", &Default::default(), Some(root), &p)
+            .unwrap()
+            .unwrap();
+        assert!(!old.join("folder/copy.txt").exists());
+        assert_eq!(fs::read(old.join("folder/empty")).unwrap(), b"");
+        assert!(fs::read(old.join("folder/demo.txt")).unwrap() == bytes);
         let cat = inspect(&file, "", &p).unwrap();
         let out = unpack(&file, &cat, "", &Default::default(), Some(root), &p)
             .unwrap()

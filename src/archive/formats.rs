@@ -27,6 +27,7 @@ pub enum Kind {
     Legacy,
     Rpm,
     Xar,
+    Pna,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -81,6 +82,7 @@ formats! {
     Lha "lzh" "LZH",
     Arj "arj" "ARJ",
     Xar "xar" "XAR",
+    Pna "pna" "PNA",
     Wim "wim" "WIM",
     Swm "swm" "SWM",
     Esd "esd" "ESD · LZMS",
@@ -296,6 +298,7 @@ pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<For
         (b"\x45\x3d\xcd\x28", "cramfs"),
         (b"\x28\xcd\x3d\x45", "cramfs"),
         (b"xar!", "xar"),
+        (super::pna::SIGNATURE, "pna"),
         (b"MSCF", "cab"),
         (b"070701", "cpio"),
         (b"070702", "cpio"),

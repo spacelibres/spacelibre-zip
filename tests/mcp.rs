@@ -109,6 +109,10 @@ fn every_writable_suffix_round_trips_over_stdio() {
     assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 5);
     let caps = c.ok("archive_formats", json!({}));
     assert_eq!(caps["allow_write"], true);
+    let pna = c.ok("archive_formats", json!({"suffix":".PNA"}));
+    assert_eq!(pna["formats"].as_array().unwrap().len(), 1);
+    assert_eq!(pna["formats"][0]["profile"]["write"], json!(["deflate"]));
+    assert_eq!(pna["formats"][0]["profile"]["solid"], false);
     let rows = caps["formats"].as_array().unwrap();
     assert_eq!(rows.len(), FORMATS.len());
     for (row, fmt) in rows.iter().zip(FORMATS) {

@@ -96,7 +96,7 @@ fn source(file: File, fmt: Format) -> Result<Box<dyn Source>> {
         left: MAX_BYTES + (512 << 20),
     }))
 }
-fn measure(reader: &mut dyn Read, p: &Progress) -> Result<u64> {
+pub(super) fn measure(reader: &mut dyn Read, p: &Progress) -> Result<u64> {
     let mut n = 0u64;
     let mut buf = [0; 65536];
     loop {
@@ -127,6 +127,7 @@ pub(super) fn visit(
         Kind::Wim | Kind::Swm | Kind::Esd => wim::visit(file, p, mode)?,
         Kind::Squash | Kind::Cram => images::visit(file, fmt.kind, p, mode)?,
         Kind::Xar => xar::visit(file, p, mode)?,
+        Kind::Pna => pna::visit(file, p, mode)?,
         Kind::Rpm => {
             let mut file = file;
             let mut payload = fmt;

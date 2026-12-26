@@ -26,6 +26,16 @@ jobs:
       - name: Verify image and volume exchange with system tools
         if: runner.os == 'Linux'
         run: cargo +stable test --locked --release --test interoperability --test wim_variants -- --ignored
+      - name: Cross-check PNA against upstream 0.42.0
+        if: runner.os == 'Linux' && runner.arch == 'X64'
+        run: |
+          mkdir -p "$RUNNER_TEMP/pna"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/pna.tar.xz" https://github.com/ChanTsune/Portable-Network-Archive/releases/download/portable-network-archive-0.42.0/portable-network-archive-x86_64-unknown-linux-gnu.tar.xz
+          echo "8df7eb9b8ae136355d68c6050577adf2b936391d3f81baa171837b5a4882203e  $RUNNER_TEMP/pna.tar.xz" | sha256sum --check -
+          tar -xJf "$RUNNER_TEMP/pna.tar.xz" -C "$RUNNER_TEMP/pna"
+          export PATH="$(dirname "$(find "$RUNNER_TEMP/pna" -type f -name pna -print -quit)"):$PATH"
+          pna --version
+          cargo +stable test --locked --release --test pna -- --ignored
       - name: Build
         run: cargo +stable build --locked --release
       - name: Include source and LZMS notices

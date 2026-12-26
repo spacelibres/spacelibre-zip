@@ -103,14 +103,31 @@ pub struct Create {
 
 impl Workspace {
     pub fn formats(&self, q: Formats) -> Value {
-        let rows:Vec<_>=FORMATS.iter().filter(|f|q.suffix.as_ref().is_none_or(|s|f.suffix.eq_ignore_ascii_case(s.trim_start_matches('.')))).map(|f|{
-            let modes:&[&str]=match f.kind {
-                _ if !f.writable()=>&[],
-                Kind::Zip=>&["auto","z01","zip64"],
-                _=>&["auto"],
+        let mut rows = Vec::new();
+        for f in FORMATS {
+            if q.suffix
+                .as_ref()
+                .is_some_and(|s| !f.suffix.eq_ignore_ascii_case(s.trim_start_matches('.')))
+            {
+                continue;
+            }
+            let modes: &[&str] = match f.kind {
+                _ if !f.writable() => &[],
+                Kind::Zip => &["auto", "z01", "zip64"],
+                _ => &["auto"],
             };
-            json!({"name":f.label,"suffix":f.suffix,"create":f.writable(),"single_file":f.single(),"levels":f.levels(),"split":modes})
-        }).collect();
+            let mut row = json!({
+                "name":f.label, "suffix":f.suffix, "create":f.writable(),
+                "single_file":f.single(), "levels":f.levels(), "split":modes
+            });
+            if f.kind == Kind::Pna {
+                row["profile"] = json!({
+                    "version":"0.0", "read":["store","deflate","zstd","xz"],
+                    "write":["deflate"], "solid":false, "native_split":false, "encrypted":false
+                });
+            }
+            rows.push(row);
+        }
         json!({"version":env!("CARGO_PKG_VERSION"),"allow_write":self.write,"passwords":false,
             "max_entries":ar::MAX_FILES,"max_unpacked_bytes":ar::MAX_BYTES,
             "formats":rows})

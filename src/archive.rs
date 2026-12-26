@@ -4,6 +4,7 @@ mod extended;
 mod formats;
 mod images;
 mod pack;
+mod pna;
 mod volumes;
 mod volumes_zip;
 mod wim;

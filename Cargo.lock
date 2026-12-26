@@ -3483,7 +3483,7 @@ dependencies = [
 
 [[package]]
 name = "spacelibre-zip"
-version = "0.1.11"
+version = "0.1.12"
 dependencies = [
  "ar",
  "atlas-cramfs",
@@ -3493,6 +3493,7 @@ dependencies = [
  "cab",
  "compcol",
  "cpio",
+ "crc32fast",
  "digest 0.11.3",
  "dirs",
  "disk-core",

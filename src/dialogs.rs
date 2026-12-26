@@ -267,7 +267,7 @@ impl Draft {
         if matches!(fmt.kind, Kind::Sit | Kind::MacBinary | Kind::BinHex) {
             ui.label(t(MacName));
         }
-        if matches!(fmt.kind, Kind::Arc | Kind::Zoo) {
+        if matches!(fmt.kind, Kind::Arc | Kind::Zoo | Kind::Sq) {
             ui.label(t(DosName));
         }
         if fmt.kind == Kind::Edsk {

@@ -206,7 +206,7 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 81);
+    assert_eq!(count, 82);
     assert_eq!(FORMATS.len(), 99);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
@@ -254,6 +254,7 @@ fn external_archives() {
         "lzx/license.lzx",
         "pi9/MAGGIE.PI9",
         "qqq/license.sq",
+        "qqq/license.sq2",
         "sqz/license_m1.sqz",
         "t64/test.t64",
         "uc2/normal.uc2",
@@ -297,6 +298,13 @@ fn external_archives() {
             .unwrap();
             for e in cat.entries.iter().filter(|e| !e.dir) {
                 assert_eq!(fs::metadata(dest.join(&e.name))?.len(), e.size);
+            }
+            if file.starts_with("qqq/") {
+                let mut reader =
+                    unarc_rs::sq::sq_archive::SqArchive::new(File::open(&path)?).unwrap();
+                let h = reader.get_next_entry().unwrap().unwrap();
+                assert_eq!(reader.read(&h).unwrap(), fs::read(dest.join(h.name))?);
+                assert!(reader.get_next_entry().unwrap().is_none());
             }
             if file.starts_with("zoo/") {
                 let mut reader =

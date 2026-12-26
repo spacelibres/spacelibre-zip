@@ -14,6 +14,7 @@ pub enum Kind {
     Arj,
     Arc,
     Zoo,
+    Sq,
     Wim,
     Swm,
     Esd,
@@ -71,7 +72,7 @@ impl Format {
     pub fn single(self) -> bool {
         matches!(
             self.kind,
-            Kind::Stream | Kind::Uue | Kind::Xxe | Kind::MacBinary | Kind::BinHex
+            Kind::Stream | Kind::Uue | Kind::Xxe | Kind::MacBinary | Kind::BinHex | Kind::Sq
         )
     }
     pub fn password(self) -> bool {
@@ -137,7 +138,7 @@ formats! {
     Legacy "ha" "HA",
     Legacy "j" "DOS JAR",
     Legacy "uc2" "UC2",
-    Legacy "sq" "SQ",
+    Sq "sq" "SQ",
     Legacy "sqz" "SQZ",
     Legacy "hyp" "HYP",
     Legacy "ice" "ICE",
@@ -361,6 +362,8 @@ pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<For
         (b"EXTENDED CPC DSK File\r\nDisk-Info\r\n", "edsk"),
         (b"MV - CPCEMU Disk-File\r\nDisk-Info\r\n", "edsk"),
         (b"MSCF", "cab"),
+        (b"\x76\xff", "sq"),
+        (b"\xfa\xff", "sq"),
         (b"070701", "cpio"),
         (b"070702", "cpio"),
         (b"\xed\xab\xee\xdb", "rpm"),

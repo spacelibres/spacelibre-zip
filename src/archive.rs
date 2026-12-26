@@ -11,6 +11,8 @@ mod macbinary;
 mod pack;
 mod pna;
 mod sit;
+mod sq;
+mod squeeze;
 mod volumes;
 mod volumes_zip;
 mod wim;
@@ -48,6 +50,7 @@ pub enum Error {
     FlatOnly,
     ArcName(String),
     ZooName(String),
+    SqName(String),
     LatinOnly(String),
     MacName(String),
     Other(String),

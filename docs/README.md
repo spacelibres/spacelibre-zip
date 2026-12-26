@@ -22,7 +22,7 @@
 | --- | --- | --- |
 | 0 | 2 | 直接存储 |
 | 1 | 3 | RLE90 游程 |
-| 6（默认） | 4 | RLE90 后接静态 Huffman，码长超过 16 位时跳过 |
+| 6（默认） | 4 | RLE90 后接静态 Huffman，码长超过 16 位时重新平衡权重 |
 | 9 | 8、9 | 8 对 RLE90 输出做 9 至 12 位 LZW，9 对原始数据做 9 至 13 位 LZW |
 
 所有级别保留低级别候选。只写文件，文件名主体 1 至 8 字节，可带 1 至 3 字节扩展名。允许 ASCII 字母、数字及 `_-!#$%&'()@^~{}`，另执行通用路径检查。保留大小写，不改名。时间写入 UTC 的 DOS 日期和两秒精度时间，超出年份范围回退至 1980-01-01。每项及中间 RLE 数据上限 256 MiB。压缩时一次暂存一个文件，超过 4 MiB 转到临时文件。读取通过 stuffr 的 ARC 解码器，单项解码可能需要整块内存。方法 5 至 7、10、11、加密和原生多卷未支持。
@@ -38,6 +38,14 @@
 级别 0 仅存储。1 比较存储与 LZD。LZD 采用小端位流，保留 CLEAR 和 EOF，在进入 13 位之前主动清空字典以兼容 12 位解码器。6 增加不超过 4 MiB 文件的 LH5 候选，9 将 LH5 比较范围扩大到 16 MiB。LH5 使用 oxiarc-lzhuf 0.4.2，编码期间取消可能延迟。大文件继续比较 LZD 和存储。每项限 256 MiB，使用与 ARC 相同的命名规则。总长度上限 4,294,967,295 字节，切分也不能扩大 32 位偏移范围。仅写单层文件，不写版本历史、注释、密码或长名称。
 
 [测试](../tests/zoo.rs)逐项验证目录链、引导标记、终止记录、校验和及 unarc-rs 解码后的原文。运行 `cargo test --release --locked --test zoo`。另用 `cargo test --locked --release --lib external_archives` 交叉检查 unarc-rs 0.8.1 自带的 store、default 和 high_per 样本。Linux 运行 `cargo test --locked --release --test interoperability zoo_methods -- --ignored` 用系统 unar 提取三种写入方法。
+
+### SQ
+
+[SQ 读写器](../src/archive/sq.rs)与 ARC 方法 4 共用 [RLE90 和 Huffman 编码器](../src/archive/squeeze.rs)。参考 [Squeeze 文件布局](https://apple2mirror.com/tools/ciderpress2/docs/formatdoc/Squeeze-notes.html)、[SQ 和 USQ 2.0 源码](https://www.tuhs.org/Usenet/comp.sources.unix/1985-May/001541.html)以及 [NSQ 时间戳和 SQ2 字段说明](https://old-file-viewer.bobpritchett.com/docs/compressed-files)。独立 SQ 文件有原始文件名、16 位字节累加和及停止符。空文件写零节点树。压缩需要统计频次，暂存超过 4 MiB 时使用临时文件。没有存储方法，不易压缩的数据可能变大。
+
+仅创建经典 SQ，每次接受一个不超过 256 MiB 的文件，文件名限制同 ARC。读取时按文件头识别 SQ、带可选时间戳的 NSQ 和已验证的 SQ2 布局。检查树中循环、越界索引、不可达节点、停止符和展开长度，提取前校验文件名和内容。可接受 CP/M 记录末尾补齐至 128 字节的零或 0x1A，以及 SQ2 单个 0x1A 结束字节。校验 NSQ 时间戳但不恢复文件日期。SQ2 保留样本头中的名称，如 `.LIC`，无法推断原始完整名称。该头部有两个字节的含义待考证。累加和无法发现所有内容损坏。
+
+运行 `cargo test --locked --release --test sq` 用 unarc-rs 0.8.1 独立解码，覆盖空文件、256 种字节、超长游程、频次失衡、磁盘暂存、截断、路径、校验和及缺卷。运行 `cargo test --locked --release --lib external_archives` 交叉读取该依赖自带的 `qqq/license.sq` 和 `qqq/license.sq2`。Linux 下用 `cargo test --locked --release --test interoperability standalone_squeeze -- --ignored` 经系统 unar 提取并比对内容。
 
 ### 磁盘镜像及其他格式
 

@@ -1,93 +1,12 @@
 //! SEA ARC and the method 9 extension. Each member has its own DOS header,
 //! CRC and choice of compression. The archive ends with a two-byte marker.
 use super::dos::{Bits, LIMIT, blocks};
+use super::squeeze::{Tree, pack_runs};
 use super::*;
 use std::{
-    cmp::Reverse,
-    collections::{BinaryHeap, HashMap},
+    collections::HashMap,
     io::{BufWriter, Seek, SeekFrom},
 };
-
-const EOF: usize = 256;
-
-// Start a fresh run at each block boundary. Fixed block sizes give identical
-// RLE on the sizing and output passes, even when the source delivers short reads.
-fn pack_runs(mut data: &[u8], buf: &mut Vec<u8>) {
-    buf.clear();
-    while let Some(&b) = data.first() {
-        buf.push(b);
-        if b == 0x90 {
-            buf.push(0);
-            data = &data[1..];
-            continue;
-        }
-        let n = data.iter().take(255).take_while(|&&v| v == b).count();
-        if n >= 4 {
-            buf.extend([0x90, n as u8]);
-        } else {
-            buf.extend_from_slice(&data[1..n]);
-        }
-        data = &data[n..];
-    }
-}
-
-struct Tree {
-    nodes: Vec<[usize; 2]>,
-    codes: [(u16, u8); 257],
-    size: u64,
-}
-impl Tree {
-    fn build(mut freq: [u64; 257]) -> Option<Self> {
-        freq[EOF] = 1;
-        let mut heap: BinaryHeap<_> = freq
-            .iter()
-            .enumerate()
-            .filter(|&(_, &n)| n != 0)
-            .map(|(i, &n)| Reverse((n, i)))
-            .collect();
-        let mut nodes = Vec::new();
-        while heap.len() > 1 {
-            let Reverse((a, left)) = heap.pop()?;
-            let Reverse((b, right)) = heap.pop()?;
-            heap.push(Reverse((a + b, 257 + nodes.len())));
-            nodes.push([left, right]);
-        }
-        let mut codes = [(0u16, 0u8); 257];
-        let Reverse((_, root)) = heap.pop()?;
-        let mut stack = vec![(root, 0u16, 0u8)];
-        let mut bits = 0;
-        while let Some((i, code, len)) = stack.pop() {
-            if i <= EOF {
-                codes[i] = (code, len);
-                bits += freq[i] * u64::from(len);
-            } else {
-                // Skip trees beyond classic Squeeze's 16-bit code limit.
-                if len >= 16 {
-                    return None;
-                }
-                let [left, right] = nodes[i - 257];
-                stack.push((left, code, len + 1));
-                stack.push((right, code | (1 << len), len + 1));
-            }
-        }
-        let size = 2 + 4 * nodes.len() as u64 + bits.div_ceil(8);
-        Some(Self { nodes, codes, size })
-    }
-    fn header(&self, dst: &mut impl Write) -> io::Result<()> {
-        dst.write_all(&(self.nodes.len() as u16).to_le_bytes())?;
-        // ARC numbers internal nodes from the root, leaves from -1 to -257.
-        let root = EOF + self.nodes.len();
-        for &child in self.nodes.iter().rev().flatten() {
-            let wire = if child <= EOF {
-                -1 - child as i16
-            } else {
-                (root - child) as i16
-            };
-            dst.write_all(&wire.to_le_bytes())?;
-        }
-        Ok(())
-    }
-}
 
 struct Lzw {
     dict: HashMap<(u16, u8), u16>,
@@ -176,7 +95,7 @@ fn member(
         Ok(())
     })?;
     let tree = if level >= 6 && packed <= LIMIT {
-        Tree::build(freq)
+        Some(Tree::build(freq))
     } else {
         None
     };
@@ -201,19 +120,7 @@ fn member(
         })?,
         4 => {
             let t = tree.ok_or(Error::Changed)?;
-            t.header(dst)?;
-            let mut bits = Bits::default();
-            blocks(&mut copy, size, p, |raw| {
-                pack_runs(raw, &mut buf);
-                for &b in &buf {
-                    let (code, width) = t.codes[b as usize];
-                    bits.put(dst, code, width)?;
-                }
-                Ok(())
-            })?;
-            let (code, width) = t.codes[EOF];
-            bits.put(dst, code, width)?;
-            bits.finish(dst)?;
+            t.encode(dst, &mut copy, size, p)?;
         }
         _ => {
             let mut lzw = Lzw::new(if method == 8 { 12 } else { 13 });

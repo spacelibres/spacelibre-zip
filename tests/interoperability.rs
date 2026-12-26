@@ -110,6 +110,24 @@ fn zoo_methods() {
     }
 }
 
+#[test]
+#[ignore = "requires unar"]
+fn standalone_squeeze() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = [b"SQ stream".repeat(10000), vec![0x90; 35], vec![1; 256]].concat();
+    let input = tmp.path().join("demo.bin");
+    let path = tmp.path().join("archive.sq");
+    let output = tmp.path().join("out");
+    fs::create_dir(&output).unwrap();
+    fs::write(&input, &data).unwrap();
+    create(&[input], &path, 6, "", &Progress::default()).unwrap();
+    run(Command::new("unar")
+        .args(["-D", "-o"])
+        .arg(&output)
+        .arg(&path));
+    assert!(fs::read(output.join("demo.bin")).unwrap() == data);
+}
+
 fn check_files(path: &Path, data: &[u8]) {
     assert!(fs::read(path.join("text.txt")).unwrap() == data);
     assert!(fs::read(path.join("copy.bin")).unwrap() == data);

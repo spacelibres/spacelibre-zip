@@ -31,7 +31,7 @@ Amiga LZX	lzx	legacy	yes	yes	yes	no	-
 HA	ha	legacy	yes	yes	yes	no	-
 DOS JAR	j	legacy	yes	yes	yes	no	-
 UC2	uc2	legacy	yes	yes	yes	no	-
-SQ	sq	legacy	yes	yes	yes	no	-
+SQ	sq	legacy	yes	yes	yes	yes	001
 SQZ	sqz	legacy	yes	yes	yes	no	-
 HYP	hyp	legacy	yes	yes	yes	no	-
 ICE	ice	legacy	yes	yes	yes	no	-

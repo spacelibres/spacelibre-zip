@@ -130,7 +130,9 @@ impl Lang {
             Error::SingleFile => self.t(Single).into(),
             Error::Unsupported => self.t(Unsupported).into(),
             Error::LatinOnly(s) => format!("{} · {s}", self.t(Latin)),
-            Error::ArcName(s) | Error::ZooName(s) => format!("{} · {s}", self.t(DosName)),
+            Error::ArcName(s) | Error::ZooName(s) | Error::SqName(s) => {
+                format!("{} · {s}", self.t(DosName))
+            }
             Error::MacName(s) => format!("{} · {s}", self.t(MacName)),
             Error::FlatOnly => self.t(Flat).into(),
             Error::Limit => self.t(Limit).into(),

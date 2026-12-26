@@ -39,6 +39,7 @@ impl From<Error> for Failure {
             Error::FlatOnly => "flat_files_only",
             Error::ArcName(_) => "arc_ascii_8_3",
             Error::ZooName(_) => "zoo_ascii_8_3",
+            Error::SqName(_) => "sq_ascii_8_3",
             Error::LatinOnly(_) => "latin1_only",
             Error::MacName(_) => "mac_roman_31_bytes",
             Error::Other(_) => "archive_or_io_error",
@@ -142,6 +143,11 @@ impl Workspace {
                 "name":f.label, "suffix":f.suffix, "create":f.writable(),
                 "single_file":f.single(), "levels":f.levels(), "split":modes
             });
+            if f.kind == Kind::Sq {
+                row["profile"] = json!({"read":["sq","sq2"],"write":["sq"],
+                    "write_names":"ASCII 8.3","max_entry_bytes":256<<20,
+                    "compression":"RLE90 + Huffman","checksum":"sum16","encrypted":false});
+            }
             if f.kind == Kind::Zoo {
                 row["profile"] = json!({"flat_files_only":true,"write_names":"ASCII 8.3",
                     "max_entry_bytes":256 << 20,"max_write_archive_bytes":u32::MAX,"encrypted":false,

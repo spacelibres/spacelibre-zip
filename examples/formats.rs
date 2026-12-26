@@ -24,7 +24,7 @@ fn main() {
                 | Kind::Udf,
                 _,
             ) => "image",
-            (Kind::Legacy, _) => "legacy",
+            (Kind::Legacy | Kind::Sq, _) => "legacy",
             (Kind::Rpm, _) => "package",
             _ => "archive",
         };

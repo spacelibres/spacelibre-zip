@@ -193,7 +193,19 @@ fn every_writable_suffix_round_trips_over_stdio() {
             true
         );
     }
+    for name in ["alias.sq2", "alias.qqq"] {
+        c.denied(
+            "archive_create",
+            json!({"inputs":["note.bin"],"output":name}),
+        );
+    }
+    c.denied(
+        "archive_create",
+        json!({"inputs":["lengthy-name.txt"],"output":"bad.sq"}),
+    );
     for (suffix, key, value) in [
+        ("sq", "write", json!(["sq"])),
+        ("sq", "read", json!(["sq", "sq2"])),
         ("msa", "write_image_bytes", json!(737280)),
         ("arc", "write", json!([2, 3, 4, 8, 9])),
         ("zoo", "write", json!([0, 1, 2])),

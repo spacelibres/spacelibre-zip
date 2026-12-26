@@ -37,6 +37,10 @@ codex mcp add spacelibre_zip -- /opt/spacelibre-zip/spacelibre-zip-mcp --root "$
 
 `part_bytes` 单位为字节，最小 4096，最大 64 GiB。省略时创建单包。`auto` 对 RAR、SWM 生成原生分卷，其他可写格式生成数字分片和 SHA-256 清单。ZIP 专用的 `z01` 自动选择是否升级，`zip64` 强制使用 64 位目录，两者最小 65536 字节。ZIP 的 open_path 通常为末卷 .zip。SWM 不拆开单个资源，可能超过目标卷大小。ZIP、7Z、RAR、TD0 的级别可选 0、1、6、9。对 TD0，0 为原始扇区，1 采用重复字节对，6 默认使用混合游程，9 再叠加 TeleDisk 2.x LZHUF。查询 `archive_formats` 的 `profile.advanced_lzhuf` 后，可用 `{"inputs":["资料"],"output":"disk.td0","level":9}` 创建高级压缩镜像。更多限制见[格式说明](../README.md#格式清单)。
 
+### CPCEMU 磁盘镜像
+
+`archive_formats` 查询 `dsk` 和 `edsk` 都返回同一项。按 `profile.write_layouts` 使用 `.dsk` 写标准布局或 `.edsk` 写扩展布局，例如 `{"inputs":["资料"],"output":"disk.edsk"}`。两者均创建 720 KiB 的 FAT12 镜像，容量含文件系统开销。没有压缩等级或数据校验和。AMSDOS Data 和 +3DOS 的指定子集仅支持读取，参见[格式边界](README.md#cpcemu-dsk-和-edsk)。
+
 ## 运行边界与验证
 
 只传入工作目录的相对路径。禁止绝对路径、上级目录、设备名、链接和 Windows 连接点。请使用可信的私有本地目录，不要暴露用户目录、密钥、硬链接或由其他进程同时修改的文件。路径检查无法隔离并发替换，服务不提供操作系统沙箱。只读模式仍可能占用临时磁盘。引擎限制 20 万项和 64 GiB 展开量，各格式有额外限制。MCP 不接收密码，带密码的操作请使用桌面应用。

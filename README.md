@@ -47,7 +47,7 @@ ZPAQ 默认创建流式归档。勾选日志备份可新建快照，选择上次
 
 [逐项读写和分卷矩阵](docs/formats.tsv) · [开源库、候选项目与验证范围](docs/README.md) · [版本变更](CHANGELOG.md)
 
-可读取 66 种基础格式，另支持 32 种组合。合计 98 个浏览、测试、提取选项，其中 78 个可创建。基础格式包括归档、单文件压缩流、编码、软件包和镜像，数量不能直接用来比较独立压缩算法。每种格式的支持范围取决于具体版本、压缩方法和文件结构。
+可读取 67 种基础格式，另支持 32 种组合。合计 99 个浏览、测试、提取选项，其中 79 个可创建。基础格式包括归档、单文件压缩流、编码、软件包和镜像，数量不能直接用来比较独立压缩算法。每种格式的支持范围取决于具体版本、压缩方法和文件结构。
 
 | 类别 | 数量 | 格式 | 操作 |
 | --- | ---: | --- | --- |
@@ -58,11 +58,12 @@ ZPAQ 默认创建流式归档。勾选日志备份可新建快照，选择上次
 | 单文件压缩 | 16 | Gzip、Bzip2、XZ、Zstandard、LZ4、LZMA、Lzip、Brotli、Snappy、Unix Compress、Zlib、Deflate、LZOP、LZF、LZFSE、Bzip3 | 读写 |
 | 软件包 | 1 | RPM 中的 CPIO 数据 | 只读 |
 | 传统归档和压缩 | 12 | ARC、ZOO、ACE、Amiga LZX、HA、DOS JAR (.j)、UC2、SQ、SQZ、HYP、ICE、Pack-Ice | 只读 |
-| FAT12 软盘镜像 | 6 | IMG、Atari MSA、ImageDisk IMD、D88、TeleDisk TD0、CopyQM CQM | 读写 |
+| FAT12 软盘镜像 | 7 | IMG、Atari MSA、ImageDisk IMD、D88、TeleDisk TD0、CopyQM CQM、CPCEMU DSK/EDSK | 读写 |
 | 传统磁盘与磁带等 | 7 | D64、T64、Lynx、ADF、HDF、DMS、ATR | 只读 |
 | 组合 | 32 | TAR 和 CPIO 分别搭配上述 16 种单文件压缩流 | 读写 |
 
 - IMG 和 IMD 创建 1440 KiB、MSA、D88、TD0 和 CQM 创建 720 KiB 的 FAT12 数据盘，容量包括文件系统开销。MSA 使用磁道游程压缩，IMD 压缩同值扇区。D88 创建无压缩 2DD 镜像，可读取 160 或 164 项磁道表的单盘双面镜像，拒绝非连续磁道、重复扇区、删除或错误标记。读取 MSA、IMD、D88、TD0 和 CQM 仅支持完整的 FAT12 数据盘、512 字节扇区。IMD 不处理可变扇区大小、附加柱面或磁头映射、删除标记或坏扇区。不保留引导程序和物理磁盘布局。CQM 按磁道进行游程编码，不支持省略柱面的镜像。TD0 支持普通 TD 和 TeleDisk 2.x 高级压缩 td。仅存储写原始扇区，快速模式压缩重复字节对，标准模式还可混合写入字面量和重复字节对。高级 LZHUF 模式在标准模式结果上压缩整个磁道数据流。读取高级压缩时，解码后的数据区上限为 4 MiB。不支持 1.x 的 LZW 或原生多卷软盘集。详见[互读记录](docs/README.md)。
+- CPCEMU DSK/EDSK 是无压缩的磁盘镜像。选择 DSK 写标准布局，EDSK 写扩展布局。创建 720 KiB FAT12 双面盘，容量包含文件系统开销。只读支持部分 AMSDOS Data 和 Spectrum +3DOS 数据盘，保留可识别的 128 字节程序头，无头文件可能带记录填充。缺失磁道或扇区带错误标志时拒绝读取。详见[样本和边界](docs/README.md#cpcemu-dsk-和-edsk)。
 - 组合后缀为 `.tar` 或 `.cpio` 加上 `.gz`、`.bz2`、`.xz`、`.zst`、`.lz4`、`.lzma`、`.lz`、`.br`、`.sz`、`.Z`、`.zlib`、`.deflate`、`.lzo`、`.lzf`、`.lzfse` 或 `.bz3`。单文件压缩流解出时使用去掉后缀的文件名。要保留原名、目录或多个文件，请选择归档或组合格式。
 - LZOP 处理无滤镜的单段 LZO1X 文件，拒绝扩展字段。LZF 使用 ZV 分块格式，LZFSE 使用标准流。Bzip3 使用命令行的 BZ3v1 流格式，创建块大小 1 MiB，读取限 32 MiB 块。无校验和的格式无法保证发现所有内容损坏。
 - TGZ、TXZ、CBR、CBZ、LHA 等别名不重复计数。JAR、WAR、EAR、APK、DOCX、EPUB、WHL 等按 ZIP 读取，DEB 读取 AR 外层，采用 XAR 的 macOS PKG/MPKG 可提取外层成员。只处理内含文件，不安装软件、不运行包内脚本、不校验包签名。详见[格式注册表](src/archive/formats.rs)。
@@ -105,7 +106,7 @@ cargo run --release --locked -- example.zip
 
 ## English
 
-A native Rust desktop archive manager for Windows, macOS and Linux. Drop one archive to browse, test or extract it. Search by extension in the Formats dialog. There are 66 base formats including containers, codecs, encodings and disk images, plus 32 TAR/CPIO combinations. Of these 98 input profiles, 78 support creation. Aliases are excluded. ZIP, 7Z and RAR 5 support optional AES-256 content encryption. WIM, SWM, solid LZMS ESD, SquashFS and CramFS support both creation and extraction of files and directories. Enable **Split into parts** to choose a size in MiB. Keep all parts in one folder. Supported layouts include numbered byte slices with an optional checksum manifest, native ZIP and ZIP64 volumes (.z01 and .zip), and native RAR volumes. The UI supports English, Simplified Chinese, Traditional Chinese and Japanese. Run `cargo build --release --locked` with stable Rust. See the [CI builds](https://github.com/spacelibres/spacelibre-zip/actions) for platform artifacts.
+A native Rust desktop archive manager for Windows, macOS and Linux. Drop one archive to browse, test or extract it. Search by extension in the Formats dialog. There are 67 base formats including containers, codecs, encodings and disk images, plus 32 TAR/CPIO combinations. Of these 99 input profiles, 79 support creation. Aliases are excluded. ZIP, 7Z and RAR 5 support optional AES-256 content encryption. WIM, SWM, solid LZMS ESD, SquashFS and CramFS support both creation and extraction of files and directories. Enable **Split into parts** to choose a size in MiB. Keep all parts in one folder. Supported layouts include numbered byte slices with an optional checksum manifest, native ZIP and ZIP64 volumes (.z01 and .zip), and native RAR volumes. The UI supports English, Simplified Chinese, Traditional Chinese and Japanese. Run `cargo build --release --locked` with stable Rust. See the [CI builds](https://github.com/spacelibres/spacelibre-zip/actions) for platform artifacts.
 
 Linux CI checks interoperability in both directions using independent archive and image tools. The app itself needs none of those utilities.
 

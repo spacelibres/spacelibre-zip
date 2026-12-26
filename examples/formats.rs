@@ -15,6 +15,7 @@ fn main() {
                 | Kind::D88
                 | Kind::Td0
                 | Kind::Cqm
+                | Kind::Edsk
                 | Kind::Esd
                 | Kind::Swm
                 | Kind::Squash

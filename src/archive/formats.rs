@@ -33,6 +33,7 @@ pub enum Kind {
     D88,
     Td0,
     Cqm,
+    Edsk,
     Rpm,
     Xar,
     Pna,
@@ -48,6 +49,22 @@ pub struct Format {
     pub codec: Option<&'static str>,
 }
 impl Format {
+    /// Geometry of the FAT12 writer. All targets use 80 cylinders, two
+    /// sides and 512-byte sectors.
+    pub fn floppy_sectors_per_track(self) -> Option<u16> {
+        match self.kind {
+            Kind::Msa | Kind::D88 | Kind::Td0 | Kind::Cqm | Kind::Edsk => Some(9),
+            Kind::Fat | Kind::Imd => Some(18),
+            _ => None,
+        }
+    }
+    /// Standard and extended CPCEMU disk layouts share a registry entry.
+    pub fn standard_dsk(mut self, standard: bool) -> Self {
+        if self.kind == Kind::Edsk {
+            self.suffix = if standard { "dsk" } else { "edsk" };
+        }
+        self
+    }
     pub fn writable(self) -> bool {
         !matches!(self.kind, Kind::Arc | Kind::Zoo | Kind::Legacy | Kind::Rpm)
     }
@@ -134,6 +151,7 @@ formats! {
     D88 "d88" "D88",
     Td0 "td0" "TeleDisk TD0",
     Cqm "cqm" "CopyQM CQM",
+    Edsk "edsk" "CPCEMU DSK / EDSK",
     Legacy "atr" "ATR",
     ;
     "gzip" "gz" "Gzip",
@@ -166,6 +184,7 @@ const ALIASES: &[(&str, &[&str])] = &[
     ("uc2", &["ue2"]),
     ("sq", &["sq2", "qqq"]),
     ("img", &["ima", "st"]),
+    ("edsk", &["dsk"]),
     ("squashfs", &["sqfs", "sfs"]),
     ("cramfs", &["cram"]),
     ("xar", &["pkg", "mpkg"]),
@@ -270,7 +289,11 @@ pub fn format(path: &Path) -> Option<Format> {
     let (target, _) = ALIASES
         .iter()
         .find(|(_, list)| list.iter().any(|s| ext.eq_ignore_ascii_case(s)))?;
-    FORMATS.iter().find(|f| f.suffix == *target).copied()
+    FORMATS
+        .iter()
+        .find(|f| f.suffix == *target)
+        .copied()
+        .map(|f| f.standard_dsk(ext.eq_ignore_ascii_case("dsk")))
 }
 pub fn supported(path: &Path) -> bool {
     format(path).is_some() || super::volumes::logical_name(path).is_some()
@@ -332,6 +355,8 @@ pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<For
         (b"(This file must be converted with BinHex 4.0)", "hqx"),
         (b"StuffIt (c)", "sit"),
         (super::zpaq::TAG, "zpaq"),
+        (b"EXTENDED CPC DSK File\r\nDisk-Info\r\n", "edsk"),
+        (b"MV - CPCEMU Disk-File\r\nDisk-Info\r\n", "edsk"),
         (b"MSCF", "cab"),
         (b"070701", "cpio"),
         (b"070702", "cpio"),

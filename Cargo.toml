@@ -1,6 +1,6 @@
 [package]
 name = "spacelibre-zip"
-version = "0.1.26"
+version = "0.1.27"
 default-run = "spacelibre-zip"
 edition = "2024"
 license = "MIT"
@@ -58,6 +58,7 @@ zip = { version = "9.10", default-features = false, features = ["aes-crypto", "d
 [dev-dependencies]
 binhex-rs = "=0.1.1"
 dsk-floppy = "=0.2.2"
+format198x-amstrad-cpc-dsk = "=0.1.6"
 
 [profile.release]
 strip = true

@@ -1,6 +1,7 @@
 //! FAT12 floppies. Keep sector containers separate from the filesystem.
 //! MSA: per-track big-endian RLE. IMD: ImageDisk manual, section 6.
 use super::*;
+mod edsk;
 mod sydex;
 use std::io::{Cursor, Seek};
 
@@ -10,14 +11,15 @@ const MAX_SPT: usize = 36;
 
 pub(super) fn write(
     out: &mut File,
-    kind: Kind,
+    fmt: Format,
     entries: &[Entry],
     paths: &[PathBuf],
     level: i64,
     p: &Progress,
 ) -> Result<()> {
-    let dd = matches!(kind, Kind::Msa | Kind::D88 | Kind::Td0 | Kind::Cqm);
-    let spt: u16 = if dd { 9 } else { 18 };
+    let kind = fmt.kind;
+    let spt = fmt.floppy_sectors_per_track().ok_or(Error::Unsupported)?;
+    let dd = spt == 9;
     let capacity = 80 * 2 * usize::from(spt) * SECTOR;
     if entries.iter().map(|e| e.size).sum::<u64>() > capacity as u64 {
         return Err(Error::Limit);
@@ -57,6 +59,7 @@ pub(super) fn write(
         Kind::D88 => write_d88(out, &raw, spt, p)?,
         Kind::Td0 => sydex::write_td0(out, &raw, level, p)?,
         Kind::Cqm => sydex::write_cqm(out, &raw, p)?,
+        Kind::Edsk => edsk::write(out, &raw, fmt.suffix == "edsk", p)?,
         Kind::Msa => {
             for n in [0x0e0f, spt, 1, 0, 79] {
                 out.write_all(&n.to_be_bytes())?;
@@ -335,9 +338,14 @@ fn imd(data: &[u8], p: &Progress) -> Result<Vec<u8>> {
     Ok(tracks.into_values().flatten().collect())
 }
 
-pub(super) fn decode(file: File, kind: Kind, p: &Progress) -> Result<File> {
+pub(super) fn decode(
+    file: File,
+    kind: Kind,
+    p: &Progress,
+    mode: &mut extended::Mode<'_>,
+) -> Result<Option<File>> {
     if kind == Kind::Fat {
-        return Ok(file);
+        return Ok(Some(file));
     }
     const MAX: u64 = 4 << 20;
     let mut src = vec![];
@@ -350,6 +358,10 @@ pub(super) fn decode(file: File, kind: Kind, p: &Progress) -> Result<File> {
         Kind::Imd => imd(&src, p)?,
         Kind::D88 => d88(&src, p)?,
         Kind::Td0 | Kind::Cqm => sydex::decode(&src, kind, p)?,
+        Kind::Edsk => match edsk::decode(&src, p, mode)? {
+            Some(raw) => raw,
+            None => return Ok(None),
+        },
         _ => return Err(Error::Unsupported),
     };
     // A missing final track must not be mistaken for unused space.
@@ -362,5 +374,5 @@ pub(super) fn decode(file: File, kind: Kind, p: &Progress) -> Result<File> {
     let mut disk = tempfile::tempfile()?;
     disk.write_all(&raw)?;
     disk.rewind()?;
-    Ok(disk)
+    Ok(Some(disk))
 }

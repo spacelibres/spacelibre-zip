@@ -123,10 +123,11 @@ impl Workspace {
     pub fn formats(&self, q: Formats) -> Value {
         let mut rows = Vec::new();
         for f in FORMATS {
-            if q.suffix
-                .as_ref()
-                .is_some_and(|s| !f.suffix.eq_ignore_ascii_case(s.trim_start_matches('.')))
-            {
+            if q.suffix.as_ref().is_some_and(|s| {
+                let ext = s.trim_start_matches('.');
+                !(f.suffix.eq_ignore_ascii_case(ext)
+                    || (f.kind == Kind::Edsk && ext.eq_ignore_ascii_case("dsk")))
+            }) {
                 continue;
             }
             let modes: &[&str] = match f.kind {
@@ -163,14 +164,18 @@ impl Workspace {
                     "write_classic":[0,1,3],"name_encoding":"Mac Roman","max_write_name_bytes":31,
                     "max_fork_bytes":67108864,"resource_fork_suffix":".rsrc","encrypted":false});
             }
-            if matches!(
-                f.kind,
-                Kind::Fat | Kind::Msa | Kind::Imd | Kind::D88 | Kind::Td0 | Kind::Cqm
-            ) {
+            if let Some(spt) = f.floppy_sectors_per_track() {
                 row["profile"] = json!({"filesystem":"FAT12","sector_bytes":512,
-                    "write_image_bytes":if matches!(f.kind,Kind::Msa | Kind::D88 | Kind::Td0 | Kind::Cqm) {737280} else {1474560},
-                    "write_sectors_per_track":if matches!(f.kind,Kind::Msa | Kind::D88 | Kind::Td0 | Kind::Cqm) {9} else {18},
+                    "write_image_bytes":80*2*512*u32::from(spt),
+                    "write_sectors_per_track":spt,
                     "write_heads":2, "write_cylinders":80});
+            }
+            if f.kind == Kind::Edsk {
+                row["profile"]["write_layouts"] = json!({"edsk":"extended","dsk":"standard"});
+                row["profile"]["read_filesystems"] =
+                    json!(["FAT12", "AMSDOS Data", "Spectrum +3DOS type 0"]);
+                row["profile"]["cpm"] = json!({"user":0,"headers":"preserved","headerless_record_bytes":128,"write":false});
+                row["profile"]["compressed"] = json!(false);
             }
             if f.kind == Kind::Td0 {
                 row["profile"]["advanced_lzhuf"] = json!(true);

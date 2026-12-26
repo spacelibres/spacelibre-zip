@@ -1342,6 +1342,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b"
 
 [[package]]
+name = "format198x-amstrad-cpc-dsk"
+version = "0.1.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3d7b20be402d40eeeee429cb31adc19572ee66cd6ed0335f460704376917da73"
+
+[[package]]
 name = "fourcc-rs"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3597,7 +3603,7 @@ dependencies = [
 
 [[package]]
 name = "spacelibre-zip"
-version = "0.1.26"
+version = "0.1.27"
 dependencies = [
  "ar",
  "atlas-cramfs",
@@ -3617,6 +3623,7 @@ dependencies = [
  "encoding_rs",
  "fatfs",
  "flate2",
+ "format198x-amstrad-cpc-dsk",
  "fs-squashfs",
  "getrandom",
  "libmkiso",

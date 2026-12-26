@@ -180,6 +180,8 @@ fn every_writable_suffix_round_trips_over_stdio() {
         ("td0", "write_image_bytes", json!(737280)),
         ("td0", "advanced_lzhuf", json!(true)),
         ("cqm", "write_image_bytes", json!(737280)),
+        ("edsk", "write_image_bytes", json!(737280)),
+        (".DSK", "compressed", json!(false)),
         ("img", "filesystem", json!("FAT12")),
         ("sit", "max_write_name_bytes", json!(31)),
         ("zpaq", "journaling", json!(true)),
@@ -190,6 +192,24 @@ fn every_writable_suffix_round_trips_over_stdio() {
     c.denied(
         "archive_create",
         json!({"inputs":["note.bin"],"output":"bad.zip","solid":true}),
+    );
+    c.ok(
+        "archive_create",
+        json!({"inputs":["note.bin"],"output":"plain.dsk"}),
+    );
+    assert!(
+        fs::read(root.join("plain.dsk"))
+            .unwrap()
+            .starts_with(b"MV - CPCEMU")
+    );
+    c.ok("archive_test", json!({"archive":"plain.dsk"}));
+    c.denied(
+        "archive_extract",
+        json!({"archive":"plain.dsk","parent":"../","all":true}),
+    );
+    c.denied(
+        "archive_create",
+        json!({"inputs":["note.bin"],"output":"../outside.edsk"}),
     );
     c.ok(
         "archive_create",

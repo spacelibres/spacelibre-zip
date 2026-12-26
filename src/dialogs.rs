@@ -136,7 +136,7 @@ impl App {
             }
             let result = dialog("create", c).show(ctx, |ui| draft.form(ui, c, lang));
             if result.inner {
-                let fmt = FORMATS[draft.format];
+                let fmt = FORMATS[draft.format].standard_dsk(draft.standard_dsk);
                 let input = &draft.paths[0];
                 let base = if fmt.single() || input.is_dir() {
                     input.file_name()
@@ -226,7 +226,7 @@ impl Draft {
                     }
                 }
             });
-        let fmt = FORMATS[self.format];
+        let fmt = FORMATS[self.format].standard_dsk(self.standard_dsk);
         ui.horizontal(|ui| {
             ui.label(t(Type));
             let title = format!("{}    .{}       ", fmt.label, fmt.suffix);
@@ -266,6 +266,13 @@ impl Draft {
         }
         if matches!(fmt.kind, Kind::Sit | Kind::MacBinary | Kind::BinHex) {
             ui.label(t(MacName));
+        }
+        if fmt.kind == Kind::Edsk {
+            ui.horizontal(|ui| {
+                ui.label(t(DiskLayout));
+                ui.selectable_value(&mut self.standard_dsk, false, "EDSK");
+                ui.selectable_value(&mut self.standard_dsk, true, "DSK");
+            });
         }
         if fmt.kind == Kind::Zpaq {
             ui.horizontal(|ui| {

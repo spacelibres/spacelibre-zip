@@ -79,6 +79,7 @@ struct Draft {
     zip_layout: u8,
     solid_pna: bool,
     native_pna: bool,
+    standard_dsk: bool,
     journal: bool,
     previous: Option<PathBuf>,
     paths: Vec<PathBuf>,

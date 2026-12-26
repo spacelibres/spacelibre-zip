@@ -6,7 +6,7 @@
 
 | 文件 | 回答的问题 | 本次范围 |
 | --- | --- | --- |
-| [formats.tsv](formats.tsv) | 当前桌面应用能执行哪些操作 | 66 个基础格式、32 个组合，含归档、镜像、单文件流和编码。别名不重复计数 |
+| [formats.tsv](formats.tsv) | 当前桌面应用能执行哪些操作 | 67 个基础格式、32 个组合，含归档、镜像、单文件流和编码。别名不重复计数 |
 | [codec-sources.tsv](codec-sources.tsv) | 实际使用了哪些压缩、容器和文件系统库 | 45 个 Rust crate，包含不同版本共 52 份源码包。列出项目地址、版本、许可证表达式和 SHA-256 |
 | [github-candidates.tsv](github-candidates.tsv) | 有哪些仓库值得进一步筛选 | GitHub 搜索结果去重后 1,897 个候选，其中主语言为 Rust 的有 1,594 个 |
 
@@ -50,6 +50,14 @@
 - `cargo run --locked --release --example codec_sources` 从本机 Cargo 缓存收集选定的源码包，核对锁文件中的 SHA-256，生成 `target/spacelibre-zip-codecs-版本号.zip`。ZIP 保留原始 .crate 文件及索引，解包后按各自的许可使用。它不包含全部界面依赖或 GitHub 仓库的提交历史。
 - `cargo run --locked --release --example survey` 调用 GitHub CLI 查询元数据。缓存位于 `target/survey`，在干净工作区运行可重新抓取。仓库改名、上下架和排序变化会改变结果。
 - 变更通过格式化、Clippy、发布版测试后递增补丁版本，分别提交到 Git。三平台构建按同一提交核对，保留[版本记录](../CHANGELOG.md)。
+
+## CPCEMU DSK 和 EDSK
+
+[镜像结构](https://www.cpcwiki.eu/index.php/Format%3ADSK_disk_image_file_format)区分固定磁道长度的标准 DSK 和带磁道长度表的扩展 EDSK。扇区按编号重排，仅处理完整、正常状态、统一 512 字节的扇区。用后缀选写入布局，读取时根据头部判别。写入 FAT12 时两种容器都用 80 柱面、双面、每磁道 9 扇区。不支持弱扇区、多份数据、变长扇区、缺失磁道和保护盘。容器没有数据校验和。
+
+额外解析 40 磁道单面、每磁道 9 扇区的 AMSDOS Data 和带类型 0 描述的 Spectrum +3DOS。仅接受 CP/M 用户 0、1 KiB 分配块和 64 项目录。提取时保留[AMSDOS 程序头](https://www.cpcwiki.eu/imgs/b/bc/S968se09.pdf)或 +3DOS 文件头。按可识别头部的长度截去记录填充。无头文件保留完整的 128 字节记录。没有推断文本结束符、执行程序或恢复已删除的条目。
+
+[互读测试](../tests/edsk.rs)运行命令为 `cargo test --release --locked --test edsk`。开发依赖 [format198x-amstrad-cpc-dsk 0.1.6](https://docs.rs/format198x-amstrad-cpc-dsk/0.1.6/) 以 MIT 或 Apache-2.0 授权，生成两种系统的标准盘和扩展盘，另对 FAT12 反转扇区顺序重新编码。用 dsk-floppy 和 fatfs 独立读回两个布局的文件。覆盖跨目录项文件、按名称提取、重复分配、路径越界、设备名、状态标志、截断和缺卷。数据来自独立库生成的样本，尚无真实硬件互读记录。
 
 ## TeleDisk 与 CopyQM 复核
 

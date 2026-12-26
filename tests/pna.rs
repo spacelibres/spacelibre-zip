@@ -2,6 +2,44 @@ use spacelibre_zip::archive::{Progress, create, inspect, unpack};
 use std::{fs, path::Path, process::Command};
 
 #[test]
+fn solid_reuses_history_and_rejects_corruption() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let src = root.join("docs");
+    fs::create_dir(&src).unwrap();
+    let mut bytes = vec![0; 8192];
+    getrandom::fill(&mut bytes).unwrap();
+    for i in 0..16 {
+        fs::write(src.join(format!("{i}.bin")), &bytes).unwrap();
+    }
+    let p = Progress::default();
+    let regular = root.join("regular.pna");
+    let solid = root.join("solid.pna");
+    create(std::slice::from_ref(&src), &regular, 6, "", &p).unwrap();
+    spacelibre_zip::archive::create_solid_pna(&[src], &solid, None, &p).unwrap();
+    let mut packed = fs::read(&solid).unwrap();
+    let normal = fs::metadata(regular).unwrap().len();
+    println!(
+        "16 identical 8192-byte files: regular={normal} solid={}",
+        packed.len()
+    );
+    assert!((packed.len() as u64) < normal / 2);
+    let cat = inspect(&solid, "", &p).unwrap();
+    let selection = std::collections::HashSet::from(["docs/9.bin".to_owned()]);
+    let dir = unpack(&solid, &cat, "", &selection, Some(root), &p)
+        .unwrap()
+        .unwrap();
+    assert!(fs::read(dir.join("docs/9.bin")).unwrap() == bytes);
+    assert!(!dir.join("docs/1.bin").exists());
+    let offset = packed.windows(4).position(|w| w == b"SDAT").unwrap() + 4;
+    packed[offset] ^= 1;
+    fs::write(&solid, packed).unwrap();
+    assert!(inspect(&solid, "", &p).is_err());
+    assert!(unpack(&solid, &cat, "", &selection, Some(root), &p).is_err());
+    assert!(!root.join("solid (1)").exists());
+}
+
+#[test]
 #[ignore = "needs the upstream pna CLI on PATH"]
 fn pna_exchange() {
     let t = tempfile::tempdir().unwrap();
@@ -34,7 +72,24 @@ fn pna_exchange() {
         );
     };
     let p = Progress::default();
-    create(&[dir], &root.join("ours.pna"), 6, "", &p).unwrap();
+    create(
+        std::slice::from_ref(&dir),
+        &root.join("ours.pna"),
+        6,
+        "",
+        &p,
+    )
+    .unwrap();
+    spacelibre_zip::archive::create_solid_pna(&[dir], &root.join("ours-solid.pna"), None, &p)
+        .unwrap();
+    run(&[
+        "extract",
+        "--file",
+        "ours-solid.pna",
+        "--out-dir",
+        "solid-out",
+    ]);
+    check(&root.join("solid-out"));
     run(&["extract", "--file", "ours.pna", "--out-dir", "restored"]);
     check(&root.join("restored"));
     for method in ["--store", "--deflate", "--xz", "--zstd"] {
@@ -56,6 +111,15 @@ fn pna_exchange() {
             .unwrap();
         check(&out);
     }
-    run(&["create", "--solid", "--file", "solid.pna", "-r", "资料"]);
-    assert!(inspect(&root.join("solid.pna"), "", &p).is_err());
+    for method in ["--store", "--deflate", "--xz", "--zstd"] {
+        let name = format!("solid{method}.pna");
+        run(&["create", "--solid", method, "--file", &name, "-r", "资料"]);
+        let input = root.join(&name);
+        let cat = inspect(&input, "", &p).unwrap_or_else(|e| panic!("{name} {e:?}"));
+        check(
+            &unpack(&input, &cat, "", &Default::default(), Some(root), &p)
+                .unwrap()
+                .unwrap(),
+        );
+    }
 }

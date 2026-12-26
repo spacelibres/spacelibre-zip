@@ -337,7 +337,31 @@ pub fn create(
     password: &str,
     progress: &Progress,
 ) -> Result<()> {
-    create_inner(inputs, dest, level, password, None, progress).map(|_| ())
+    create_inner(inputs, dest, level, password, None, false, progress).map(|_| ())
+}
+
+/// One PNA solid block, optionally split into numbered slices.
+pub fn create_solid_pna(
+    inputs: &[PathBuf],
+    dest: &Path,
+    part_bytes: Option<u64>,
+    progress: &Progress,
+) -> Result<Vec<PathBuf>> {
+    if !format(dest).is_some_and(|f| f.kind == Kind::Pna) {
+        return Err(Error::Unsupported);
+    }
+    if part_bytes.is_some_and(|n| !(4096..=MAX_BYTES).contains(&n)) {
+        return Err(Error::Limit);
+    }
+    create_inner(
+        inputs,
+        dest,
+        6,
+        "",
+        part_bytes.map(Split::Parts),
+        true,
+        progress,
+    )
 }
 
 /// Produces native RAR volumes or an ordered set of numbered byte slices.
@@ -359,6 +383,7 @@ pub fn create_volumes(
         level,
         password,
         Some(Split::Parts(part_bytes)),
+        false,
         progress,
     )
 }
@@ -383,6 +408,7 @@ pub fn create_split_zip(
         level,
         password,
         Some(Split::Zip(part_bytes, false)),
+        false,
         progress,
     )
 }
@@ -407,6 +433,7 @@ pub fn create_split_zip64(
         level,
         password,
         Some(Split::Zip(part_bytes, true)),
+        false,
         progress,
     )
 }
@@ -421,6 +448,7 @@ fn create_inner(
     level: i64,
     password: &str,
     part_bytes: Option<Split>,
+    solid_pna: bool,
     progress: &Progress,
 ) -> Result<Vec<PathBuf>> {
     if dest.try_exists()? {
@@ -495,7 +523,9 @@ fn create_inner(
         }
         return Ok(paths?);
     }
-    let outcome = if fmt.kind == Kind::Zip {
+    let outcome = if solid_pna {
+        pna::write(tmp.as_file_mut(), &entries, &paths, progress, true)
+    } else if fmt.kind == Kind::Zip {
         zip_io::write(
             tmp.as_file_mut(),
             &entries,

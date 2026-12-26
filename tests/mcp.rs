@@ -112,7 +112,16 @@ fn every_writable_suffix_round_trips_over_stdio() {
     let pna = c.ok("archive_formats", json!({"suffix":".PNA"}));
     assert_eq!(pna["formats"].as_array().unwrap().len(), 1);
     assert_eq!(pna["formats"][0]["profile"]["write"], json!(["deflate"]));
-    assert_eq!(pna["formats"][0]["profile"]["solid"], false);
+    assert_eq!(pna["formats"][0]["profile"]["solid"], true);
+    c.denied(
+        "archive_create",
+        json!({"inputs":["note.bin"],"output":"bad.zip","solid":true}),
+    );
+    c.ok(
+        "archive_create",
+        json!({"inputs":["note.bin"],"output":"solid.pna","solid":true,"part_bytes":4096}),
+    );
+    c.ok("archive_test", json!({"archive":"solid.pna.001"}));
     let rows = caps["formats"].as_array().unwrap();
     assert_eq!(rows.len(), FORMATS.len());
     for (row, fmt) in rows.iter().zip(FORMATS) {

@@ -21,6 +21,8 @@ codex mcp add spacelibre_zip -- /opt/spacelibre-zip/spacelibre-zip-mcp --root "$
 
 ## 工具与返回值
 
+创建固实 PNA 可传入 `{"inputs":["资料"],"output":"资料.pna","solid":true}`。此选项只适用于 PNA。省略时各成员单独压缩，固实模式更适合同类小文件。两种模式都支持数字分片。
+
 | 工具 | 请求示例 | 观察结果 |
 | --- | --- | --- |
 | archive_formats | `{"suffix":"zip"}` 或 `{}` | 服务版本、allow_write、格式及写入限制。create 表示引擎能力 |

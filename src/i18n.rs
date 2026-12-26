@@ -52,6 +52,8 @@ strings! {
     AddFolder:"添加文件夹","新增資料夾","Add folder","フォルダーを追加";
     Drop:"拖入文件或文件夹","拖入檔案或資料夾","Drop files or folders here","ファイルやフォルダーをドロップ";
     Level:"压缩级别","壓縮等級","Compression","圧縮レベル";
+    SolidPna:"固实压缩","固實壓縮","Solid compression","ソリッド圧縮";
+    SolidHint:"多个文件共用压缩流，提取单个文件也需展开整个块。","多個檔案共用壓縮流，擷取單一檔案也需展開整個區塊。","Files share a stream. Extracting one file requires decoding the entire block.","ファイルをまとめて圧縮します。個別の展開でもブロック全体の復号が必要です。";
     Store:"仅存储","僅儲存","Store","無圧縮";
     Fast:"快速","快速","Fast","高速";
     Standard:"标准","標準","Normal","標準";

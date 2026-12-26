@@ -71,7 +71,7 @@ pub(super) fn write(
             images::write(out, fmt.kind, entries, paths, p)?
         }
         Kind::Xar => xar::write(out, entries, paths, p)?,
-        Kind::Pna => pna::write(out, entries, paths, p)?,
+        Kind::Pna => pna::write(out, entries, paths, p, false)?,
         Kind::Seven => {
             use sevenz_rust2::{
                 ArchiveEntry, ArchiveWriter, EncoderMethod,

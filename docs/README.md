@@ -14,7 +14,7 @@
 
 | 格式 | 已接入的实现 | 可复查的验证 |
 | --- | --- | --- |
-| PNA | [本项目的 Rust 实现](../src/archive/pna.rs) | [与上游 0.42.0 互读](../tests/pna.rs)。普通文件与目录写入 Deflate，读取 Store、Deflate、Zstandard、XZ。上游 CLI 只用于验证。逐块检查 CRC，拒绝截断、链接和未知关键块 |
+| PNA | [本项目的 Rust 实现](../src/archive/pna.rs) | [与上游 0.42.0 互读](../tests/pna.rs)。普通和固实模式写入 Deflate，读取 Store、Deflate、Zstandard、XZ。上游 CLI 只用于验证。逐块检查 CRC，拒绝截断、链接和未知关键块 |
 | LZOP | [rust-lzo1x](https://github.com/antimatter-studios/rust-lzo1x) | 单段 LZO1X、头及块校验，Linux 使用独立 lzop 命令行互读 |
 | LZF | [lzf-rust](https://github.com/xorgy/lzf-rust) | ZV 流、原始块向量、压缩流回读、截断拒绝。尚未对照 liblzf 命令行 |
 | LZFSE | [lzfse_rust](https://github.com/shampoofactory/lzfse_rust) | 原始块向量、可压缩数据与截断检查。尚未对照 Apple 的命令行 |
@@ -30,7 +30,7 @@
 
 候选表含归档工具、编解码库、实验实现以及同名的非相关项目。GitHub 返回明确 SPDX 标识的条目有 1,413 个，其余为空或 NOASSERTION。检索结果不等同于许可审核、代码安全检查或应用支持。检索工具只读取公开元数据。请根据对应版本的 LICENSE、实现和测试再次评估。
 
-下一步优先核查 PNA 固实模式、ZPAQ、StuffIt 和老式磁盘镜像样本。比如 [omnizip-rs](https://github.com/omnizip/omnizip-rs) 的 omnizip-zpaq 0.21.136 使用自有容器头，当前没有把它作为标准 .zpaq 处理。项目名含 Rust 也可能依赖 C/C++，接入前核对编译特性、传递依赖和源文件。
+下一步优先核查 ZPAQ、StuffIt 和老式磁盘镜像样本。比如 [omnizip-rs](https://github.com/omnizip/omnizip-rs) 的 omnizip-zpaq 0.21.136 使用自有容器头，当前没有把它作为标准 .zpaq 处理。项目名含 Rust 也可能依赖 C/C++，接入前核对编译特性、传递依赖和源文件。
 
 ## 复现
 

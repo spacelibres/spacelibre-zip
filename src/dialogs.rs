@@ -260,6 +260,10 @@ impl Draft {
         if fmt.kind == Kind::Cram {
             ui.label(t(CramLimit));
         }
+        if fmt.kind == Kind::Pna {
+            ui.checkbox(&mut self.solid_pna, t(SolidPna))
+                .on_hover_text(t(SolidHint));
+        }
         if fmt.levels() {
             ui.horizontal(|ui| {
                 ui.label(t(Level));

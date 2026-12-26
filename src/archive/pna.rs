@@ -1,4 +1,4 @@
-//! PNA 0.0 normal entries. Critical chunks are never silently skipped.
+//! PNA 0.0 normal and solid entries. Critical chunks are never silently skipped.
 //! Keep ranges only for the current member. CRC covers the four-byte type
 //! and payload of *each* chunk, independent of the inner codec.
 use super::{extended::Mode, *};
@@ -19,11 +19,11 @@ fn chunk(out: &mut dyn Write, tag: &[u8; 4], data: &[u8]) -> io::Result<()> {
     out.write_all(&hash.finalize().to_be_bytes())
 }
 
-struct DataWriter<'a>(&'a mut dyn Write);
+struct DataWriter<'a>(&'a mut dyn Write, &'static [u8; 4]);
 impl Write for DataWriter<'_> {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
         for section in buf.chunks(64 << 10) {
-            chunk(self.0, b"FDAT", section)?;
+            chunk(self.0, self.1, section)?;
         }
         Ok(buf.len())
     }
@@ -37,34 +37,66 @@ pub(super) fn write(
     entries: &[Entry],
     paths: &[PathBuf],
     p: &Progress,
+    solid: bool,
 ) -> Result<()> {
     let mut out = BufWriter::new(file);
     out.write_all(SIGNATURE)?;
     chunk(&mut out, b"AHED", &[0; 8])?;
+    if solid {
+        chunk(&mut out, b"SHED", &[0, 0, 1, 0, 0])?;
+        let mut z = ZlibEncoder::new(
+            BufWriter::with_capacity(64 << 10, DataWriter(&mut out, b"SDAT")),
+            Compression::default(),
+        );
+        members(&mut z, entries, paths, p, true)?;
+        z.finish()?.flush()?;
+        chunk(&mut out, b"SEND", b"")?;
+    } else {
+        members(&mut out, entries, paths, p, false)?;
+    }
+    chunk(&mut out, b"AEND", b"")?;
+    out.flush()?;
+    Ok(())
+}
+
+fn members(
+    mut out: &mut dyn Write,
+    entries: &[Entry],
+    paths: &[PathBuf],
+    p: &Progress,
+    solid: bool,
+) -> Result<()> {
     for (e, path) in entries.iter().zip(paths) {
         p.check()?;
         if e.name.len() > NAME_LIMIT {
             return Err(Error::Limit);
         }
-        let mut header = vec![0, 0, u8::from(e.dir), u8::from(!e.dir), 0, 0];
+        let mut header = vec![0, 0, u8::from(e.dir), u8::from(!e.dir && !solid), 0, 0];
         header.extend_from_slice(e.name.as_bytes());
         chunk(&mut out, b"FHED", &header)?;
         if !e.dir {
             chunk(&mut out, b"fSIZ", &e.size.to_be_bytes())?;
-            let mut z = ZlibEncoder::new(
-                BufWriter::with_capacity(64 << 10, DataWriter(&mut out)),
-                Compression::default(),
-            );
-            let n = io::copy(&mut pack::input(path, e, p)?, &mut z)?;
-            if n != e.size {
-                return Err(Error::Changed);
+            let mut src = pack::input(path, e, p)?;
+            if solid {
+                let mut raw = BufWriter::with_capacity(64 << 10, DataWriter(out, b"FDAT"));
+                if io::copy(&mut src, &mut raw)? != e.size {
+                    return Err(Error::Changed);
+                }
+                raw.flush()?;
+            } else {
+                let mut z = ZlibEncoder::new(
+                    BufWriter::with_capacity(64 << 10, DataWriter(out, b"FDAT")),
+                    Compression::default(),
+                );
+                let n = io::copy(&mut src, &mut z)?;
+                if n != e.size {
+                    return Err(Error::Changed);
+                }
+                z.finish()?.flush()?;
             }
-            z.finish()?.flush()?;
         }
         chunk(&mut out, b"FEND", b"")?;
     }
-    chunk(&mut out, b"AEND", b"")?;
-    out.flush()?;
     Ok(())
 }
 
@@ -88,7 +120,7 @@ fn next(input: &mut BufReader<File>, p: &Progress) -> Result<Chunk> {
     let mut hash = crc32fast::Hasher::new();
     hash.update(&tag);
     let mut meta = vec![];
-    let capture = matches!(&tag, b"AHED" | b"FHED" | b"fSIZ");
+    let capture = matches!(&tag, b"AHED" | b"FHED" | b"fSIZ" | b"SHED");
     if capture && len > NAME_LIMIT as u64 + 6 {
         return Err(Error::Limit);
     }
@@ -297,6 +329,72 @@ fn member(
     Ok(())
 }
 
+// SDAT expands to an entry sequence without a second archive envelope.
+// A seekable spool permits reusing the normal CRC, name and selection checks.
+fn solid(
+    header: &[u8],
+    input: &mut BufReader<File>,
+    p: &Progress,
+    mode: &mut Mode<'_>,
+    remaining: &mut u64,
+) -> Result<()> {
+    let &[0, 0, method @ (0 | 1 | 2 | 4), 0, _] = header else {
+        return Err(Error::Unsupported);
+    };
+    let mut ranges = vec![];
+    loop {
+        let c = next(input, p)?;
+        match &c.tag {
+            b"SDAT" => {
+                if ranges.len() >= RANGE_LIMIT {
+                    return Err(Error::Limit);
+                }
+                ranges.push((c.offset, c.len));
+            }
+            b"SEND" if c.len == 0 => break,
+            _ if c.tag[0].is_ascii_lowercase() => {}
+            _ => return Err(Error::Unsupported),
+        }
+    }
+    let cursor = input.stream_position()?;
+    let mut reader = decode(
+        method,
+        Data {
+            file: input.get_ref().try_clone()?,
+            ranges: ranges.into_iter(),
+            left: 0,
+        },
+    )?;
+    let mut file = tempfile::tempfile()?;
+    let mut buf = vec![0; 64 << 10];
+    loop {
+        p.check()?;
+        let n = reader.read(&mut buf)?;
+        if n == 0 {
+            break;
+        }
+        *remaining = remaining.checked_sub(n as u64).ok_or(Error::Limit)?;
+        file.write_all(&buf[..n])?;
+    }
+    drop(reader);
+    input.seek(SeekFrom::Start(cursor))?;
+    file.rewind()?;
+    let mut inner = BufReader::with_capacity(64 << 10, file);
+    let mut found = false;
+    while !inner.fill_buf()?.is_empty() {
+        let c = next(&mut inner, p)?;
+        if &c.tag != b"FHED" {
+            return Err(Error::Changed);
+        }
+        member(c.meta, &mut inner, p, mode)?;
+        found = true;
+    }
+    if !found {
+        return Err(Error::Changed);
+    }
+    Ok(())
+}
+
 pub(super) fn visit(file: File, p: &Progress, mode: &mut Mode<'_>) -> Result<()> {
     let mut input = BufReader::with_capacity(64 << 10, file);
     let mut sig = [0; 8];
@@ -308,10 +406,12 @@ pub(super) fn visit(file: File, p: &Progress, mode: &mut Mode<'_>) -> Result<()>
     if &first.tag != b"AHED" || first.meta != [0; 8] {
         return Err(Error::Unsupported);
     }
+    let mut remaining = MAX_BYTES + (512 << 20);
     loop {
         let c = next(&mut input, p)?;
         match &c.tag {
             b"FHED" => member(c.meta, &mut input, p, mode)?,
+            b"SHED" => solid(&c.meta, &mut input, p, mode, &mut remaining)?,
             b"AEND" if c.len == 0 && input.fill_buf()?.is_empty() => return Ok(()),
             b"AEND" => return Err(Error::Changed),
             _ if c.tag[0].is_ascii_lowercase() => {}

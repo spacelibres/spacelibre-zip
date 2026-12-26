@@ -99,6 +99,9 @@ pub struct Create {
     part_bytes: Option<u64>,
     /// With part_bytes, auto uses numbered parts except native RAR and SWM. z01 or zip64 is for ZIP only.
     split: Option<Split>,
+    /// PNA only. Group entries in one Deflate stream. Default false.
+    #[serde(default)]
+    solid: bool,
 }
 
 impl Workspace {
@@ -123,7 +126,7 @@ impl Workspace {
             if f.kind == Kind::Pna {
                 row["profile"] = json!({
                     "version":"0.0", "read":["store","deflate","zstd","xz"],
-                    "write":["deflate"], "solid":false, "native_split":false, "encrypted":false
+                    "write":["deflate"], "solid":true, "native_split":false, "encrypted":false
                 });
             }
             rows.push(row);
@@ -277,7 +280,15 @@ impl Workspace {
             .collect::<Result<Vec<_>>>()?;
         let level = q.level.unwrap_or(6);
         let mut manifest = None;
-        let paths = if let Some(n) = q.part_bytes {
+        let paths = if q.solid {
+            if fmt.kind != Kind::Pna {
+                return Err(fail("invalid_solid_format"));
+            }
+            if q.part_bytes.is_some() {
+                manifest = Some(format!("{}.parts.json", self.relative(&dest)?));
+            }
+            ar::create_solid_pna(&inputs, &dest, q.part_bytes, p)?
+        } else if let Some(n) = q.part_bytes {
             let writer = match mode {
                 Split::Auto => {
                     if !matches!(fmt.kind, Kind::Rar | Kind::Swm) {

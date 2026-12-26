@@ -17,6 +17,8 @@ Use the user's language. Discover the five archive tools on the configured local
 
 ## Format limits
 
+For Amiga LZX, query `archive_formats` with `{"suffix":"lzx"}`. Use Latin-1 paths up to 255 bytes including the trailing slash on directories. Each file is limited to 256 MiB. Level 0 stores. Levels 1, 6 and 9 try quick, normal and maximum compression. Files of 64 bytes or less and files that do not shrink are stored. Merged groups are read-only and limited to 256 MiB packed and unpacked per group. Use numbered slices for splitting. Do not confuse this archive with the Microsoft LZX codec in CAB or WIM.
+
 For ATR, query `archive_formats` with `{"suffix":"atr"}`. Create a non-bootable data disk with up to 64 flat files. Use 8.3 names with uppercase ASCII letters, digits and underscores. Omit level. Default `atr_layout` is `auto` for the smallest fit. Pin `dos20s`, `dos25` or `dos20d` when the target drive requires a specific density. For each layout sum max(1, ceil(file bytes / data_bytes_per_block)) across files and check against the layout's blocks. Never silently rename or change a requested layout. No compression, encryption or file checksums. MyDOS and SpartaDOS writing are unavailable.
 
 For D64, check `archive_formats` with `{"suffix":"d64"}`. Write a 35-track, uncompressed 1541 disk with at most 144 flat files. Require unique stems of 1–16 uppercase ASCII letters, digits, hyphens or internal spaces and lowercase .prg, .seq or .usr. Each file costs at least one block. Round each file size up to whole 254-byte blocks before summing. The total must fit 664 blocks. Omit level. Do not claim payload checksums, preserved REL semantics or copy protection.

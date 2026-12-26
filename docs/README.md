@@ -7,7 +7,7 @@
 | 文件 | 回答的问题 | 本次范围 |
 | --- | --- | --- |
 | [formats.tsv](formats.tsv) | 当前桌面应用能执行哪些操作 | 67 个基础格式、32 个组合，含归档、镜像、单文件流和编码。别名不重复计数 |
-| [codec-sources.tsv](codec-sources.tsv) | 实际使用了哪些压缩、容器和文件系统库 | 45 个 Rust crate，包含不同版本共 52 份源码包。列出项目地址、版本、许可证表达式和 SHA-256 |
+| [codec-sources.tsv](codec-sources.tsv) | 实际使用了哪些压缩、容器和文件系统库 | 46 个 Rust crate，包含不同版本共 53 份源码包。列出项目地址、版本、许可证表达式和 SHA-256 |
 | [github-candidates.tsv](github-candidates.tsv) | 有哪些仓库值得进一步筛选 | GitHub 搜索结果去重后 1,897 个候选，其中主语言为 Rust 的有 1,594 个 |
 
 应用可读写范围以[格式说明](../README.md#格式清单)和[代码注册表](../src/archive/formats.rs)为准。矩阵中的 test 表示可以尝试读完并执行该格式可用的校验。没有校验码的流无法保证发现所有错误。
@@ -54,6 +54,14 @@
 读取普通类型 1 的记录，测试覆盖 PRG 及外部样本中的 SEQ。按原始目录顺序展示，按物理偏移检查重叠及截断。已验证 CONV64 风格镜像中所有记录的结束地址均为 0xC3C6 时按相邻偏移推算长度的情况。这类镜像最后一项缺少可靠长度，无法保证发现截断。T64 本身没有数据校验码。暂不支持原始 TAP 脉冲、附加磁带头或模拟器快照。
 
 运行 `cargo test --release --locked --test t64` 使用 unarc-rs 0.8.1 提取并核对每个字节。运行 `cargo test --release --locked --lib external_archives` 交叉比对该依赖的 `test.t64` 和 `c3c6.t64`，两者数据排列顺序不同。Linux 通过 `cargo test --release --locked --test interoperability t64_programs -- --ignored` 调用 [cbmconvert](https://manpages.debian.org/testing/cbmconvert/cbmconvert.1.en.html) 的 `-N -t` 模式核对 PRG。
+
+### Amiga LZX
+
+[Amiga LZX 实现](../src/archive/lzx.rs)使用 [amiga-lzx 0.1.5](https://github.com/bitplane/amiga-lzx/tree/daf42aeac50a1e4854b9b6cda286b02df309abf5) 的 Rust 匹配器及编码器，许可证标识为 WTFPL。[算法说明](https://github.com/bitplane/amiga-lzx/blob/master/ALGORITHM.md)适用于 Amiga 归档。CAB 和 WIM 使用微软的另一种 LZX 数据流。
+
+写入级别 0 使用模式 0 直接存储。级别 1、6、9 依次使用 Quick、Normal、Max，产生模式 2 的第二类块。每个文件单独编码，每 256 KiB 重新建立匹配索引，跨块保留编码树的差分状态。文件不超过 64 字节或压缩后未缩小时存储。回退时从同一句柄重新读取并复核长度与 CRC。保留目录和空文件，完整路径最长 255 个 Latin-1 字节，目录计入末尾的斜杠。单文件、读取时的单组合并流和每组压缩数据分别限 256 MiB。加密、合并流写入和原生分卷未实现。
+
+`cargo test --locked --release --test lzx` 用 unarc-rs 0.8.1 核对压缩模式、CRC 和还原字节，另测跨块、不易压缩的数据、损坏记录头、内容损坏、首块声明过长、路径、取消和数字分片。`cargo test --locked --release --lib external_archives` 读取 unarc-rs 样本 license.lzx 和 multi.lzx，后者含四个共用数据流的文件，单独提取末项并核对 40,960 字节。样本说明记录了 unlzx 和 unar 的验证。Linux 安装 unar 后，运行 `cargo test --locked --release --test interoperability amiga_lzx -- --ignored` 交叉解码四档输出。
 
 ### ATR
 

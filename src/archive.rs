@@ -11,6 +11,7 @@ mod extended;
 mod floppy;
 mod formats;
 mod images;
+mod lzx;
 mod macbinary;
 mod pack;
 mod pna;

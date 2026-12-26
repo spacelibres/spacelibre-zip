@@ -183,6 +183,15 @@ fn every_writable_suffix_round_trips_over_stdio() {
         json!({"inputs":["note.bin"],"output":"bad.pak"}),
     );
     for level in [0, 1, 6, 9] {
+        let lzx = format!("level{level}.lzx");
+        c.ok(
+            "archive_create",
+            json!({"inputs":["note.bin"],"output":lzx,"level":level}),
+        );
+        assert_eq!(
+            c.ok("archive_test", json!({"archive":lzx}))["read_complete"],
+            true
+        );
         let name = format!("level{level}.arc");
         c.ok(
             "archive_create",
@@ -212,6 +221,9 @@ fn every_writable_suffix_round_trips_over_stdio() {
         ("d64", "write_data_blocks", json!(664)),
         ("atr", "write_layouts", json!(["dos20s", "dos25", "dos20d"])),
         ("atr", "default_layout", json!("auto")),
+        ("lzx", "write", json!([0, 2])),
+        ("lzx", "read_merged", json!(true)),
+        ("lzx", "write_merged", json!(false)),
         ("t64", "compressed", json!(false)),
         ("t64", "write", json!(["prg"])),
         ("t64", "max_write_files", json!(63)),

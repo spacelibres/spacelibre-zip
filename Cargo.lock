@@ -68,6 +68,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "amiga-lzx"
+version = "0.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "45c8c463e82e6edc54373d6bbf1359f4796a4aaffab919e086024ffe8b37916a"
+dependencies = [
+ "bitflags 2.13.2",
+ "thiserror 2.0.24",
+]
+
+[[package]]
 name = "android-activity"
 version = "0.6.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3603,8 +3613,9 @@ dependencies = [
 
 [[package]]
 name = "spacelibre-zip"
-version = "0.1.33"
+version = "0.1.34"
 dependencies = [
+ "amiga-lzx",
  "ar",
  "atlas-cramfs",
  "atlas-fs-core",

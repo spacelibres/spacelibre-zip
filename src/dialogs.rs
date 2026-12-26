@@ -257,6 +257,9 @@ impl Draft {
         if fmt.kind == Kind::Arj {
             ui.label(t(Latin));
         }
+        if fmt.kind == Kind::Lzx {
+            ui.label(t(AmigaLzx));
+        }
         if fmt.kind == Kind::Cram {
             ui.label(t(CramLimit));
         }

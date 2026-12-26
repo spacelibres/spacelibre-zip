@@ -27,7 +27,7 @@ RPM	rpm	package	yes	yes	yes	no	-
 ARC	arc	archive	yes	yes	yes	yes	001
 ZOO	zoo	archive	yes	yes	yes	yes	001
 ACE	ace	legacy	yes	yes	yes	no	-
-Amiga LZX	lzx	legacy	yes	yes	yes	no	-
+Amiga LZX	lzx	archive	yes	yes	yes	yes	001
 HA	ha	legacy	yes	yes	yes	no	-
 DOS JAR	j	legacy	yes	yes	yes	no	-
 UC2	uc2	legacy	yes	yes	yes	no	-

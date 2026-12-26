@@ -223,7 +223,7 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 85);
+    assert_eq!(count, 86);
     assert_eq!(FORMATS.len(), 99);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
@@ -271,6 +271,7 @@ fn external_archives() {
         "jar/license_m1.j",
         "lynx/bare.lnx",
         "lzx/license.lzx",
+        "lzx/multi.lzx",
         "pi9/MAGGIE.PI9",
         "qqq/license.sq",
         "qqq/license.sq2",
@@ -318,6 +319,33 @@ fn external_archives() {
             .unwrap();
             for e in cat.entries.iter().filter(|e| !e.dir) {
                 assert_eq!(fs::metadata(dest.join(&e.name))?.len(), e.size);
+            }
+            if file == "lzx/multi.lzx" {
+                assert_eq!(cat.entries.len(), 8);
+                assert!(dest.join("docs").is_dir());
+                assert_eq!(
+                    fs::read(dest.join("docs/LICENSE"))?,
+                    fs::read(fixtures.parent().unwrap().join("LICENSE"))?
+                );
+                let binary = (0u8..=255).cycle().take(40960).collect::<Vec<_>>();
+                assert_eq!(fs::read(dest.join("docs/binary.dat"))?, binary);
+                assert_eq!(
+                    fs::read(dest.join("café.txt"))?,
+                    b"Latin-1 name\n".repeat(20)
+                );
+                assert_eq!(fs::metadata(dest.join("docs/empty"))?.len(), 0);
+                let selection = ["docs/binary.dat".to_string()].into();
+                let selected = unpack(
+                    &path,
+                    &cat,
+                    "",
+                    &selection,
+                    Some(root.path()),
+                    &Progress::default(),
+                )?
+                .unwrap();
+                assert_eq!(fs::read(selected.join("docs/binary.dat"))?, binary);
+                assert!(!selected.join("docs/words.txt").exists());
             }
             if file.starts_with("atr/") {
                 let layout = match file {
@@ -420,7 +448,7 @@ fn nested_and_encrypted_archives() {
         let password = if f.password() { "sample" } else { "" };
         let run = || -> Result<()> {
             let path = root.path().join(format!("test.{}", f.suffix));
-            let (input, name) = if matches!(f.kind, Kind::Arj | Kind::Sit) {
+            let (input, name) = if matches!(f.kind, Kind::Arj | Kind::Sit | Kind::Lzx) {
                 assert!(matches!(
                     create(
                         std::slice::from_ref(&input),

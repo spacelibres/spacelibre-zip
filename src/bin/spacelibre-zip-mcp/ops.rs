@@ -121,7 +121,7 @@ pub struct Create {
     inputs: Vec<String>,
     /// Relative logical output name with a canonical suffix, e.g. photos.zip.
     output: String,
-    /// ZIP, 7Z, RAR, ARC, ZOO or TD0. 0 store, 1 fast, 6 normal, 9 best (TeleDisk 2.x LZHUF for TD0).
+    /// ZIP, 7Z, RAR, ARC, ZOO, Amiga LZX or TD0. 0 store, 1 fast, 6 normal, 9 best (TeleDisk 2.x LZHUF for TD0).
     level: Option<i64>,
     /// Omit for one archive. Minimum 4096 bytes, 65536 for z01 and zip64.
     part_bytes: Option<u64>,
@@ -158,6 +158,13 @@ impl Workspace {
                 "name":f.label, "suffix":f.suffix, "create":f.writable(),
                 "single_file":f.single(), "levels":f.levels(), "split":modes
             });
+            if f.kind == Kind::Lzx {
+                row["profile"] = json!({"read":[0,2],"write":[0,2],"read_merged":true,"write_merged":false,
+                    "write_names":"Latin-1 paths with / separators, directory paths include trailing /",
+                    "max_path_bytes":255,"max_entry_bytes":256<<20,"max_read_group_bytes":256<<20,
+                    "max_packed_group_bytes":256<<20,"checksum":"CRC-32","encrypted":false,
+                    "levels":{"0":[0],"1":[0,2],"6":[0,2],"9":[0,2]},"default_level":6});
+            }
             if f.kind == Kind::Atr {
                 row["profile"] = json!({"flat_files_only":true,"max_write_files":64,
                     "write_names":"uppercase ASCII 8.3 letters, digits or underscore",

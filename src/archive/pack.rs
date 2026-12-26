@@ -10,6 +10,17 @@ pub(super) struct Input<'a> {
     left: u64,
     progress: &'a Progress,
 }
+impl Input<'_> {
+    // Retry an incompressible member without resolving its path again or
+    // charging its size twice. Only a complete first pass may retry.
+    pub(super) fn retry_stored(&mut self) -> Result<&mut File> {
+        if self.left != 0 {
+            return Err(Error::Changed);
+        }
+        io::Seek::rewind(&mut self.file)?;
+        Ok(&mut self.file)
+    }
+}
 impl Read for Input<'_> {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         if self.progress.cancel.load(Relaxed) {
@@ -76,6 +87,7 @@ pub(super) fn write(
         Kind::Sq => sq::write(out, &entries[0], &paths[0], p)?,
         Kind::T64 => t64::write(out, entries, paths, p)?,
         Kind::D64 => d64::write(out, entries, paths, p)?,
+        Kind::Lzx => lzx::write(out, entries, paths, level, p)?,
         Kind::Pna => pna::write(out, entries, paths, p, false)?,
         Kind::Sit => sit::write(out, entries, paths, p)?,
         Kind::MacBinary => macbinary::write(out, &entries[0], &paths[0], p)?,

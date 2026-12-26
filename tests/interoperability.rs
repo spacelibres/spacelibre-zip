@@ -15,6 +15,36 @@ fn run(cmd: &mut Command) {
 }
 
 #[test]
+#[ignore = "requires unar"]
+fn amiga_lzx_stored_and_compressed() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    let dir = root.join("docs");
+    fs::create_dir(&dir).unwrap();
+    let bytes = b"SpaceLibre ZIP Amiga LZX test\n".repeat(40000);
+    fs::write(dir.join("first.txt"), &bytes).unwrap();
+    fs::write(dir.join("small.txt"), b"small").unwrap();
+    fs::write(dir.join("empty"), []).unwrap();
+    for level in [0, 1, 6, 9] {
+        let path = root.join(format!("archive{level}.lzx"));
+        create(
+            std::slice::from_ref(&dir),
+            &path,
+            level,
+            "",
+            &Progress::default(),
+        )
+        .unwrap();
+        let out = root.join(format!("read{level}"));
+        fs::create_dir(&out).unwrap();
+        run(Command::new("unar").args(["-D", "-o"]).arg(&out).arg(&path));
+        assert!(fs::read(out.join("docs/first.txt")).unwrap() == bytes);
+        assert_eq!(fs::read(out.join("docs/small.txt")).unwrap(), b"small");
+        assert_eq!(fs::metadata(out.join("docs/empty")).unwrap().len(), 0);
+    }
+}
+
+#[test]
 #[ignore = "requires mtools and unar"]
 fn classic_formats() {
     let tmp = tempfile::tempdir().unwrap();

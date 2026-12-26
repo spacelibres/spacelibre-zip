@@ -18,6 +18,7 @@ pub enum Kind {
     T64,
     D64,
     Atr,
+    Lzx,
     Wim,
     Swm,
     Esd,
@@ -90,7 +91,7 @@ impl Format {
     pub fn levels(self) -> bool {
         matches!(
             self.kind,
-            Kind::Zip | Kind::Seven | Kind::Rar | Kind::Td0 | Kind::Arc | Kind::Zoo
+            Kind::Zip | Kind::Seven | Kind::Rar | Kind::Td0 | Kind::Arc | Kind::Zoo | Kind::Lzx
         )
     }
     pub fn matches(self, path: &Path) -> bool {
@@ -143,7 +144,7 @@ formats! {
     Arc "arc" "ARC",
     Zoo "zoo" "ZOO",
     Legacy "ace" "ACE",
-    Legacy "lzx" "Amiga LZX",
+    Lzx "lzx" "Amiga LZX",
     Legacy "ha" "HA",
     Legacy "j" "DOS JAR",
     Legacy "uc2" "UC2",
@@ -371,6 +372,7 @@ pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<For
         (b"EXTENDED CPC DSK File\r\nDisk-Info\r\n", "edsk"),
         (b"MV - CPCEMU Disk-File\r\nDisk-Info\r\n", "edsk"),
         (b"MSCF", "cab"),
+        (b"LZX", "lzx"),
         (b"C64S tape image file", "t64"),
         (b"C64 tape image file", "t64"),
         (b"\x96\x02", "atr"),

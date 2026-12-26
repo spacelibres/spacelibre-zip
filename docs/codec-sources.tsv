@@ -1,4 +1,5 @@
 crate	version	repository	license	sha256
+amiga-lzx	0.1.5	https://github.com/bitplane/amiga-lzx	WTFPL	45c8c463e82e6edc54373d6bbf1359f4796a4aaffab919e086024ffe8b37916a
 ar	0.9.0	https://github.com/mdsteele/rust-ar	MIT	d67af77d68a931ecd5cbd8a3b5987d63a1d1d1278f7f6a60ae33db485cdebb69
 atlas-cramfs	26.2.0-a	https://github.com/05Narwhal/atlas-cramfs	MIT OR Apache-2.0	cf2cfb2cc4414222157472db9304c9dc39cc994ef40b68341eca5012c5241776
 atlas-fs-core	26.2.0-a	https://github.com/05Narwhal/atlas-fs-core	MIT OR Apache-2.0	11c4df6e452894058f1585741f21b1818ab4d85c753b4cbb598740b0a85e729b

@@ -3170,7 +3170,7 @@ checksum = "199905e6153d6405f9728fe44daace35f8f837bbf830bb6e85fbd5828709a886"
 
 [[package]]
 name = "spacelibre-zip"
-version = "0.1.8"
+version = "0.1.9"
 dependencies = [
  "ar",
  "atlas-cramfs",

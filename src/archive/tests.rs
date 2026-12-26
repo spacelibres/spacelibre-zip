@@ -801,3 +801,41 @@ fn native_image_integrity() {
     assert!(unpack(&esd, &cat, "", &HashSet::new(), Some(base), &p).is_err());
     assert!(!base.join("image").exists());
 }
+#[test]
+fn zip_workers_preserve_selection_and_cleanup() {
+    let dir = tempfile::tempdir().unwrap();
+    let base = dir.path();
+    let input = base.join("tree");
+    fs::create_dir(&input).unwrap();
+    let data = random_bytes(350_002);
+    for n in 0..8 {
+        let bytes = if n % 2 == 0 {
+            data.clone()
+        } else {
+            vec![n; 350_002]
+        };
+        fs::write(input.join(n.to_string()), bytes).unwrap();
+    }
+    let p = Progress::default();
+    let dest = base.join("threads.zip");
+    create(std::slice::from_ref(&input), &dest, 6, "", &p).unwrap();
+    let cat = inspect(&dest, "", &p).unwrap();
+    let selected = HashSet::from([
+        "tree/0".into(),
+        "tree/2".into(),
+        "tree/4".into(),
+        "tree/7".into(),
+    ]);
+    let out = unpack(&dest, &cat, "", &selected, Some(base), &p)
+        .unwrap()
+        .unwrap();
+    assert!(!out.join("tree/1").exists());
+    assert!(fs::read(out.join("tree/0")).unwrap() == data);
+    assert!(fs::read(out.join("tree/7")).unwrap() == vec![7; 350_002]);
+    let mut bytes = fs::read(&dest).unwrap();
+    let pos = bytes.windows(32).position(|s| s == &data[..32]).unwrap();
+    bytes[pos] ^= 1;
+    fs::write(&dest, bytes).unwrap();
+    assert!(unpack(&dest, &cat, "", &Default::default(), Some(base), &p).is_err());
+    assert!(!base.join("threads (1)").exists());
+}

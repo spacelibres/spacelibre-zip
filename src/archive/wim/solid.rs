@@ -1,7 +1,7 @@
 //! WIM 0x0e00 solid runs. A solid resource uses a table of sizes, while
 //! ordinary (including metadata) resources use offsets excluding chunk zero.
 use super::{variants::*, *};
-use ms_compress::lzms::{decompress_lzms, encode::compress_lzms};
+use ms_compress::lzms::{decompress_lzms, encode::LzmsCompressor};
 const MAGIC: u64 = 1 << 32;
 const BLOCK: usize = 1 << 20;
 pub(super) fn stage(f: &mut File, t: &Tree<'_>, i: usize, p: &Progress) -> Result<Resource> {
@@ -39,14 +39,15 @@ pub(super) fn encode(out: &mut File, mut raw: File, p: &Progress) -> Result<Opti
     out.write_all(&3u32.to_le_bytes())?;
     let count = total.div_ceil(BLOCK as u64);
     out.seek(SeekFrom::Current((count * 4) as i64))?;
-    let mut buf = vec![0; BLOCK];
+    let mut buf = vec![0; BLOCK.min(total as usize)];
+    let mut encoder = LzmsCompressor::new(buf.len().max(4)).map_err(other)?;
     let mut sizes = Vec::with_capacity(count as usize * 4);
     for i in 0..count {
         p.check()?;
         let n = (total - i * BLOCK as u64).min(BLOCK as u64) as usize;
         raw.read_exact(&mut buf[..n])?;
-        let packed = compress_lzms(&buf[..n], n - 1).map_err(other)?;
-        let bytes = packed.as_deref().unwrap_or(&buf[..n]);
+        let packed = encoder.compress(&buf[..n], n - 1).map_err(other)?;
+        let bytes = packed.unwrap_or(&buf[..n]);
         sizes.extend_from_slice(&(bytes.len() as u32).to_le_bytes());
         out.write_all(bytes)?;
     }

@@ -66,6 +66,14 @@ cargo run --release --locked -- example.zip
 
 构建结果在 `target/release/spacelibre-zip`，Windows 文件名以 `.exe` 结尾。也可以从 [Desktop 工作流](https://github.com/spacelibres/spacelibre-zip/actions/workflows/desktop.yml)下载成功构建的二进制产物。Unix 平台解包后如有需要，执行 `chmod +x spacelibre-zip`。构建产物未经代码签名。
 
+## ZIP 性能
+
+[Windows 同机测试与逐轮数据](benchmarks/README.md)覆盖 32 MiB 和 256 MiB 文本及混合样本。测试程序独立于桌面应用。
+
+- 普通 ZIP 使用最多 6 个工作线程，按输入顺序写入。仅并行缓冲 64 KiB 至 4 MiB 的未加密单文件，较大文件走流式路径。多文件解压共享归档句柄，独立解码并校验。
+- 快速和标准模式会抽样探测文件头部、中部、尾部的可压缩性。样本均无收益时直接存储该文件，部分容易压缩的文件在标准模式下使用更高压缩级别。抽样可能错过其他位置可压缩的内容。
+- 运行 `cargo test --release --test zip64 -- --include-ignored` 可以额外验证 4 GiB 以上的 ZIP64 分卷。该测试需要 7z 和充足的临时磁盘空间。
+
 ## 实现与限制
 
 - [引擎](src/archive.rs)统一管理路径、配额、进度和输出。ZIP、7Z、RAR 由 zip、sevenz-rust2、rars 处理，其他格式使用 stuffr、tar、cpio、ar、cab、libmkiso、unarc-rs 和项目内的 Rust 代码。

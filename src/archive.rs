@@ -6,6 +6,7 @@ mod pack;
 mod volumes;
 mod volumes_zip;
 mod wim;
+mod zip_io;
 pub use volumes::same_set;
 mod xar;
 pub use formats::{FORMATS, Format, Kind, extensions, format, stem, supported};
@@ -488,7 +489,7 @@ fn create_inner(
         return Ok(paths?);
     }
     let outcome = if fmt.kind == Kind::Zip {
-        write_zip(
+        zip_io::write(
             tmp.as_file_mut(),
             &entries,
             &paths,
@@ -532,49 +533,6 @@ fn create_inner(
     Ok(vec![dest.to_path_buf()])
 }
 
-fn write_zip(
-    output: &mut File,
-    entries: &[Entry],
-    paths: &[PathBuf],
-    level: i64,
-    password: &str,
-    progress: &Progress,
-) -> Result<()> {
-    let mut zip = ZipWriter::new(output);
-    for (entry, path) in entries.iter().zip(paths) {
-        progress.check()?;
-        let mut opt = SimpleFileOptions::default().large_file(entry.size >= 0xffff_ffff);
-        if let Ok(stamp) = path.metadata()?.modified() {
-            let date = time::OffsetDateTime::from(stamp);
-            if let Ok(dt) =
-                zip::DateTime::try_from(time::PrimitiveDateTime::new(date.date(), date.time()))
-            {
-                opt = opt.last_modified_time(dt);
-            }
-        }
-        if entry.dir {
-            zip.add_directory(&entry.name, opt)?;
-            continue;
-        }
-        if level == 0 {
-            opt = opt.compression_method(zip::CompressionMethod::Stored);
-        } else {
-            opt = opt
-                .compression_method(zip::CompressionMethod::Deflated)
-                .compression_level(Some(level));
-        }
-        let opt = if password.is_empty() {
-            opt
-        } else {
-            opt.with_aes_encryption(zip::AesMode::Aes256, password)
-        };
-        zip.start_file(&entry.name, opt)?;
-        progress.copy(&mut File::open(path)?, &mut zip, entry.size)?;
-    }
-    zip.finish()?;
-    Ok(())
-}
-
 pub fn selected(name: &str, selection: &HashSet<String>) -> bool {
     selection.is_empty()
         || selection.contains(name)
@@ -605,6 +563,9 @@ pub fn unpack(
     progress
         .total
         .store(pending.values().map(|e| e.size).sum(), Relaxed);
+    let parallel_zip = pending.len() > 1
+        && !pending.values().any(|e| e.encrypted)
+        && progress.total.load(Relaxed) >= 1 << 20;
     let mut take = |raw: &str, dir: bool, src: &mut dyn Read| -> Result<()> {
         progress.check()?;
         let raw = if dir {
@@ -640,6 +601,15 @@ pub fn unpack(
     let path = logical.as_path();
     let fmt = formats::detect(path, &mut file)?;
     match fmt.kind {
+        Kind::Zip if parallel_zip => {
+            zip_io::extract(
+                file,
+                &mut pending,
+                selection,
+                temp.as_ref().map(|t| t.path()),
+                progress,
+            )?;
+        }
         Kind::Zip => {
             let mut zip = ZipArchive::new(BufReader::new(file))?;
             for i in 0..zip.len() {

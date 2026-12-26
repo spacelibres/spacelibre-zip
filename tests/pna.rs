@@ -2,6 +2,51 @@ use spacelibre_zip::archive::{Progress, create, inspect, unpack};
 use std::{fs, path::Path, process::Command};
 
 #[test]
+fn validate_volume_chain() {
+    use spacelibre_zip::archive::{create_split_pna, same_set};
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    let src = root.join("file.bin");
+    let mut data = vec![0; 74001];
+    getrandom::fill(&mut data).unwrap();
+    fs::write(&src, &data).unwrap();
+    let p = Progress::default();
+    for solid in [false, true] {
+        let output = root.join(format!("native.{solid}.pna"));
+        let make = || create_split_pna(std::slice::from_ref(&src), &output, 4096, solid, &p);
+        let paths = make().unwrap();
+        assert!(paths.len() > 10 && same_set(&paths));
+        assert!(
+            paths
+                .iter()
+                .all(|path| path.metadata().unwrap().len() <= 4096)
+        );
+        assert!(make().is_err());
+        let cat = inspect(&paths[7], "", &p).unwrap();
+        assert_eq!(cat.volumes, paths.len());
+        let out = unpack(
+            paths.last().unwrap(),
+            &cat,
+            "",
+            &Default::default(),
+            Some(root),
+            &p,
+        )
+        .unwrap()
+        .unwrap();
+        assert!(fs::read(out.join("file.bin")).unwrap() == data);
+        let mut original = fs::read(&paths[2]).unwrap();
+        fs::copy(&paths[1], &paths[2]).unwrap();
+        assert!(inspect(&paths[0], "", &p).is_err());
+        original[64] ^= 1;
+        fs::write(&paths[2], original).unwrap();
+        assert!(inspect(&paths[0], "", &p).is_err());
+        fs::remove_file(&paths[2]).unwrap();
+        assert!(inspect(&paths[0], "", &p).is_err());
+    }
+}
+
+#[test]
 fn solid_reuses_history_and_rejects_corruption() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path();
@@ -80,6 +125,51 @@ fn pna_exchange() {
         &p,
     )
     .unwrap();
+    for solid in [false, true] {
+        let name = format!("native{solid}");
+        let output = root.join(format!("{name}.pna"));
+        let paths = spacelibre_zip::archive::create_split_pna(
+            std::slice::from_ref(&dir),
+            &output,
+            16384,
+            solid,
+            &p,
+        )
+        .unwrap();
+        assert!(paths.len() > 2);
+        run(&[
+            "extract",
+            "--file",
+            &format!("{name}.part1.pna"),
+            "--out-dir",
+            &name,
+        ]);
+        check(&root.join(&name));
+        let foreign = format!("other{solid}");
+        let file = format!("{foreign}.pna");
+        let mut args = vec![
+            "create",
+            "--file",
+            &file,
+            "--split",
+            "16384",
+            "--deflate",
+            "-r",
+            "资料",
+        ];
+        if solid {
+            args.insert(1, "--solid");
+        }
+        run(&args);
+        let path = root.join(format!("{foreign}.part2.pna"));
+        let cat = inspect(&path, "", &p).unwrap();
+        assert!(cat.volumes > 2);
+        check(
+            &unpack(&path, &cat, "", &Default::default(), Some(root), &p)
+                .unwrap()
+                .unwrap(),
+        );
+    }
     spacelibre_zip::archive::create_solid_pna(&[dir], &root.join("ours-solid.pna"), None, &p)
         .unwrap();
     run(&[

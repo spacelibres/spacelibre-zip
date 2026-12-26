@@ -308,6 +308,10 @@ impl Draft {
                         ui.selectable_value(&mut self.zip_layout, 2, "ZIP64")
                             .on_hover_text(t(Force64));
                     }
+                    Kind::Pna => {
+                        ui.selectable_value(&mut self.native_pna, false, ".pna.001");
+                        ui.selectable_value(&mut self.native_pna, true, ".part1.pna");
+                    }
                     Kind::Swm => {
                         ui.weak(".swm · 2.swm");
                     }

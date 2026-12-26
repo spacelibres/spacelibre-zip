@@ -78,6 +78,7 @@ struct Draft {
     volume_mib: u64,
     zip_layout: u8,
     solid_pna: bool,
+    native_pna: bool,
     paths: Vec<PathBuf>,
     level: usize,
     encrypt: bool,
@@ -263,7 +264,21 @@ impl App {
                     Action::Create(d, path) => {
                         password = if d.encrypt { d.password } else { String::new() };
                         let level = [0, 1, 6, 9][d.level];
-                        let created = if d.solid_pna
+                        let created = if d.split
+                            && d.native_pna
+                            && archive::FORMATS[d.format].kind == archive::Kind::Pna
+                        {
+                            archive::create_split_pna(
+                                &d.paths,
+                                &path,
+                                d.volume_mib << 20,
+                                d.solid_pna,
+                                &p,
+                            )?
+                            .into_iter()
+                            .next()
+                            .ok_or(Error::Changed)?
+                        } else if d.solid_pna
                             && archive::FORMATS[d.format].kind == archive::Kind::Pna
                         {
                             archive::create_solid_pna(

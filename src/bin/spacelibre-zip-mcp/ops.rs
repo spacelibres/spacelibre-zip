@@ -83,6 +83,7 @@ pub struct Extract {
 #[serde(rename_all = "snake_case")]
 enum Split {
     Auto,
+    Pna,
     Z01,
     Zip64,
 }
@@ -98,7 +99,7 @@ pub struct Create {
     level: Option<i64>,
     /// Omit for one archive. Minimum 4096 bytes, 65536 for z01 and zip64.
     part_bytes: Option<u64>,
-    /// With part_bytes, auto uses numbered parts except native RAR and SWM. z01 or zip64 is for ZIP only.
+    /// With part_bytes, auto uses numbered parts except native RAR and SWM. Use pna for native .part1.pna, z01 or zip64 for ZIP only.
     split: Option<Split>,
     /// PNA only. Group entries in one Deflate stream. Default false.
     #[serde(default)]
@@ -118,6 +119,7 @@ impl Workspace {
             let modes: &[&str] = match f.kind {
                 _ if !f.writable() => &[],
                 Kind::Zip => &["auto", "z01", "zip64"],
+                Kind::Pna => &["auto", "pna"],
                 _ => &["auto"],
             };
             let mut row = json!({
@@ -127,7 +129,7 @@ impl Workspace {
             if f.kind == Kind::Pna {
                 row["profile"] = json!({
                     "version":"0.0", "read":["store","deflate","zstd","xz"],
-                    "write":["deflate"], "solid":true, "native_split":false, "encrypted":false
+                    "write":["deflate"], "solid":true, "native_split":true, "encrypted":false
                 });
             }
             if f.kind == Kind::Zpaq {
@@ -285,7 +287,8 @@ impl Workspace {
         }
         let mode = q.split.unwrap_or(Split::Auto);
         if q.split.is_some() && q.part_bytes.is_none()
-            || !matches!(mode, Split::Auto) && fmt.kind != Kind::Zip
+            || matches!(mode, Split::Z01 | Split::Zip64) && fmt.kind != Kind::Zip
+            || matches!(mode, Split::Pna) && fmt.kind != Kind::Pna
         {
             return Err(fail("invalid_split"));
         }
@@ -296,7 +299,9 @@ impl Workspace {
             .collect::<Result<Vec<_>>>()?;
         let level = q.level.unwrap_or(6);
         let mut manifest = None;
-        let paths = if q.solid {
+        let paths = if let (Split::Pna, Some(n)) = (mode, q.part_bytes) {
+            ar::create_split_pna(&inputs, &dest, n, q.solid, p)?
+        } else if q.solid {
             if fmt.kind != Kind::Pna {
                 return Err(fail("invalid_solid_format"));
             }
@@ -314,6 +319,7 @@ impl Workspace {
                 }
                 Split::Z01 => ar::create_split_zip,
                 Split::Zip64 => ar::create_split_zip64,
+                Split::Pna => return Err(fail("invalid_split")),
             };
             writer(&inputs, &dest, level, "", n, p)?
         } else {

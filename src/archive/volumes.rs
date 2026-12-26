@@ -40,6 +40,9 @@ pub(super) fn rar_path(path: &Path) -> bool {
     })
 }
 pub(super) fn logical_name(path: &Path) -> Option<PathBuf> {
+    if let Some((base, _)) = pna::parts::base(path) {
+        return Some(base);
+    }
     if format(path).is_some_and(|f| f.kind == Kind::Swm) {
         return wim::first(path).ok();
     }
@@ -179,6 +182,9 @@ pub(super) fn publish(
 }
 
 pub(super) fn open(path: &Path, p: &Progress) -> Result<(File, PathBuf, usize)> {
+    if let Some((base, n)) = pna::parts::base(path) {
+        return pna::parts::join(base, n, p);
+    }
     if format(path).is_some_and(|f| f.kind == Kind::Swm) {
         return wim::join(path, p);
     }

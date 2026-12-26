@@ -61,7 +61,7 @@ ZPAQ 目前支持流式归档中的无模型存储和指定的单 CM 上下文�
 - LZOP 处理无滤镜的单段 LZO1X 文件，拒绝扩展字段。LZF 使用 ZV 分块格式，LZFSE 使用标准流。Bzip3 使用命令行的 BZ3v1 流格式，创建块大小 1 MiB，读取限 32 MiB 块。无校验和的格式无法保证发现所有内容损坏。
 - TGZ、TXZ、CBR、CBZ、LHA 等别名不重复计数。JAR、WAR、EAR、APK、DOCX、EPUB、WHL 等按 ZIP 读取，DEB 读取 AR 外层，采用 XAR 的 macOS PKG/MPKG 可提取外层成员。只处理内含文件，不安装软件、不运行包内脚本、不校验包签名。详见[格式注册表](src/archive/formats.rs)。
 - RAR 写入使用 RAR 5，支持单卷和分卷。AR 只接受文件，CAB 使用 MSZIP 写入且不保留空目录，LZH 写入使用 LH5，ARJ 仅存储且写入名称限定为 Latin-1。UU、XX 只处理传统单段编码。ISO 和 UDF 为数据镜像，需有足够的临时磁盘空间。
-- PNA 0.0 支持普通与固实归档中的文件和目录，写入 Deflate，读取 Store、Deflate、Zstandard 和 XZ。逐块验证 CRC32。支持通用数字分片，不支持 PNA 原生跨卷、加密、符号链接或硬链接。固实块会暂存到临时磁盘，展开的块合计上限为 64 GiB 加 512 MiB。条目名最多 64 KiB，单条目最多 1,048,576 个数据块。
+- PNA 0.0 支持普通与固实归档中的文件和目录，写入 Deflate，读取 Store、Deflate、Zstandard 和 XZ。逐块验证 CRC32。支持通用数字分片和原生 `.part1.pna`、`.part2.pna` 分卷，可从任一卷打开。原生分卷按块校验 CRC32 和卷序号，最多 10,000 卷。不支持加密、符号链接或硬链接。固实块会暂存到临时磁盘，展开的块合计上限为 64 GiB 加 512 MiB。条目名最多 64 KiB，单条目最多 1,048,576 个数据块。
 - WIM 写入单映像，支持 XPRESS 压缩与重复文件数据去重。可读取常规非固实 WIM，包含多映像和 LZX 压缩。仅处理文件和目录，不恢复 ACL、备用数据流或系统启动设置。支持原生 SWM 和未加密的 LZMS 固实 ESD。ESD 写入使用 1 MiB 固实块，抽取时会暂存展开后的数据。SWM 采用标准连续命名，读取时需要全部分卷。
 - SquashFS 4 写入使用 Gzip，读取支持 Gzip、XZ、LZMA、LZ4、LZO、Zstandard。CramFS 写入使用 4 KiB 块和 zlib，每个文件小于 16 MiB，文件名最长 252 字节，镜像最大 256 MiB。带版本 2 文件系统标识的 CramFS 会核对 CRC。
 - [XAR](src/archive/xar.rs) 写入采用 zlib 压缩，读取支持无压缩、zlib、Bzip2、LZMA 和 XZ 成员。创建限制为 40,000 项，目录表最大 32 MiB。XAR 写入需要临时空间存放压缩数据。

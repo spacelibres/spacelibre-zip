@@ -344,6 +344,23 @@ pub fn create(
     create_inner(inputs, dest, level, password, None, false, progress).map(|_| ())
 }
 
+/// Write an ordered .part1.pna, .part2.pna, ... set with native PNA framing.
+pub fn create_split_pna(
+    inputs: &[PathBuf],
+    dest: &Path,
+    part_bytes: u64,
+    solid: bool,
+    p: &Progress,
+) -> Result<Vec<PathBuf>> {
+    if !format(dest).is_some_and(|f| f.kind == Kind::Pna) || pna::parts::base(dest).is_some() {
+        return Err(Error::Unsupported);
+    }
+    if !(4096..=MAX_BYTES).contains(&part_bytes) {
+        return Err(Error::Limit);
+    }
+    create_inner(inputs, dest, 6, "", Some(Split::Pna(part_bytes)), solid, p)
+}
+
 /// One PNA solid block, optionally split into numbered slices.
 pub fn create_solid_pna(
     inputs: &[PathBuf],
@@ -443,6 +460,7 @@ pub fn create_split_zip64(
 }
 #[derive(Clone, Copy)]
 enum Split {
+    Pna(u64),
     Parts(u64),
     Zip(u64, bool),
 }
@@ -560,6 +578,9 @@ fn create_inner(
         return wim::split(tmp.as_file_mut(), dest, limit, progress);
     }
     match part_bytes {
+        Some(Split::Pna(bytes)) => {
+            return pna::parts::split(tmp.as_file_mut(), dest, bytes, progress);
+        }
         Some(Split::Zip(bytes, force)) => {
             return volumes_zip::split(tmp, dest, bytes, progress, force);
         }

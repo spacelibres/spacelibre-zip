@@ -113,6 +113,15 @@ fn every_writable_suffix_round_trips_over_stdio() {
     assert_eq!(pna["formats"].as_array().unwrap().len(), 1);
     assert_eq!(pna["formats"][0]["profile"]["write"], json!(["deflate"]));
     assert_eq!(pna["formats"][0]["profile"]["solid"], true);
+    assert_eq!(pna["formats"][0]["profile"]["native_split"], true);
+    let created=c.ok("archive_create",json!({"inputs":["note.bin"],"output":"native.pna","part_bytes":4096,"split":"pna","solid":true}));
+    assert_eq!(created["open_path"], "native.part1.pna");
+    assert!(created["manifest"].is_null());
+    c.ok("archive_test", json!({"archive":"native.part1.pna"}));
+    c.denied(
+        "archive_create",
+        json!({"inputs":["note.bin"],"output":"bad.zip","part_bytes":4096,"split":"pna"}),
+    );
     for (suffix, key, value) in [
         ("msa", "write_image_bytes", json!(737280)),
         ("imd", "write_image_bytes", json!(1474560)),

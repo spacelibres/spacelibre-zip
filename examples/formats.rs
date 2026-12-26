@@ -29,6 +29,7 @@ fn main() {
                 "yes",
                 match format.kind {
                     Kind::Zip => "001,z01,ZIP64",
+                    Kind::Pna => "001,partN.pna",
                     Kind::Swm => "swm",
                     Kind::Rar => "partNN.rar",
                     _ => "001",

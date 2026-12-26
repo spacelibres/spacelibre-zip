@@ -20,7 +20,7 @@
 
 | 格式 | 已接入的实现 | 可复查的验证 |
 | --- | --- | --- |
-| PNA | [本项目的 Rust 实现](../src/archive/pna.rs) | [与上游 0.42.0 互读](../tests/pna.rs)。普通和固实模式写入 Deflate，读取 Store、Deflate、Zstandard、XZ。上游 CLI 只用于验证。逐块检查 CRC，拒绝截断、链接和未知关键块 |
+| PNA | [本项目的 Rust 实现](../src/archive/pna.rs) | [与上游 0.42.0 互读](../tests/pna.rs)。普通和固实模式均验证原生分卷双向互读。写入 Deflate，读取 Store、Deflate、Zstandard、XZ。上游 CLI 只用于验证。逐块检查 CRC，拒绝截断、链接和未知关键块 |
 | LZOP | [rust-lzo1x](https://github.com/antimatter-studios/rust-lzo1x) | 单段 LZO1X、头及块校验，Linux 使用独立 lzop 命令行互读 |
 | LZF | [lzf-rust](https://github.com/xorgy/lzf-rust) | ZV 流、原始块向量、压缩流回读、截断拒绝。尚未对照 liblzf 命令行 |
 | LZFSE | [lzfse_rust](https://github.com/shampoofactory/lzfse_rust) | 原始块向量、可压缩数据与截断检查。尚未对照 Apple 的命令行 |

@@ -2,6 +2,7 @@
 //! Keep ranges only for the current member. CRC covers the four-byte type
 //! and payload of *each* chunk, independent of the inner codec.
 use super::{extended::Mode, *};
+pub(super) mod parts;
 use flate2::{Compression, Decompress, FlushDecompress, Status, write::ZlibEncoder};
 use std::io::{BufRead, BufWriter, Seek, SeekFrom};
 

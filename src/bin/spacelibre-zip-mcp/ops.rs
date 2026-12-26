@@ -1,0 +1,286 @@
+use rmcp::schemars::{self, JsonSchema};
+use serde::Deserialize;
+use serde_json::{Value, json};
+use spacelibre_zip::archive::{self as ar, Error, FORMATS, Kind, Progress};
+use std::{
+    collections::HashSet,
+    fs,
+    path::{Path, PathBuf},
+};
+
+#[derive(Clone)]
+pub struct Workspace {
+    pub root: PathBuf,
+    pub write: bool,
+}
+
+#[derive(Debug)]
+pub struct Failure(pub Value);
+pub type Result<T = Value> = std::result::Result<T, Failure>;
+fn fail(code: &str) -> Failure {
+    Failure(json!({"error":code}))
+}
+impl From<Error> for Failure {
+    fn from(e: Error) -> Self {
+        // Never send OS paths or arbitrary decoder diagnostics to a client.
+        fail(match e {
+            Error::Unsafe(_) => "unsafe_path_or_entry",
+            Error::Duplicate(_) => "duplicate_entry",
+            Error::Limit => "engine_limit",
+            Error::Password => "password_required",
+            Error::Cancelled => "cancelled",
+            Error::Changed => "changed_or_corrupt",
+            Error::Volume(n) => {
+                return Failure(json!({"error":"invalid_or_missing_volume","volume":n}));
+            }
+            Error::Exists => "output_exists",
+            Error::Unsupported => "unsupported",
+            Error::SingleFile => "single_file_required",
+            Error::FlatOnly => "flat_files_only",
+            Error::LatinOnly(_) => "latin1_only",
+            Error::Other(_) => "archive_or_io_error",
+        })
+    }
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Formats {
+    /// Optional canonical suffix such as zip, tar.zst or bz3.
+    suffix: Option<String>,
+}
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Inspect {
+    /// Relative path of the archive or a volume.
+    archive: String,
+    /// Zero-based entry index.
+    offset: Option<usize>,
+    /// Entries per page, 1 to 100. Defaults to 50.
+    limit: Option<usize>,
+}
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Test {
+    /// Relative path of the archive or a volume.
+    archive: String,
+}
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Extract {
+    archive: String,
+    /// Existing relative parent folder. Omit for the workspace root.
+    parent: Option<String>,
+    /// Set true only for full extraction. Otherwise supply entries.
+    #[serde(default)]
+    all: bool,
+    /// Exact case-sensitive file or directory names from archive_inspect.
+    #[serde(default)]
+    entries: Vec<String>,
+}
+#[derive(Clone, Copy, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+enum Split {
+    Auto,
+    Z01,
+    Zip64,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Create {
+    /// One or more files or directories under the workspace.
+    inputs: Vec<String>,
+    /// Relative logical output name with a canonical suffix, e.g. photos.zip.
+    output: String,
+    /// ZIP, 7Z and RAR only. 0 store, 1 fast, 6 normal, 9 best.
+    level: Option<i64>,
+    /// Omit for one archive. Minimum 4096 bytes, 65536 for z01 and zip64.
+    part_bytes: Option<u64>,
+    /// With part_bytes, auto uses numbered parts except native RAR and SWM. z01 or zip64 is for ZIP only.
+    split: Option<Split>,
+}
+
+impl Workspace {
+    pub fn formats(&self, q: Formats) -> Value {
+        let rows:Vec<_>=FORMATS.iter().filter(|f|q.suffix.as_ref().is_none_or(|s|f.suffix.eq_ignore_ascii_case(s.trim_start_matches('.')))).map(|f|{
+            let modes:&[&str]=match f.kind {
+                _ if !f.writable()=>&[],
+                Kind::Zip=>&["auto","z01","zip64"],
+                _=>&["auto"],
+            };
+            json!({"name":f.label,"suffix":f.suffix,"create":f.writable(),"single_file":f.single(),"levels":f.levels(),"split":modes})
+        }).collect();
+        json!({"version":env!("CARGO_PKG_VERSION"),"allow_write":self.write,"passwords":false,
+            "max_entries":ar::MAX_FILES,"max_unpacked_bytes":ar::MAX_BYTES,
+            "formats":rows})
+    }
+
+    // Reject links at every component, including Windows junctions. The root
+    // must be private to the operator: pathname checks cannot prevent local
+    // processes from concurrently replacing files.
+    fn resolve(&self, raw: &str, output: bool) -> Result<PathBuf> {
+        let relative = ar::portable(raw)?;
+        let mut path = self.root.clone();
+        let mut parts = relative.split('/').peekable();
+        while let Some(piece) = parts.next() {
+            path.push(piece);
+            if parts.peek().is_none() && output {
+                return match fs::symlink_metadata(&path) {
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(path),
+                    Err(_) => Err(fail("unavailable_path")),
+                    Ok(_) => Err(fail("output_exists")),
+                };
+            }
+            let meta = fs::symlink_metadata(&path).map_err(|_| fail("unavailable_path"))?;
+            #[cfg(windows)]
+            if std::os::windows::fs::MetadataExt::file_attributes(&meta) & 0x400 != 0 {
+                return Err(fail("unsafe_path_or_entry"));
+            }
+            if !(meta.is_dir() || meta.is_file()) || (parts.peek().is_some() && !meta.is_dir()) {
+                return Err(fail("unsafe_path_or_entry"));
+            }
+        }
+        Ok(path)
+    }
+    fn relative(&self, path: &Path) -> Result<String> {
+        Ok(path
+            .strip_prefix(&self.root)
+            .map_err(|_| fail("unsafe_path_or_entry"))?
+            .to_str()
+            .ok_or_else(|| fail("invalid_name"))?
+            .replace('\\', "/"))
+    }
+    fn read(&self, name: &str, p: &Progress) -> Result<(PathBuf, ar::Catalog)> {
+        let path = self.resolve(name, false)?;
+        if !path.is_file() {
+            return Err(fail("file_required"));
+        }
+        let catalog = ar::inspect(&path, "", p)?;
+        Ok((path, catalog))
+    }
+    pub fn inspect(&self, q: Inspect, p: &Progress) -> Result {
+        let start = q.offset.unwrap_or(0);
+        let limit = q.limit.unwrap_or(50);
+        if !(1..=100).contains(&limit) {
+            return Err(fail("invalid_page"));
+        }
+        let (_, catalog) = self.read(&q.archive, p)?;
+        let total = catalog.entries.len();
+        if start > total {
+            return Err(fail("invalid_page"));
+        }
+        let mut rows = vec![];
+        let mut bytes = 0;
+        for e in catalog.entries.iter().skip(start).take(limit) {
+            bytes += e.name.len();
+            if bytes > 64 * 1024 {
+                if rows.is_empty() {
+                    return Err(fail("entry_name_too_long"));
+                }
+                break;
+            }
+            rows.push(json!({"name":e.name,"directory":e.dir,"size":e.size,"packed":e.packed,"encrypted":e.encrypted}));
+        }
+        let next = start + rows.len();
+        Ok(
+            json!({"entries":rows,"entry_count":total,"unpacked_bytes":catalog.size,
+            "volumes":catalog.volumes,"next_offset":(next<total).then_some(next)}),
+        )
+    }
+    pub fn test(&self, q: Test, p: &Progress) -> Result {
+        let (path, cat) = self.read(&q.archive, p)?;
+        ar::unpack(&path, &cat, "", &HashSet::new(), None, p)?;
+        Ok(
+            json!({"read_complete":true,"entry_count":cat.entries.len(),"unpacked_bytes":cat.size,"volumes":cat.volumes}),
+        )
+    }
+    pub fn extract(&self, q: Extract, p: &Progress) -> Result {
+        if !self.write {
+            return Err(fail("read_only"));
+        }
+        if q.all != q.entries.is_empty() {
+            return Err(fail("specify_all_or_entries"));
+        }
+        let parent = match q.parent.as_deref() {
+            None | Some(".") => self.root.clone(),
+            Some(name) => self.resolve(name, false)?,
+        };
+        if !parent.is_dir() {
+            return Err(fail("directory_required"));
+        }
+        let (path, cat) = self.read(&q.archive, p)?;
+        let selection: HashSet<_> = q.entries.into_iter().collect();
+        let matched = cat
+            .entries
+            .iter()
+            .filter(|e| selection.contains(&e.name))
+            .count();
+        if matched != selection.len() {
+            return Err(fail("unknown_entry"));
+        }
+        let mut count = 0;
+        let mut bytes = 0;
+        for e in &cat.entries {
+            if ar::selected(&e.name, &selection) {
+                count += 1;
+                bytes += e.size;
+            }
+        }
+        let dir = ar::unpack(&path, &cat, "", &selection, Some(&parent), p)?
+            .ok_or_else(|| fail("no_output"))?;
+        Ok(json!({"directory":self.relative(&dir)?,"entry_count":count,"unpacked_bytes":bytes}))
+    }
+    pub fn create(&self, q: Create, p: &Progress) -> Result {
+        if !self.write {
+            return Err(fail("read_only"));
+        }
+        let dest = self.resolve(&q.output, true)?;
+        let fmt = ar::format(&dest)
+            .filter(|f| f.writable() && f.matches(&dest))
+            .ok_or_else(|| fail("unsupported_output"))?;
+        if q.inputs.is_empty() || q.inputs.len() > ar::MAX_FILES {
+            return Err(fail("invalid_inputs"));
+        }
+        if q.level
+            .is_some_and(|v| !fmt.levels() || !matches!(v, 0 | 1 | 6 | 9))
+        {
+            return Err(fail("invalid_level"));
+        }
+        let mode = q.split.unwrap_or(Split::Auto);
+        if q.split.is_some() && q.part_bytes.is_none()
+            || !matches!(mode, Split::Auto) && fmt.kind != Kind::Zip
+        {
+            return Err(fail("invalid_split"));
+        }
+        let inputs = q
+            .inputs
+            .iter()
+            .map(|s| self.resolve(s, false))
+            .collect::<Result<Vec<_>>>()?;
+        let level = q.level.unwrap_or(6);
+        let mut manifest = None;
+        let paths = if let Some(n) = q.part_bytes {
+            let writer = match mode {
+                Split::Auto => {
+                    if !matches!(fmt.kind, Kind::Rar | Kind::Swm) {
+                        manifest = Some(format!("{}.parts.json", self.relative(&dest)?));
+                    }
+                    ar::create_volumes
+                }
+                Split::Z01 => ar::create_split_zip,
+                Split::Zip64 => ar::create_split_zip64,
+            };
+            writer(&inputs, &dest, level, "", n, p)?
+        } else {
+            ar::create(&inputs, &dest, level, "", p)?;
+            vec![dest]
+        };
+        let open = paths.first().ok_or_else(|| fail("no_output"))?;
+        let last = paths.last().ok_or_else(|| fail("no_output"))?;
+        Ok(
+            json!({"open_path":self.relative(open)?,"volumes":paths.len(),
+            "last_path":self.relative(last)?,"manifest":manifest}),
+        )
+    }
+}

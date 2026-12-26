@@ -21,8 +21,8 @@ use std::{
 };
 use zip::{ZipArchive, ZipWriter, write::SimpleFileOptions};
 
-const MAX_FILES: usize = 200_000;
-const MAX_BYTES: u64 = 64 << 30;
+pub const MAX_FILES: usize = 200_000;
+pub const MAX_BYTES: u64 = 64 << 30;
 
 #[derive(Debug)]
 pub enum Error {
@@ -121,8 +121,9 @@ pub struct Catalog {
     pub packed: u64,
 }
 
-// Interpret both separators on every OS, and reject Windows aliases on all platforms.
-fn portable(raw: &str) -> Result<String> {
+/// Interpret both separators on every OS, and reject Windows aliases on all platforms.
+/// This validates a relative name only. Callers must check filesystem links separately.
+pub fn portable(raw: &str) -> Result<String> {
     let mut parts = Vec::new();
     let normalized = raw.replace('\\', "/");
     for p in normalized.split('/') {
@@ -443,6 +444,10 @@ fn create_inner(
                 .to_str()
                 .ok_or_else(|| Error::Unsafe(p.display().to_string()))?;
             let meta = fs::symlink_metadata(p)?;
+            #[cfg(windows)]
+            if std::os::windows::fs::MetadataExt::file_attributes(&meta) & 0x400 != 0 {
+                return Err(Error::Unsafe(name.into()));
+            }
             if (!meta.is_dir() && !meta.is_file()) || (cfg!(unix) && name.contains('\\')) {
                 return Err(Error::Unsafe(name.into()));
             }

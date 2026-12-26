@@ -1,0 +1,255 @@
+//! Exercise the shipped server over stdio, without linking a second copy of the MCP SDK.
+use serde_json::{Value, json};
+use spacelibre_zip::archive::FORMATS;
+use std::{
+    fs,
+    io::{BufRead, BufReader, Write},
+    path::Path,
+    process::{Child, Command, Stdio},
+    sync::mpsc,
+    time::Duration,
+};
+
+struct Client {
+    child: Child,
+    replies: mpsc::Receiver<String>,
+    id: u64,
+}
+impl Drop for Client {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+impl Client {
+    fn new(root: &Path, write: bool) -> Self {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_spacelibre-zip-mcp"));
+        cmd.arg("--root").arg(root);
+        if write {
+            cmd.arg("--allow-write");
+        }
+        let mut child = cmd
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let (tx, replies) = mpsc::channel();
+        let output = child.stdout.take().unwrap();
+        std::thread::spawn(move || {
+            for line in BufReader::new(output).lines().map_while(Result::ok) {
+                if tx.send(line).is_err() {
+                    break;
+                }
+            }
+        });
+        let mut client = Self {
+            child,
+            replies,
+            id: 0,
+        };
+        let init=client.rpc("initialize",json!({"protocolVersion":"2025-11-25","clientInfo":{"name":"interop","version":"1"},"capabilities":{}}));
+        assert_eq!(init["result"]["protocolVersion"], "2025-11-25", "{init}");
+        assert_eq!(
+            init["result"]["serverInfo"]["version"],
+            env!("CARGO_PKG_VERSION")
+        );
+        writeln!(
+            client.child.stdin.as_mut().unwrap(),
+            "{}",
+            json!({"jsonrpc":"2.0","method":"notifications/initialized"})
+        )
+        .unwrap();
+        assert!(client.rpc("ping", json!({}))["result"].is_object());
+        client
+    }
+    fn rpc(&mut self, method: &str, params: Value) -> Value {
+        self.id += 1;
+        writeln!(
+            self.child.stdin.as_mut().unwrap(),
+            "{}",
+            json!({"jsonrpc":"2.0","id":self.id,"method":method,"params":params})
+        )
+        .unwrap();
+        let line = self.replies.recv_timeout(Duration::from_secs(45)).unwrap();
+        let v: Value = serde_json::from_str(&line).unwrap();
+        assert_eq!(v["jsonrpc"], "2.0");
+        assert_eq!(v["id"], self.id, "{v}");
+        v
+    }
+    fn call(&mut self, name: &str, args: Value) -> Value {
+        self.rpc("tools/call", json!({"name":name,"arguments":args}))
+    }
+    fn ok(&mut self, name: &str, args: Value) -> Value {
+        let response = self.call(name, args.clone());
+        assert_eq!(
+            response["result"]["isError"], false,
+            "{name} {args} {response}"
+        );
+        let data = response["result"]["structuredContent"].clone();
+        assert!(data.is_object());
+        data
+    }
+    fn denied(&mut self, name: &str, args: Value) {
+        let response = self.call(name, args);
+        assert!(
+            response["error"].is_object() || response["result"]["isError"] == true,
+            "{response}"
+        );
+    }
+}
+
+#[test]
+fn every_writable_suffix_round_trips_over_stdio() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let data = b"spacelibre\nMCP\0test";
+    fs::write(root.join("note.bin"), data).unwrap();
+    let mut c = Client::new(root, true);
+    let tools = c.rpc("tools/list", json!({}));
+    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 5);
+    let caps = c.ok("archive_formats", json!({}));
+    assert_eq!(caps["allow_write"], true);
+    let rows = caps["formats"].as_array().unwrap();
+    assert_eq!(rows.len(), FORMATS.len());
+    for (row, fmt) in rows.iter().zip(FORMATS) {
+        assert_eq!(row["suffix"], fmt.suffix);
+        assert_eq!(row["create"], fmt.writable());
+        let name = format!("note.bin.{}", fmt.suffix);
+        let args = json!({"inputs":["note.bin"],"output":name});
+        if !fmt.writable() {
+            c.denied("archive_create", args);
+            assert!(!root.join(name).exists());
+            continue;
+        }
+        assert_eq!(c.ok("archive_create", args)["open_path"], name);
+        assert_eq!(
+            c.ok("archive_inspect", json!({"archive":name}))["entries"][0]["name"],
+            "note.bin"
+        );
+        assert_eq!(
+            c.ok("archive_test", json!({"archive":name}))["read_complete"],
+            true
+        );
+        let dir = c.ok("archive_extract", json!({"archive":name,"all":true}));
+        let out = root
+            .join(dir["directory"].as_str().unwrap())
+            .join("note.bin");
+        assert_eq!(fs::read(out).unwrap(), data, "{name}");
+    }
+}
+
+#[test]
+fn permissions_selection_paging_and_integrity() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("工作区");
+    fs::create_dir(&root).unwrap();
+    fs::write(temp.path().join("outside"), b"external").unwrap();
+    fs::write(root.join("a.txt"), b"one").unwrap();
+    fs::write(root.join("乙.txt"), b"two").unwrap();
+    let write = json!({"inputs":["a.txt","乙.txt"],"output":"out.zip"});
+    let mut ro = Client::new(&root, false);
+    let tools = ro.rpc("tools/list", json!({}));
+    let tools = tools["result"]["tools"].as_array().unwrap();
+    assert_eq!(tools.len(), 3);
+    assert!(
+        tools
+            .iter()
+            .all(|t| t["annotations"]["readOnlyHint"] == true)
+    );
+    ro.denied("archive_create", write.clone());
+    assert!(!root.join("out.zip").exists());
+    let mut c = Client::new(&root, true);
+    for path in [
+        "../outside",
+        "..\\outside",
+        "C:/outside",
+        "/outside",
+        "a.txt:ads",
+        "NUL",
+        "//server/share",
+    ] {
+        c.denied("archive_create", json!({"inputs":[path],"output":"x.zip"}));
+        c.denied(
+            "archive_create",
+            json!({"inputs":["a.txt"],"output":format!("{path}/x.zip")}),
+        );
+    }
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::symlink(temp.path(), root.join("link")).unwrap();
+        c.denied(
+            "archive_create",
+            json!({"inputs":["link/outside"],"output":"x.zip"}),
+        );
+        c.denied(
+            "archive_create",
+            json!({"inputs":["a.txt"],"output":"link/x.zip"}),
+        );
+    }
+    c.denied(
+        "archive_create",
+        json!({"inputs":["a.txt"],"output":"x.zip","password":"never"}),
+    );
+    c.denied(
+        "archive_create",
+        json!({"inputs":["a.txt"],"output":"x.zip","split":"zip64"}),
+    );
+    c.denied(
+        "archive_create",
+        json!({"inputs":["a.txt"],"output":"x.tar","level":9}),
+    );
+    assert!(!root.join("x.zip").exists());
+    c.ok("archive_create", write.clone());
+    c.denied("archive_create", write);
+    let page = ro.ok("archive_inspect", json!({"archive":"out.zip","limit":1}));
+    assert_eq!(page["next_offset"], 1);
+    let end = ro.ok("archive_inspect", json!({"archive":"out.zip","offset":1}));
+    assert_eq!(end["entries"][0]["name"], "乙.txt");
+    assert!(end["next_offset"].is_null());
+    let args = json!({"archive":"out.zip","entries":["乙.txt"]});
+    ro.denied("archive_extract", args.clone());
+    for invalid in [
+        json!({"entries":[]}),
+        json!({"entries":["乙.txt","missing"]}),
+        json!({"all":true,"entries":["乙.txt"]}),
+        json!({"all":true,"parent":".."}),
+    ] {
+        let mut request = invalid;
+        request["archive"] = json!("out.zip");
+        c.denied("archive_extract", request);
+    }
+    assert!(!root.join("out").exists());
+    let out = c.ok("archive_extract", args);
+    assert_eq!(out["entry_count"], 1);
+    assert!(!root.join("out/a.txt").exists());
+    assert_eq!(fs::read(root.join("out/乙.txt")).unwrap(), b"two");
+    fs::write(root.join("bad.zip"), b"corrupt").unwrap();
+    c.denied("archive_test", json!({"archive":"bad.zip"}));
+    c.denied("archive_extract", json!({"archive":"bad.zip","all":true}));
+    assert!(!root.join("bad").exists());
+}
+
+#[test]
+fn split_and_missing_volumes() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    fs::write(root.join("large"), vec![42; 150000]).unwrap();
+    let mut c = Client::new(root, true);
+    for mode in ["auto", "z01", "zip64"] {
+        let out=c.ok("archive_create",json!({"output":format!("{mode}.zip"),"inputs":["large"],"level":0,"part_bytes":65536,"split":mode}));
+        assert_eq!(out["volumes"], 3);
+        if mode == "auto" {
+            assert_eq!(out["manifest"], "auto.zip.parts.json");
+            assert!(root.join("auto.zip.parts.json").is_file());
+        }
+        let query = json!({"archive":out["open_path"]});
+        assert_eq!(c.ok("archive_test", query.clone())["volumes"], 3);
+        fs::remove_file(root.join(if mode == "auto" {
+            "auto.zip.002".into()
+        } else {
+            format!("{mode}.z02")
+        }))
+        .unwrap();
+        c.denied("archive_test", query);
+    }
+}

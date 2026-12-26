@@ -1,0 +1,40 @@
+# SpaceLibre ZIP 本地 MCP 与 Skill
+
+服务采用 [MCP Rust SDK](https://github.com/modelcontextprotocol/rust-sdk) 和 [stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)。桌面和服务共用同一个 Rust 归档引擎。服务不启动桌面窗口，不监听网络端口。客户端会收到条目名称、相对路径、大小等元数据，文件内容不作为工具结果返回。
+
+## 接入
+
+解压对应平台的构建包，或用 `cargo build --release --locked --bin spacelibre-zip-mcp` 构建。Linux 和 macOS 解压后若缺少执行位，可对该二进制执行 `chmod +x`。为服务准备一个已存在的专用目录。按 [Codex 的 MCP 接入方式](https://developers.openai.com/codex/mcp/) 注册，下面为示例绝对路径。
+
+```powershell
+codex mcp add spacelibre_zip -- "D:\Apps\spacelibre-zip-mcp.exe" --root "D:\ZipWorkspace"
+codex mcp get spacelibre_zip
+```
+
+```sh
+codex mcp add spacelibre_zip -- /opt/spacelibre-zip/spacelibre-zip-mcp --root "$HOME/ZipWorkspace"
+```
+
+默认只开放三个只读工具。需要创建和提取时在服务参数末尾添加 `--allow-write`。其他 MCP 客户端使用相同的绝对可执行文件路径与参数。服务只在标准输出上发送协议消息。
+
+将包内或仓库中的 [skills/spacelibre-zip](../skills/spacelibre-zip) 整个目录复制到 `$CODEX_HOME/skills/`，未设置时用 `~/.codex/skills/`。保留目录层级和 agents/openai.yaml。新会话中可输入「请用 $spacelibre-zip 查看 sample.zip 的目录并测试所有文件」。移除服务注册可用 `codex mcp remove spacelibre_zip`。
+
+## 工具与返回值
+
+| 工具 | 请求示例 | 观察结果 |
+| --- | --- | --- |
+| archive_formats | `{"suffix":"zip"}` 或 `{}` | 服务版本、allow_write、格式及写入限制。create 表示引擎能力 |
+| archive_inspect | `{"archive":"sample.zip","limit":25,"offset":0}` | 条目名、大小、加密标记、卷数和 next_offset。每页最多 100 项，条目名合计最多 64 KiB |
+| archive_test | `{"archive":"sample.zip"}` | 读完所有条目并执行格式自带的校验后返回 read_complete |
+| archive_create | `{"inputs":["资料"],"output":"sample.zip","level":6,"split":"zip64","part_bytes":67108864}` | open_path 用于重新打开，另有卷数、卷序列末项和可选的校验清单。创建后应再调用 archive_test |
+| archive_extract | `{"archive":"sample.zip","entries":["资料/a.txt"]}` | directory 为实际新建的子目录。完整提取用 `{"archive":"sample.zip","all":true}` |
+
+优先读取 structuredContent。参数或协议错误也可能出现在 JSON-RPC error。工具失败时检查 isError 和 error 字段。目录可递归选择，名称区分大小写，缺少任一指定条目会拒绝整个提取请求。写入不会覆盖既有归档。每个进程一次运行一个文件任务，并发请求可能收到 busy。大文件须按客户端情况调整超时。取消是协作式的，超时后先检查输出。
+
+`part_bytes` 单位为字节，最小 4096，最大 64 GiB。省略时创建单包。`auto` 对 RAR、SWM 生成原生分卷，其他可写格式生成数字分片和 SHA-256 清单。ZIP 专用的 `z01` 自动选择是否升级，`zip64` 强制使用 64 位目录，两者最小 65536 字节。ZIP 的 open_path 通常为末卷 .zip。SWM 不拆开单个资源，可能超过目标卷大小。ZIP、7Z、RAR 的级别可选 0、1、6、9。更多限制见[格式说明](../README.md#格式清单)。
+
+## 运行边界与验证
+
+只传入工作目录的相对路径。禁止绝对路径、上级目录、设备名、链接和 Windows 连接点。请使用可信的私有本地目录，不要暴露用户目录、密钥、硬链接或由其他进程同时修改的文件。路径检查无法隔离并发替换，服务不提供操作系统沙箱。只读模式仍可能占用临时磁盘。引擎限制 20 万项和 64 GiB 展开量，各格式有额外限制。MCP 不接收密码，带密码的操作请使用桌面应用。
+
+`cargo test --release --locked --test mcp` 启动独立服务进程，核对初始化、工具发现、读写权限、分页、选择性提取、异常输入和缺卷。对每种可写后缀创建小样本并逐字节比对，验证每种只读后缀拒绝写入。小样本自测只证明该路径可往返，外部互读证据另见[验证范围](README.md)。

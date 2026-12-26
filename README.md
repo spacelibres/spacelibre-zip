@@ -6,6 +6,8 @@
 
 **简体中文 · 繁體中文 · English · 日本語**
 
+**[本地 MCP 服务与 Skill](docs/mcp.md)**　使用独立的 Rust 程序 `spacelibre-zip-mcp` 接入 Codex 等客户端。支持查询格式、浏览、测试、压缩分卷和选择性解压，默认只读。配套 [spacelibre-zip Skill](skills/spacelibre-zip/SKILL.md) 随构建包提供。
+
 ## 快速使用
 
 - 拖入一个支持的压缩包，或按 Ctrl+O（macOS 使用 ⌘O）。也可以把文件路径作为启动参数。

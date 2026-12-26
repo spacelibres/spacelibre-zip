@@ -6,7 +6,7 @@
 
 | 文件 | 回答的问题 | 本次范围 |
 | --- | --- | --- |
-| [formats.tsv](formats.tsv) | 当前桌面应用能执行哪些操作 | 64 个基础格式、32 个组合，含归档、镜像、单文件流和编码。别名不重复计数 |
+| [formats.tsv](formats.tsv) | 当前桌面应用能执行哪些操作 | 66 个基础格式、32 个组合，含归档、镜像、单文件流和编码。别名不重复计数 |
 | [codec-sources.tsv](codec-sources.tsv) | 实际使用了哪些压缩、容器和文件系统库 | 45 个 Rust crate，包含不同版本共 52 份源码包。列出项目地址、版本、许可证表达式和 SHA-256 |
 | [github-candidates.tsv](github-candidates.tsv) | 有哪些仓库值得进一步筛选 | GitHub 搜索结果去重后 1,897 个候选，其中主语言为 Rust 的有 1,594 个 |
 
@@ -14,7 +14,7 @@
 
 ## 版本核查
 
-[软盘镜像测试](../tests/floppy.rs) 使用 dsk-floppy 0.2.2 交叉解码 MSA、IMD、D88，并反向检查 MSA 和 D88。[D88 结构说明](https://www.pc98.org/project/doc/d88.html)用于核对磁道偏移和扇区标志。D88 双向测试用独立实现编码的 1440 KiB 2HD 镜像和本项目创建的 720 KiB 2DD 镜像，还覆盖旧磁道表与交错扇区。样本由测试生成。文件系统由 fatfs 写入、unarc-rs 读取。IMD 参考 [ImageDisk 手册第 6 节](https://oldcomputers.dyndns.org/public/pub/manuals/imd.pdf#page=29)。尚未验证真实软驱或复古硬件。
+[软盘镜像测试](../tests/floppy.rs) 使用 dsk-floppy 0.2.2 交叉解码 MSA、IMD、D88、普通 TD0 和 CQM，并反向检查 MSA 和 D88。[D88 结构说明](https://www.pc98.org/project/doc/d88.html)用于核对磁道偏移和扇区标志。D88 双向测试用独立实现编码的 1440 KiB 2HD 镜像和本项目创建的 720 KiB 2DD 镜像，还覆盖旧磁道表与交错扇区。样本由测试生成。文件系统由 fatfs 写入、unarc-rs 读取。IMD 参考 [ImageDisk 手册第 6 节](https://oldcomputers.dyndns.org/public/pub/manuals/imd.pdf#page=29)。尚未验证真实软驱或复古硬件。
 
 [BinHex 测试](../tests/binhex.rs)使用 binhex-rs 0.1.1 的两份外部 HQX 样本，并由该库独立验证本程序写出的文件。离线供应商目录可通过 `BINHEX_FIXTURES` 指定样本路径。
 
@@ -50,3 +50,9 @@
 - `cargo run --locked --release --example codec_sources` 从本机 Cargo 缓存收集选定的源码包，核对锁文件中的 SHA-256，生成 `target/spacelibre-zip-codecs-版本号.zip`。ZIP 保留原始 .crate 文件及索引，解包后按各自的许可使用。它不包含全部界面依赖或 GitHub 仓库的提交历史。
 - `cargo run --locked --release --example survey` 调用 GitHub CLI 查询元数据。缓存位于 `target/survey`，在干净工作区运行可重新抓取。仓库改名、上下架和排序变化会改变结果。
 - 变更通过格式化、Clippy、发布版测试后递增补丁版本，分别提交到 Git。三平台构建按同一提交核对，保留[版本记录](../CHANGELOG.md)。
+
+## TeleDisk 与 CopyQM 复核
+
+参考 [TeleDisk 扇区结构](https://old-file-viewer.bobpritchett.com/docs/teledisk-format/)和 [CopyQM 头部布局](https://rio.early8bitz.de/cqm/cqm-format.pdf)。[固定样本](https://github.com/danifunker/rusty-backup/tree/19f2af3745c5175b2d41973fbb3bbf95af370dd9/tests/fixtures/td0-cqm)由 libdsk 1.5.9 生成，不含文件系统。把解开 Zstandard 外层的 `plain.td0` 和 `disk.cqm` 所在目录设为环境变量 `DSK_FIXTURES`，运行 `cargo test --release --locked --lib libdsk_reference -- --ignored`。检查两种扇区解码结果逐字节一致，且符合发布者记录的 720 KiB SHA-256。高级压缩 `packed.td0` 仅用于参考库比对，未接入产品。
+
+另用 `cargo test --release --locked --test floppy` 验证 FAT12 文件、目录、外部库解码以及损坏拒绝。TD0 仅支持大写 TD，按连续磁道顺序读取，扇区方法 0、1 和方法 2 的字面量及 2/4 字节模式。CQM 只处理完整柱面和从 1 起始的扇区，校验头部与 CopyQM 专用 CRC，不能保证检测所有位翻转。

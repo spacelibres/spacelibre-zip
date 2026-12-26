@@ -177,6 +177,8 @@ fn every_writable_suffix_round_trips_over_stdio() {
         ("msa", "write_image_bytes", json!(737280)),
         ("imd", "write_image_bytes", json!(1474560)),
         ("d88", "write_image_bytes", json!(737280)),
+        ("td0", "write_image_bytes", json!(737280)),
+        ("cqm", "write_image_bytes", json!(737280)),
         ("img", "filesystem", json!("FAT12")),
         ("sit", "max_write_name_bytes", json!(31)),
         ("zpaq", "journaling", json!(true)),

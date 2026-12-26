@@ -14,12 +14,22 @@ fn independent_floppy_decoders_and_failures() {
     let mut data: Vec<_> = (0..=255u8).cycle().take(22703).collect();
     data[1024..2048].fill(0xe5);
     fs::write(dir.join("hello.txt"), &data).unwrap();
-    for ext in ["img", "msa", "imd", "d88"] {
+    for ext in ["img", "msa", "imd", "d88", "td0", "cqm"] {
         let path = root.join(format!("disk.{ext}"));
         create(std::slice::from_ref(&dir), &path, 6, "", &p).unwrap();
         let bytes = fs::read(&path).unwrap();
         let raw = match ext {
             "d88" => dsk_floppy::d88::decode_d88_bytes(&bytes).unwrap(),
+            "td0" => {
+                let d = dsk_floppy::td0::decode_td0_bytes(&bytes).unwrap();
+                assert!(d.faults.is_empty() && d.notes.is_empty());
+                d.image
+            }
+            "cqm" => {
+                let d = dsk_floppy::cqm::decode_cqm_bytes(&bytes).unwrap();
+                assert!(d.crc_ok);
+                d.image
+            }
             "msa" => dsk_floppy::msa::decode_msa_bytes(&bytes).unwrap(),
             "imd" => {
                 let image = dsk_floppy::imd::decode_imd_bytes(&bytes).unwrap();
@@ -30,7 +40,7 @@ fn independent_floppy_decoders_and_failures() {
         };
         assert_eq!(
             raw.len(),
-            if matches!(ext, "msa" | "d88") {
+            if matches!(ext, "msa" | "d88" | "td0" | "cqm") {
                 720 * 1024
             } else {
                 1440 * 1024
@@ -60,7 +70,17 @@ fn independent_floppy_decoders_and_failures() {
             fs::write(&path, &bytes[..bytes.len() - 1]).unwrap();
             assert!(inspect(&path, "", &p).is_err());
             let mut bad = bytes;
-            if ext == "d88" {
+            if ext == "cqm" {
+                bad[92] ^= 1;
+                bad[132] = 0;
+                bad[132] = bad[..132]
+                    .iter()
+                    .copied()
+                    .fold(0u8, u8::wrapping_add)
+                    .wrapping_neg();
+            } else if ext == "td0" {
+                bad[21] ^= 1;
+            } else if ext == "d88" {
                 bad[688 + 8] = 0xb0;
             } else if ext == "imd" {
                 let at = bad.iter().position(|&b| b == 26).unwrap() + 1 + 5 + 18;

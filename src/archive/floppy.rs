@@ -1,6 +1,7 @@
 //! FAT12 floppies. Keep sector containers separate from the filesystem.
 //! MSA: per-track big-endian RLE. IMD: ImageDisk manual, section 6.
 use super::*;
+mod sydex;
 use std::io::{Cursor, Seek};
 
 const SECTOR: usize = 512;
@@ -14,7 +15,7 @@ pub(super) fn write(
     paths: &[PathBuf],
     p: &Progress,
 ) -> Result<()> {
-    let dd = matches!(kind, Kind::Msa | Kind::D88);
+    let dd = matches!(kind, Kind::Msa | Kind::D88 | Kind::Td0 | Kind::Cqm);
     let spt: u16 = if dd { 9 } else { 18 };
     let capacity = 80 * 2 * usize::from(spt) * SECTOR;
     if entries.iter().map(|e| e.size).sum::<u64>() > capacity as u64 {
@@ -53,6 +54,8 @@ pub(super) fn write(
     match kind {
         Kind::Fat => out.write_all(&raw)?,
         Kind::D88 => write_d88(out, &raw, spt, p)?,
+        Kind::Td0 => sydex::write_td0(out, &raw, p)?,
+        Kind::Cqm => sydex::write_cqm(out, &raw, p)?,
         Kind::Msa => {
             for n in [0x0e0f, spt, 1, 0, 79] {
                 out.write_all(&n.to_be_bytes())?;
@@ -345,6 +348,7 @@ pub(super) fn decode(file: File, kind: Kind, p: &Progress) -> Result<File> {
         Kind::Msa => msa(&src, p)?,
         Kind::Imd => imd(&src, p)?,
         Kind::D88 => d88(&src, p)?,
+        Kind::Td0 | Kind::Cqm => sydex::decode(&src, kind, p)?,
         _ => return Err(Error::Unsupported),
     };
     // A missing final track must not be mistaken for unused space.

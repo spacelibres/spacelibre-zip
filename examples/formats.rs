@@ -13,6 +13,8 @@ fn main() {
                 | Kind::Msa
                 | Kind::Imd
                 | Kind::D88
+                | Kind::Td0
+                | Kind::Cqm
                 | Kind::Esd
                 | Kind::Swm
                 | Kind::Squash

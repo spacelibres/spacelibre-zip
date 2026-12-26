@@ -31,6 +31,8 @@ pub enum Kind {
     Msa,
     Imd,
     D88,
+    Td0,
+    Cqm,
     Rpm,
     Xar,
     Pna,
@@ -130,6 +132,8 @@ formats! {
     Msa "msa" "Atari MSA",
     Imd "imd" "ImageDisk IMD",
     D88 "d88" "D88",
+    Td0 "td0" "TeleDisk TD0",
+    Cqm "cqm" "CopyQM CQM",
     Legacy "atr" "ATR",
     ;
     "gzip" "gz" "Gzip",

@@ -163,10 +163,13 @@ impl Workspace {
                     "write_classic":[0,1,3],"name_encoding":"Mac Roman","max_write_name_bytes":31,
                     "max_fork_bytes":67108864,"resource_fork_suffix":".rsrc","encrypted":false});
             }
-            if matches!(f.kind, Kind::Fat | Kind::Msa | Kind::Imd | Kind::D88) {
+            if matches!(
+                f.kind,
+                Kind::Fat | Kind::Msa | Kind::Imd | Kind::D88 | Kind::Td0 | Kind::Cqm
+            ) {
                 row["profile"] = json!({"filesystem":"FAT12","sector_bytes":512,
-                    "write_image_bytes":if matches!(f.kind,Kind::Msa | Kind::D88) {737280} else {1474560},
-                    "write_sectors_per_track":if matches!(f.kind,Kind::Msa | Kind::D88) {9} else {18},
+                    "write_image_bytes":if matches!(f.kind,Kind::Msa | Kind::D88 | Kind::Td0 | Kind::Cqm) {737280} else {1474560},
+                    "write_sectors_per_track":if matches!(f.kind,Kind::Msa | Kind::D88 | Kind::Td0 | Kind::Cqm) {9} else {18},
                     "write_heads":2, "write_cylinders":80});
             }
             rows.push(row);

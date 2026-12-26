@@ -53,6 +53,6 @@
 
 ## TeleDisk 与 CopyQM 复核
 
-参考 [TeleDisk 扇区结构](https://old-file-viewer.bobpritchett.com/docs/teledisk-format/)和 [CopyQM 头部布局](https://rio.early8bitz.de/cqm/cqm-format.pdf)。[固定样本](https://github.com/danifunker/rusty-backup/tree/19f2af3745c5175b2d41973fbb3bbf95af370dd9/tests/fixtures/td0-cqm)由 libdsk 1.5.9 生成，不含文件系统。把解开 Zstandard 外层的 `plain.td0` 和 `disk.cqm` 所在目录设为环境变量 `DSK_FIXTURES`，运行 `cargo test --release --locked --lib libdsk_reference -- --ignored`。检查两种扇区解码结果逐字节一致，且符合发布者记录的 720 KiB SHA-256。高级压缩 `packed.td0` 仅用于参考库比对，未接入产品。
+参考 [TeleDisk 扇区结构](https://old-file-viewer.bobpritchett.com/docs/teledisk-format/)和 [CopyQM 头部布局](https://rio.early8bitz.de/cqm/cqm-format.pdf)。[固定样本](https://github.com/danifunker/rusty-backup/tree/19f2af3745c5175b2d41973fbb3bbf95af370dd9/tests/fixtures/td0-cqm)的普通 TD0 与 CQM 由 libdsk 1.5.9 生成，不含文件系统。把解开 Zstandard 外层的 `plain.td0`、`packed.td0` 和 `disk.cqm` 所在目录设为环境变量 `DSK_FIXTURES`，运行 `cargo test --release --locked --lib libdsk_reference -- --ignored`。检查三份扇区解码结果逐字节一致，且符合发布者记录的 720 KiB SHA-256。其中 `packed.td0` 由样本库使用自有程序对 `plain.td0` 进行 LZHUF 编码，属于额外的独立样本。
 
-另用 `cargo test --release --locked --test floppy` 验证 FAT12 文件、目录、外部库解码以及损坏拒绝。TD0 仅支持大写 TD，按连续磁道顺序读取，扇区方法 0、1 和方法 2 的字面量及 2/4 字节模式。CQM 只处理完整柱面和从 1 起始的扇区，校验头部与 CopyQM 专用 CRC，不能保证检测所有位翻转。
+另用 `cargo test --release --locked --test floppy` 验证 FAT12 文件、目录、外部库解码以及损坏拒绝。TD0 支持大写 TD 和小写 td（2.x），按连续磁道顺序读取，扇区方法 0、1 和方法 2 的字面量及 2/4 字节模式。[LZHUF 实现](../src/archive/floppy/sydex/lzhuf.rs)使用 4 KiB 字典和自适应 Huffman 编码。四档 TD0 写入均通过 dsk-floppy 0.2.2 解码并读取 FAT12 文件，另测全部 4,096 种距离、字典重叠、模型重建、截断、追加数据、数字分卷缺失和提取清理。要求完整的四字节磁道结束标记和零填充，1.x 高级压缩与原生多盘集不在范围内。CQM 只处理完整柱面和从 1 起始的扇区，校验头部与 CopyQM 专用 CRC，不能保证检测所有位翻转。

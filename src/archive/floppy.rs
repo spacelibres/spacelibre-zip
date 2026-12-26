@@ -13,6 +13,7 @@ pub(super) fn write(
     kind: Kind,
     entries: &[Entry],
     paths: &[PathBuf],
+    level: i64,
     p: &Progress,
 ) -> Result<()> {
     let dd = matches!(kind, Kind::Msa | Kind::D88 | Kind::Td0 | Kind::Cqm);
@@ -54,7 +55,7 @@ pub(super) fn write(
     match kind {
         Kind::Fat => out.write_all(&raw)?,
         Kind::D88 => write_d88(out, &raw, spt, p)?,
-        Kind::Td0 => sydex::write_td0(out, &raw, p)?,
+        Kind::Td0 => sydex::write_td0(out, &raw, level, p)?,
         Kind::Cqm => sydex::write_cqm(out, &raw, p)?,
         Kind::Msa => {
             for n in [0x0e0f, spt, 1, 0, 79] {

@@ -17,7 +17,7 @@ Use the user's language. Discover the five archive tools on the configured local
 
 ## Format limits
 
-For IMG, MSA, IMD, D88, TD0 and CQM, check the FAT12 profile. TD0 and CQM write 720 KiB data disks. Only ordinary uppercase TD headers are supported. Advanced TeleDisk compression and CopyQM omitted cylinders are unsupported. D88 writes one uncompressed 720 KiB 2DD disk. Read only complete double-sided disks with uniform 512-byte sectors and no error or deletion flags. The raw image size includes filesystem overhead. Do not promise that input bytes equal to that size will fit. Only ordinary files and directories are restored. This is not a raw disk cloning tool.
+For IMG, MSA, IMD, D88, TD0 and CQM, check the FAT12 profile. TD0 and CQM write 720 KiB data disks. For TD0 keep level 6 for normal TD unless requested otherwise. Check profile.advanced_lzhuf before selecting level 9 for TeleDisk 2.x compressed td. Do not claim support for TeleDisk 1.x LZW, native multiple disks, or omitted CopyQM cylinders. D88 writes one uncompressed 720 KiB 2DD disk. Read only complete double-sided disks with uniform 512-byte sectors and no error or deletion flags. The raw image size includes filesystem overhead. Do not promise that input bytes equal to that size will fit. Only ordinary files and directories are restored. This is not a raw disk cloning tool.
 
 BinHex 4 (.hqx) supports a single Mac Roman input name up to 31 bytes and up to 64 MiB of combined fork data. Inspect and report .rsrc sidecars.
 

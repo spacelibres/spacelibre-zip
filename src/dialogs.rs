@@ -297,7 +297,12 @@ impl Draft {
         if fmt.levels() {
             ui.horizontal(|ui| {
                 ui.label(t(Level));
-                for (i, k) in [Store, Fast, Standard, Best].into_iter().enumerate() {
+                let last = if fmt.kind == Kind::Td0 {
+                    AdvancedTd
+                } else {
+                    Best
+                };
+                for (i, k) in [Store, Fast, Standard, last].into_iter().enumerate() {
                     ui.selectable_value(&mut self.level, i, t(k));
                 }
             });

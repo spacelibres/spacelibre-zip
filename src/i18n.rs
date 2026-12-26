@@ -64,6 +64,7 @@ strings! {
     Fast:"快速","快速","Fast","高速";
     Standard:"标准","標準","Normal","標準";
     Best:"极限","最高","Best","最高";
+    AdvancedTd:"高级 LZHUF","進階 LZHUF","Advanced LZHUF","高度な LZHUF";
     Encrypt:"设置密码","設定密碼","Set password","パスワードを設定";
     Password:"输入密码","輸入密碼","Enter password","パスワードを入力";
     Confirm:"再次输入密码","再次輸入密碼","Confirm password","パスワードを再入力";

@@ -98,6 +98,81 @@ fn independent_floppy_decoders_and_failures() {
     assert!(!output.exists());
 }
 #[test]
+fn teledisk_levels_exchange_and_damage() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let input = root.join("data.bin");
+    let mut data = vec![0u8; 200_000];
+    // Cross the adaptive tree's rebuild threshold repeatedly and exercise
+    // incompressible sectors, overlapping copies and repeated byte pairs.
+    let mut state = 0x5421a738u32;
+    for byte in &mut data[..125_000] {
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        *byte = state as u8;
+    }
+    for (i, byte) in data[125_000..].iter_mut().enumerate() {
+        *byte = if i % 31 < 16 { 0x5a } else { (i % 31) as u8 };
+    }
+    fs::write(&input, &data).unwrap();
+    let p = Progress::default();
+    let mut sizes = vec![];
+    for level in [0, 1, 6, 9] {
+        let ar = root.join(format!("disk{level}.td0"));
+        create(std::slice::from_ref(&input), &ar, level, "", &p).unwrap();
+        let bytes = fs::read(&ar).unwrap();
+        sizes.push(bytes.len());
+        assert_eq!(&bytes[..2], if level == 9 { b"td" } else { b"TD" });
+        let disk = dsk_floppy::td0::decode_td0_bytes(&bytes).unwrap();
+        assert!(disk.faults.is_empty() && disk.notes.is_empty());
+        let fat = fatfs::FileSystem::new(Cursor::new(disk.image), fatfs::FsOptions::new()).unwrap();
+        let mut read = Vec::new();
+        fat.root_dir()
+            .open_file("data.bin")
+            .unwrap()
+            .read_to_end(&mut read)
+            .unwrap();
+        assert!(read == data);
+        let cat = inspect(&ar, "", &p).unwrap();
+        let out = unpack(&ar, &cat, "", &Default::default(), Some(root), &p)
+            .unwrap()
+            .unwrap();
+        assert!(fs::read(out.join("data.bin")).unwrap() == data);
+        if level != 9 {
+            continue;
+        }
+        for end in [12, 13, bytes.len() / 2, bytes.len() - 1] {
+            fs::write(&ar, &bytes[..end]).unwrap();
+            assert!(inspect(&ar, "", &p).is_err());
+        }
+        for at in [10, 12, 1000] {
+            let mut bad = bytes.clone();
+            bad[at] ^= 1;
+            fs::write(&ar, bad).unwrap();
+            assert!(inspect(&ar, "", &p).is_err());
+        }
+        let mut extra = bytes;
+        extra.push(0);
+        fs::write(&ar, extra).unwrap();
+        assert!(unpack(&ar, &cat, "", &Default::default(), Some(root), &p).is_err());
+        assert!(!root.join("disk9 (1)").exists());
+    }
+    assert!(sizes.windows(2).all(|w| w[1] < w[0]), "{sizes:?}");
+    let parts =
+        spacelibre_zip::archive::create_volumes(&[input], &root.join("set.td0"), 9, "", 65536, &p)
+            .unwrap();
+    assert!(parts.len() > 1);
+    let cat = inspect(&parts[0], "", &p).unwrap();
+    let out = unpack(&parts[0], &cat, "", &Default::default(), Some(root), &p)
+        .unwrap()
+        .unwrap();
+    assert!(fs::read(out.join("data.bin")).unwrap() == data);
+    fs::remove_file(&parts[1]).unwrap();
+    assert!(inspect(&parts[0], "", &p).is_err());
+}
+
+#[test]
 fn independent_d88_interleaving_and_rejections() {
     use dsk_floppy::d88::{D88Media, encode_d88_bytes};
     let t = tempfile::tempdir().unwrap();

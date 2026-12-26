@@ -3597,7 +3597,7 @@ dependencies = [
 
 [[package]]
 name = "spacelibre-zip"
-version = "0.1.25"
+version = "0.1.26"
 dependencies = [
  "ar",
  "atlas-cramfs",

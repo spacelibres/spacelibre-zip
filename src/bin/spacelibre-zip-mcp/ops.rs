@@ -103,7 +103,7 @@ pub struct Create {
     inputs: Vec<String>,
     /// Relative logical output name with a canonical suffix, e.g. photos.zip.
     output: String,
-    /// ZIP, 7Z and RAR only. 0 store, 1 fast, 6 normal, 9 best.
+    /// ZIP, 7Z, RAR or TD0. 0 store, 1 fast, 6 normal, 9 best (TeleDisk 2.x LZHUF for TD0).
     level: Option<i64>,
     /// Omit for one archive. Minimum 4096 bytes, 65536 for z01 and zip64.
     part_bytes: Option<u64>,
@@ -171,6 +171,13 @@ impl Workspace {
                     "write_image_bytes":if matches!(f.kind,Kind::Msa | Kind::D88 | Kind::Td0 | Kind::Cqm) {737280} else {1474560},
                     "write_sectors_per_track":if matches!(f.kind,Kind::Msa | Kind::D88 | Kind::Td0 | Kind::Cqm) {9} else {18},
                     "write_heads":2, "write_cylinders":80});
+            }
+            if f.kind == Kind::Td0 {
+                row["profile"]["advanced_lzhuf"] = json!(true);
+                row["profile"]["levels"] =
+                    json!({"0":"raw","1":"pair RLE","6":"mixed RLE","9":"mixed RLE + LZHUF"});
+                row["profile"]["default_level"] = json!(6);
+                row["profile"]["max_decoded_body_bytes"] = json!(4 << 20);
             }
             rows.push(row);
         }

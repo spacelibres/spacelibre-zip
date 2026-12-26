@@ -35,7 +35,7 @@ codex mcp add spacelibre_zip -- /opt/spacelibre-zip/spacelibre-zip-mcp --root "$
 
 优先读取 structuredContent。参数或协议错误也可能出现在 JSON-RPC error。工具失败时检查 isError 和 error 字段。目录可递归选择，名称区分大小写，缺少任一指定条目会拒绝整个提取请求。写入不会覆盖既有归档。每个进程一次运行一个文件任务，并发请求可能收到 busy。大文件须按客户端情况调整超时。取消是协作式的，超时后先检查输出。
 
-`part_bytes` 单位为字节，最小 4096，最大 64 GiB。省略时创建单包。`auto` 对 RAR、SWM 生成原生分卷，其他可写格式生成数字分片和 SHA-256 清单。ZIP 专用的 `z01` 自动选择是否升级，`zip64` 强制使用 64 位目录，两者最小 65536 字节。ZIP 的 open_path 通常为末卷 .zip。SWM 不拆开单个资源，可能超过目标卷大小。ZIP、7Z、RAR 的级别可选 0、1、6、9。更多限制见[格式说明](../README.md#格式清单)。
+`part_bytes` 单位为字节，最小 4096，最大 64 GiB。省略时创建单包。`auto` 对 RAR、SWM 生成原生分卷，其他可写格式生成数字分片和 SHA-256 清单。ZIP 专用的 `z01` 自动选择是否升级，`zip64` 强制使用 64 位目录，两者最小 65536 字节。ZIP 的 open_path 通常为末卷 .zip。SWM 不拆开单个资源，可能超过目标卷大小。ZIP、7Z、RAR、TD0 的级别可选 0、1、6、9。对 TD0，0 为原始扇区，1 采用重复字节对，6 默认使用混合游程，9 再叠加 TeleDisk 2.x LZHUF。查询 `archive_formats` 的 `profile.advanced_lzhuf` 后，可用 `{"inputs":["资料"],"output":"disk.td0","level":9}` 创建高级压缩镜像。更多限制见[格式说明](../README.md#格式清单)。
 
 ## 运行边界与验证
 

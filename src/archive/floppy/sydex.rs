@@ -1,5 +1,6 @@
 //! Sydex disk containers. Only complete 512-byte sectors are exposed to FAT.
 use super::*;
+mod lzhuf;
 
 fn word(data: &[u8]) -> usize {
     u16::from_le_bytes([data[0], data[1]]) as usize
@@ -124,11 +125,43 @@ fn td_crc(data: &[u8]) -> u16 {
     crc
 }
 
-pub(super) fn write_td0(out: &mut File, raw: &[u8], p: &Progress) -> Result<()> {
-    let h = [b'T', b'D', 0, 0, 21, 0, 3, 0, 0, 2];
-    let mut dst = io::BufWriter::new(out);
-    dst.write_all(&h)?;
-    dst.write_all(&td_crc(&h).to_le_bytes())?;
+// Method 2 repeats pairs, interspersed with runs of up to 255 literals.
+fn mixed(sector: &[u8]) -> Vec<u8> {
+    let mut buf = vec![2];
+    let mut start = 0;
+    let mut i = 0;
+    let literals = |buf: &mut Vec<u8>, data: &[u8]| {
+        for chunk in data.chunks(255) {
+            buf.extend([0, chunk.len() as u8]);
+            buf.extend_from_slice(chunk);
+        }
+    };
+    while i + 8 <= sector.len() {
+        let mut n = 2;
+        while i + n < sector.len() && n < 510 && sector[i + n] == sector[i + n - 2] {
+            n += 1;
+        }
+        if n < 8 {
+            i += 1;
+            continue;
+        }
+        literals(&mut buf, &sector[start..i]);
+        buf.extend([1, (n / 2) as u8, sector[i], sector[i + 1]]);
+        i += n & !1;
+        start = i;
+    }
+    literals(&mut buf, &sector[start..]);
+    buf
+}
+
+pub(super) fn write_td0(out: &mut File, raw: &[u8], level: i64, p: &Progress) -> Result<()> {
+    let mut h = [b'T', b'D', 0, 0, 21, 0, 3, 0, 0, 2];
+    if level >= 9 {
+        h[..2].copy_from_slice(b"td");
+    }
+    out.write_all(&h)?;
+    out.write_all(&td_crc(&h).to_le_bytes())?;
+    let mut dst = Vec::new();
     for (i, track) in raw.as_chunks::<4608>().0.iter().enumerate() {
         p.check()?;
         let t = [9, (i / 2) as u8, (i % 2) as u8];
@@ -136,13 +169,20 @@ pub(super) fn write_td0(out: &mut File, raw: &[u8], p: &Progress) -> Result<()> 
         dst.write_all(&[td_crc(&t) as u8])?;
         for (s, sector) in track.as_chunks::<SECTOR>().0.iter().enumerate() {
             dst.write_all(&[t[1], t[2], (s + 1) as u8, 2, 0, td_crc(sector) as u8])?;
-            if sector
-                .as_chunks::<2>()
-                .0
-                .iter()
-                .all(|pair| pair == &sector[..2])
+            if level > 0
+                && sector
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
+                    .all(|pair| pair == &sector[..2])
             {
                 dst.write_all(&[5, 0, 1, 0, 1, sector[0], sector[1]])?;
+            } else if let Some(encoded) = (level >= 6)
+                .then(|| mixed(sector))
+                .filter(|e| e.len() <= SECTOR)
+            {
+                dst.write_all(&(encoded.len() as u16).to_le_bytes())?;
+                dst.write_all(&encoded)?;
             } else {
                 dst.write_all(&[1, 2, 0])?;
                 dst.write_all(sector)?;
@@ -150,7 +190,11 @@ pub(super) fn write_td0(out: &mut File, raw: &[u8], p: &Progress) -> Result<()> 
         }
     }
     dst.write_all(&[255, 255, 255, td_crc(&[255; 3]) as u8])?;
-    dst.flush()?;
+    if level >= 9 {
+        out.write_all(&lzhuf::encode(&dst, p)?)?;
+    } else {
+        out.write_all(&dst)?;
+    }
     Ok(())
 }
 
@@ -187,19 +231,24 @@ fn sector(mut src: &[u8], mut dest: &mut [u8]) -> Result<()> {
 fn td0(mut src: &[u8], p: &Progress) -> Result<(Vec<u8>, usize, usize)> {
     let h = take(&mut src, 12)?;
     let heads = h[9] as usize;
-    if &h[..2] != b"TD" || h[2] != 0 || !(1..=2).contains(&heads) {
+    let packed = match &h[..2] {
+        b"TD" => false,
+        b"td" if (20..30).contains(&h[4]) => true,
+        _ => return Err(Error::Unsupported),
+    };
+    if h[2] != 0 || !(1..=2).contains(&heads) {
         return Err(Error::Unsupported);
     }
     if td_crc(&h[..10]).to_le_bytes() != h[10..] {
         return Err(Error::Changed);
     }
+    let mut body = lzhuf::Body::new(src, packed);
     if h[7] & 128 != 0 {
-        let crc = take(&mut src, 2)?;
-        if src.len() < 8 {
-            return Err(Error::Changed);
-        }
-        let len = word(src);
-        if td_crc(take(&mut src, len + 8)?).to_le_bytes() != crc {
+        let crc = word(body.take(2)?);
+        let mut comment = body.take(8)?.to_vec();
+        let len = word(&comment);
+        comment.extend_from_slice(body.take(len)?);
+        if td_crc(&comment) as usize != crc {
             return Err(Error::Changed);
         }
     }
@@ -208,7 +257,7 @@ fn td0(mut src: &[u8], p: &Progress) -> Result<(Vec<u8>, usize, usize)> {
     let mut track = 0;
     loop {
         p.check()?;
-        let t = take(&mut src, 4)?;
+        let t: [u8; 4] = body.take(4)?.try_into().unwrap();
         if t[0] == 255 {
             break;
         }
@@ -227,7 +276,7 @@ fn td0(mut src: &[u8], p: &Progress) -> Result<(Vec<u8>, usize, usize)> {
         raw.resize(start + spt * SECTOR, 0);
         let mut seen = [false; MAX_SPT];
         for _ in 0..spt {
-            let d = take(&mut src, 6)?;
+            let d: [u8; 6] = body.take(6)?.try_into().unwrap();
             let id = d[2] as usize;
             if d[..2] != t[1..3]
                 || d[3] != 2
@@ -240,15 +289,15 @@ fn td0(mut src: &[u8], p: &Progress) -> Result<(Vec<u8>, usize, usize)> {
             seen[id - 1] = true;
             let pos = start + (id - 1) * SECTOR;
             let dst = &mut raw[pos..pos + SECTOR];
-            let len = word(take(&mut src, 2)?);
-            sector(take(&mut src, len)?, dst)?;
+            let len = word(body.take(2)?);
+            sector(body.take(len)?, dst)?;
             if td_crc(dst) as u8 != d[5] {
                 return Err(Error::Changed);
             }
         }
         track += 1;
     }
-    if !src.is_empty() || track == 0 || !track.is_multiple_of(heads) {
+    if !body.finished() || track == 0 || !track.is_multiple_of(heads) {
         return Err(Error::Changed);
     }
     Ok((raw, heads, spt))
@@ -303,6 +352,10 @@ fn libdsk_reference() {
     let root = PathBuf::from(std::env::var_os("DSK_FIXTURES").unwrap());
     let p = Progress::default();
     let a = td0(&fs::read(root.join("plain.td0")).unwrap(), &p).unwrap();
+    let compressed = fs::read(root.join("packed.td0")).unwrap();
+    let advanced = td0(&compressed, &p).unwrap();
+    assert!(advanced == a);
+    assert!(td0(&compressed[..compressed.len() - 1], &p).is_err());
     let b = cqm(&fs::read(root.join("disk.cqm")).unwrap(), &p).unwrap();
     assert!(a == b);
     assert_eq!((a.0.len(), a.1, a.2), (737280, 2, 9));

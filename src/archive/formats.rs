@@ -61,7 +61,7 @@ impl Format {
         matches!(self.kind, Kind::Zip | Kind::Seven | Kind::Rar)
     }
     pub fn levels(self) -> bool {
-        matches!(self.kind, Kind::Zip | Kind::Seven | Kind::Rar)
+        matches!(self.kind, Kind::Zip | Kind::Seven | Kind::Rar | Kind::Td0)
     }
     pub fn matches(self, path: &Path) -> bool {
         path.file_name().and_then(|s| s.to_str()).is_some_and(|s| {

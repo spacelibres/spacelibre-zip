@@ -178,6 +178,7 @@ fn every_writable_suffix_round_trips_over_stdio() {
         ("imd", "write_image_bytes", json!(1474560)),
         ("d88", "write_image_bytes", json!(737280)),
         ("td0", "write_image_bytes", json!(737280)),
+        ("td0", "advanced_lzhuf", json!(true)),
         ("cqm", "write_image_bytes", json!(737280)),
         ("img", "filesystem", json!("FAT12")),
         ("sit", "max_write_name_bytes", json!(31)),
@@ -195,6 +196,40 @@ fn every_writable_suffix_round_trips_over_stdio() {
         json!({"inputs":["note.bin"],"output":"solid.pna","solid":true,"part_bytes":4096}),
     );
     c.ok("archive_test", json!({"archive":"solid.pna.001"}));
+    c.ok(
+        "archive_create",
+        json!({"inputs":["note.bin"],"output":"advanced.td0","level":9}),
+    );
+    assert!(
+        fs::read(root.join("advanced.td0"))
+            .unwrap()
+            .starts_with(b"td")
+    );
+    c.ok("archive_test", json!({"archive":"advanced.td0"}));
+    c.denied(
+        "archive_extract",
+        json!({"archive":"advanced.td0","parent":"../","all":true}),
+    );
+    c.denied(
+        "archive_create",
+        json!({"inputs":["note.bin"],"output":"../bad.td0","level":9}),
+    );
+    c.denied(
+        "archive_create",
+        json!({"inputs":["note.bin"],"output":"bad.td0","level":8}),
+    );
+    let advanced = c.ok(
+        "archive_extract",
+        json!({"archive":"advanced.td0","entries":["note.bin"]}),
+    );
+    assert_eq!(
+        fs::read(
+            root.join(advanced["directory"].as_str().unwrap())
+                .join("note.bin")
+        )
+        .unwrap(),
+        data
+    );
     let rows = caps["formats"].as_array().unwrap();
     assert_eq!(rows.len(), FORMATS.len());
     for (row, fmt) in rows.iter().zip(FORMATS) {

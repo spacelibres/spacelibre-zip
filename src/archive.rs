@@ -1,0 +1,508 @@
+use flate2::read::MultiGzDecoder;
+use sevenz_rust2::{ArchiveReader, Password};
+use std::{
+    collections::HashSet,
+    fs::{self, File},
+    io::{self, BufReader, Read, Write},
+    path::{Path, PathBuf},
+    sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed},
+};
+use zip::{ZipArchive, ZipWriter, write::SimpleFileOptions};
+
+const MAX_FILES: usize = 200_000;
+const MAX_BYTES: u64 = 64 << 30;
+
+#[derive(Debug)]
+pub enum Error {
+    Unsafe(String),
+    Duplicate(String),
+    Limit,
+    Password,
+    Cancelled,
+    Changed,
+    Exists,
+    Other(String),
+}
+type Result<T> = std::result::Result<T, Error>;
+
+impl From<io::Error> for Error {
+    fn from(e: io::Error) -> Self {
+        Self::Other(e.to_string())
+    }
+}
+impl From<zip::result::ZipError> for Error {
+    fn from(e: zip::result::ZipError) -> Self {
+        use zip::result::ZipError::*;
+        match e {
+            InvalidPassword | UnsupportedArchive(zip::result::ZipError::PASSWORD_REQUIRED) => {
+                Self::Password
+            }
+            _ => Self::Other(e.to_string()),
+        }
+    }
+}
+impl From<sevenz_rust2::Error> for Error {
+    fn from(e: sevenz_rust2::Error) -> Self {
+        match e {
+            sevenz_rust2::Error::PasswordRequired | sevenz_rust2::Error::MaybeBadPassword(_) => {
+                Self::Password
+            }
+            _ => Self::Other(e.to_string()),
+        }
+    }
+}
+
+#[derive(Default)]
+pub struct Progress {
+    pub cancel: AtomicBool,
+    pub bytes: AtomicU64,
+    pub total: AtomicU64,
+}
+impl Progress {
+    fn check(&self) -> Result<()> {
+        if self.cancel.load(Relaxed) {
+            Err(Error::Cancelled)
+        } else {
+            Ok(())
+        }
+    }
+    fn copy(&self, src: &mut dyn Read, dst: &mut dyn Write, expected: u64) -> Result<()> {
+        let mut buf = [0; 64 * 1024];
+        let mut left = expected;
+        loop {
+            self.check()?;
+            let n = src.read(&mut buf)?;
+            if n == 0 {
+                break;
+            }
+            left = left.checked_sub(n as u64).ok_or(Error::Changed)?;
+            dst.write_all(&buf[..n])?;
+            self.bytes.fetch_add(n as u64, Relaxed);
+        }
+        if left != 0 {
+            return Err(Error::Changed);
+        }
+        dst.flush()?;
+        Ok(())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Entry {
+    pub name: String,
+    pub dir: bool,
+    pub size: u64,
+    pub packed: Option<u64>,
+    pub encrypted: bool,
+}
+
+#[derive(Debug, Default)]
+pub struct Catalog {
+    pub entries: Vec<Entry>,
+    pub size: u64,
+    pub packed: u64,
+}
+
+// Interpret both separators on every OS, and reject Windows aliases on all platforms.
+fn portable(raw: &str) -> Result<String> {
+    let mut parts = Vec::new();
+    let normalized = raw.replace('\\', "/");
+    for p in normalized.split('/') {
+        if p == "." {
+            continue;
+        }
+        let base = p
+            .split('.')
+            .next()
+            .unwrap_or("")
+            .trim_end()
+            .to_ascii_uppercase();
+        let device = matches!(
+            base.as_str(),
+            "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$"
+        ) || ["COM", "LPT"].iter().any(|prefix| {
+            base.strip_prefix(prefix).is_some_and(|n| {
+                n.len() == 1 && n.as_bytes()[0].is_ascii_digit() || matches!(n, "¹" | "²" | "³")
+            })
+        });
+        if p.is_empty()
+            || p.ends_with([' ', '.'])
+            || device
+            || p.contains([':', '<', '>', '"', '|', '?', '*'])
+            || p.chars().any(char::is_control)
+            || parts.len() >= 128
+        {
+            return Err(Error::Unsafe(raw.into()));
+        }
+        parts.push(p);
+    }
+    if parts.is_empty() {
+        return Err(Error::Unsafe(raw.into()));
+    }
+    Ok(parts.join("/"))
+}
+
+#[derive(Default)]
+struct Index {
+    data: Catalog,
+    names: HashSet<String>,
+}
+impl Index {
+    fn add(&mut self, mut e: Entry) -> Result<()> {
+        if e.dir {
+            e.name = e.name.trim_end_matches(['/', '\\']).into();
+            if e.name == "." {
+                return Ok(());
+            }
+        }
+        e.name = portable(&e.name)?;
+        if !self.names.insert(e.name.to_lowercase()) {
+            return Err(Error::Duplicate(e.name));
+        }
+        self.data.size = self.data.size.saturating_add(e.size);
+        if self.data.entries.len() >= MAX_FILES || self.data.size > MAX_BYTES {
+            return Err(Error::Limit);
+        }
+        self.data.entries.push(e);
+        Ok(())
+    }
+}
+
+#[derive(Clone, Copy)]
+enum Format {
+    Zip,
+    Seven,
+    Tar,
+    Tgz,
+}
+
+fn format(path: &Path) -> Option<Format> {
+    let name = path.file_name()?.to_str()?.to_lowercase();
+    if name.ends_with(".tar.gz") || name.ends_with(".tgz") {
+        Some(Format::Tgz)
+    } else if name.ends_with(".tar") {
+        Some(Format::Tar)
+    } else if name.ends_with(".7z") {
+        Some(Format::Seven)
+    } else if name.ends_with(".zip") {
+        Some(Format::Zip)
+    } else {
+        None
+    }
+}
+pub fn supported(path: &Path) -> bool {
+    format(path).is_some()
+}
+pub fn stem(path: &Path) -> String {
+    let s = path.file_stem().unwrap_or_default().to_string_lossy();
+    if matches!(format(path), Some(Format::Tgz)) && s.to_lowercase().ends_with(".tar") {
+        s[..s.len() - 4].to_owned()
+    } else {
+        s.into_owned()
+    }
+}
+
+fn seven(file: File, password: &str) -> Result<ArchiveReader<File>> {
+    Ok(ArchiveReader::new_with_memory_limit(
+        file,
+        Password::from(password),
+        512 * 1024,
+    )?)
+}
+fn tar_reader(file: File, fmt: Format) -> tar::Archive<Box<dyn Read>> {
+    let input = BufReader::new(file);
+    let reader: Box<dyn Read> = match fmt {
+        Format::Tgz => Box::new(MultiGzDecoder::new(input)),
+        _ => Box::new(input),
+    };
+    tar::Archive::new(reader)
+}
+fn tar_entry<R: Read>(f: &tar::Entry<'_, R>) -> Result<Entry> {
+    let kind = f.header().entry_type();
+    let path = f.path_bytes();
+    let name = std::str::from_utf8(&path)
+        .map_err(|_| Error::Unsafe(String::from_utf8_lossy(&path).into()))?
+        .to_owned();
+    if !kind.is_file() && !kind.is_dir() {
+        return Err(Error::Unsafe(name));
+    }
+    Ok(Entry {
+        name,
+        dir: kind.is_dir(),
+        size: f.size(),
+        packed: None,
+        encrypted: false,
+    })
+}
+
+pub fn inspect(path: &Path, password: &str, progress: &Progress) -> Result<Catalog> {
+    let file = File::open(path)?;
+    let mut index = Index::default();
+    index.data.packed = file.metadata()?.len();
+    match format(path).unwrap_or(Format::Zip) {
+        Format::Zip => {
+            let zip = ZipArchive::new(BufReader::new(file))?;
+            for i in 0..zip.len() {
+                progress.check()?;
+                let f = zip.by_index_data(i)?;
+                if f.is_symlink() {
+                    return Err(Error::Unsafe(f.name()?.into_owned()));
+                }
+                index.add(Entry {
+                    name: f.name()?.into_owned(),
+                    dir: f.is_dir(),
+                    size: f.size(),
+                    packed: Some(f.compressed_size()),
+                    encrypted: f.encrypted(),
+                })?;
+            }
+        }
+        Format::Seven => {
+            let reader = seven(file, password)?;
+            let ar = reader.archive();
+            for (i, f) in ar.files.iter().enumerate() {
+                progress.check()?;
+                if f.is_anti_item || f.windows_attributes & 0x400 != 0 {
+                    return Err(Error::Unsafe(f.name.clone()));
+                }
+                index.add(Entry {
+                    name: f.name.clone(),
+                    dir: f.is_directory,
+                    size: f.size,
+                    packed: None,
+                    encrypted: ar.is_file_encrypted(i),
+                })?;
+            }
+        }
+        fmt => {
+            for f in tar_reader(file, fmt).entries()? {
+                progress.check()?;
+                index.add(tar_entry(&f?)?)?;
+            }
+        }
+    }
+    Ok(index.data)
+}
+
+pub fn create(
+    inputs: &[PathBuf],
+    dest: &Path,
+    level: i64,
+    password: &str,
+    progress: &Progress,
+) -> Result<()> {
+    if dest.try_exists()? {
+        return Err(Error::Exists);
+    }
+    let mut index = Index::default();
+    let mut paths = vec![];
+    for input in inputs {
+        let parent = input
+            .parent()
+            .ok_or_else(|| Error::Unsafe(input.display().to_string()))?;
+        for item in walkdir::WalkDir::new(input)
+            .follow_root_links(false)
+            .sort_by_file_name()
+        {
+            progress.check()?;
+            let item = item.map_err(io::Error::from)?;
+            let p = item.path();
+            let name = p
+                .strip_prefix(parent)
+                .unwrap()
+                .to_str()
+                .ok_or_else(|| Error::Unsafe(p.display().to_string()))?;
+            let meta = fs::symlink_metadata(p)?;
+            if (!meta.is_dir() && !meta.is_file()) || (cfg!(unix) && name.contains('\\')) {
+                return Err(Error::Unsafe(name.into()));
+            }
+            index.add(Entry {
+                name: name.into(),
+                dir: meta.is_dir(),
+                size: if meta.is_dir() { 0 } else { meta.len() },
+                packed: None,
+                encrypted: !password.is_empty(),
+            })?;
+            paths.push(p.to_owned());
+        }
+    }
+    if paths.is_empty() {
+        return Err(Error::Changed);
+    }
+    progress.total.store(index.data.size, Relaxed);
+    let mut tmp = tempfile::NamedTempFile::new_in(dest.parent().unwrap_or(Path::new(".")))?;
+    let mut zip = ZipWriter::new(tmp.as_file_mut());
+    for (entry, path) in index.data.entries.iter().zip(paths) {
+        progress.check()?;
+        let mut opt = SimpleFileOptions::default().large_file(entry.size >= 0xffff_ffff);
+        if let Ok(stamp) = path.metadata()?.modified() {
+            let date = time::OffsetDateTime::from(stamp);
+            if let Ok(dt) =
+                zip::DateTime::try_from(time::PrimitiveDateTime::new(date.date(), date.time()))
+            {
+                opt = opt.last_modified_time(dt);
+            }
+        }
+        if entry.dir {
+            zip.add_directory(&entry.name, opt)?;
+            continue;
+        }
+        if level == 0 {
+            opt = opt.compression_method(zip::CompressionMethod::Stored);
+        } else {
+            opt = opt
+                .compression_method(zip::CompressionMethod::Deflated)
+                .compression_level(Some(level));
+        }
+        let opt = if password.is_empty() {
+            opt
+        } else {
+            opt.with_aes_encryption(zip::AesMode::Aes256, password)
+        };
+        zip.start_file(&entry.name, opt)?;
+        progress.copy(&mut File::open(path)?, &mut zip, entry.size)?;
+    }
+    zip.finish()?.sync_all()?;
+    progress.check()?;
+    tmp.persist_noclobber(dest)
+        .map_err(|e| Error::from(e.error))?;
+    Ok(())
+}
+
+pub fn selected(name: &str, selection: &HashSet<String>) -> bool {
+    selection.is_empty()
+        || selection.contains(name)
+        || name
+            .match_indices('/')
+            .any(|(i, _)| selection.contains(&name[..i]))
+}
+
+/// Test reads the same streams as extraction but discards bytes when no destination is supplied.
+pub fn unpack(
+    path: &Path,
+    catalog: &Catalog,
+    password: &str,
+    selection: &HashSet<String>,
+    parent: Option<&Path>,
+    progress: &Progress,
+) -> Result<Option<PathBuf>> {
+    let temp = parent.map(tempfile::tempdir_in).transpose()?;
+    let mut pending: std::collections::HashMap<_, _> = catalog
+        .entries
+        .iter()
+        .filter(|e| selected(&e.name, selection))
+        .map(|e| (e.name.as_str(), e))
+        .collect();
+    if pending.is_empty() && !selection.is_empty() {
+        return Err(Error::Changed);
+    }
+    progress
+        .total
+        .store(pending.values().map(|e| e.size).sum(), Relaxed);
+    let mut take = |raw: &str, dir: bool, src: &mut dyn Read| -> Result<()> {
+        progress.check()?;
+        let raw = if dir {
+            raw.trim_end_matches(['/', '\\'])
+        } else {
+            raw
+        };
+        if dir && raw == "." {
+            return Ok(());
+        }
+        let name = portable(raw)?;
+        if !selected(&name, selection) {
+            return Ok(());
+        }
+        let e = pending.remove(name.as_str()).ok_or(Error::Changed)?;
+        if e.dir != dir {
+            return Err(Error::Changed);
+        }
+        if let Some(root) = &temp {
+            let dest = root.path().join(&e.name);
+            if dir {
+                fs::create_dir_all(dest)?
+            } else {
+                fs::create_dir_all(dest.parent().unwrap())?;
+                progress.copy(src, &mut File::create_new(dest)?, e.size)?;
+            }
+        } else if !dir {
+            progress.copy(src, &mut io::sink(), e.size)?;
+        }
+        Ok(())
+    };
+    let file = File::open(path)?;
+    match format(path).unwrap_or(Format::Zip) {
+        Format::Zip => {
+            let mut zip = ZipArchive::new(BufReader::new(file))?;
+            for i in 0..zip.len() {
+                progress.check()?;
+                let meta = zip.by_index_data(i)?;
+                let name = meta.name()?.into_owned();
+                let dir = meta.is_dir();
+                if meta.is_symlink() {
+                    return Err(Error::Unsafe(name));
+                }
+                if !selection.is_empty()
+                    && !selected(&portable(name.trim_end_matches(['/', '\\']))?, selection)
+                {
+                    continue;
+                }
+                let mut f = if meta.encrypted() {
+                    zip.by_index_decrypt(i, password.as_bytes())?
+                } else {
+                    zip.by_index(i)?
+                };
+                take(&name, dir, &mut f)?;
+            }
+        }
+        Format::Seven => {
+            let mut reader = seven(file, password)?;
+            let mut result = Ok(());
+            reader.for_each_entries(|e, r| {
+                result = take(&e.name, e.is_directory, r);
+                Ok(result.is_ok())
+            })?;
+            result?;
+        }
+        fmt => {
+            let mut ar = tar_reader(file, fmt);
+            for item in ar.entries()? {
+                let mut f = item?;
+                let e = tar_entry(&f)?;
+                take(&e.name, e.dir, &mut f)?;
+            }
+            // Drain through the gzip trailer to check its checksum.
+            let mut rest = ar.into_inner();
+            let mut buf = [0; 8192];
+            while rest.read(&mut buf)? != 0 {
+                progress.check()?;
+            }
+        }
+    }
+    if !pending.is_empty() {
+        return Err(Error::Changed);
+    }
+    progress.check()?;
+    if let (Some(root), Some(parent)) = (temp, parent) {
+        let base = portable(&stem(path)).unwrap_or_else(|_| "archive".into());
+        let base = if base.contains('/') { "archive" } else { &base };
+        for i in 0..10000 {
+            let dest = if i == 0 {
+                parent.join(base)
+            } else {
+                parent.join(format!("{base} ({i})"))
+            };
+            if dest.try_exists()? {
+                continue;
+            }
+            fs::rename(root.path(), &dest)?;
+            let _ = root.keep();
+            return Ok(Some(dest));
+        }
+        return Err(Error::Exists);
+    }
+    Ok(None)
+}
+
+#[cfg(test)]
+mod tests;

@@ -95,8 +95,22 @@ pub(super) fn write(
     };
     let mut buf = vec![0; CHUNK];
     out.write_all(&INFO)?;
-    for (e, path) in entries.iter().zip(paths) {
+    // unar treats explicit "parent/" records as empty files and then
+    // cannot extract parent/child. Let paths imply all nonempty parents.
+    let parents: HashSet<_> = entries
+        .iter()
+        .filter_map(|e| e.name.rsplit_once('/').map(|(parent, _)| parent))
+        .collect();
+    // Some readers buffer consecutive zero-size members until the next
+    // payload. Keep the last payload after any trailing empty records.
+    let last = entries.iter().rposition(|e| e.size > 0);
+    let order = (0..entries.len()).filter(|&i| Some(i) != last).chain(last);
+    for i in order {
         p.check()?;
+        let (e, path) = (&entries[i], &paths[i]);
+        if e.dir && parents.contains(e.name.as_str()) {
+            continue;
+        }
         if e.size > LIMIT {
             return Err(Error::Limit);
         }

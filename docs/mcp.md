@@ -33,7 +33,7 @@ codex mcp add spacelibre_zip -- /opt/spacelibre-zip/spacelibre-zip-mcp --root "$
 | archive_create | `{"inputs":["资料"],"output":"sample.zip","level":6,"split":"zip64","part_bytes":67108864}` | open_path 用于重新打开，另有卷数、卷序列末项和可选的校验清单。创建后应再调用 archive_test |
 | archive_extract | `{"archive":"sample.zip","entries":["资料/a.txt"]}` | directory 为实际新建的子目录。完整提取用 `{"archive":"sample.zip","all":true}` |
 
-Amiga LZX 可用 `{"inputs":["docs","readme.txt"],"output":"work.lzx","level":6}`。级别 0 直接存储，1、6、9 分别尝试快速、普通、最高压缩。至多 64 字节或压缩后未变小的文件原样存储。路径为 Latin-1，目录末尾斜杠也计入 255 字节上限。单文件上限 256 MiB。合并流只读，每组压缩前后均限 256 MiB。支持数字分片。
+Amiga LZX 可用 `{"inputs":["docs","readme.txt"],"output":"work.lzx","level":6}`。级别 0 直接存储，1、6、9 分别尝试快速、普通、最高压缩。至多 64 字节或压缩后未变小的文件原样存储。路径为 Latin-1，目录末尾斜杠也计入 255 字节上限。单文件上限 256 MiB。合并流只读，每组压缩前后均限 256 MiB。非空目录由成员路径表示。选择提取时按检查结果列出的完整文件名指定。部分外部读取器不能保留空目录或仅有空文件的包。支持数字分片。
 
 ATR 先查询 `archive_formats` 的 `{"suffix":"atr"}`。示例 `{"inputs":["DEMO.BIN","FILE_ID.DIZ"],"output":"disk.atr","atr_layout":"dos25"}`。省略 `atr_layout` 或使用 `auto` 时按 `dos20s`、`dos25`、`dos20d` 的顺序选择最小可用盘型。指定盘型后不会升档。按 `profile.layouts` 的每块净容量分别对文件大小向上取整，每个文件至少一块。最多 64 个单层文件，大写 ASCII 8.3 名称允许数字和下划线。无压缩、无内容校验，不传级别。仅支持数字分片。
 

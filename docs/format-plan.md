@@ -21,6 +21,7 @@
 | 0.1.32 D64 | [35 磁道独立解码、满盘、满目录、链损坏测试](../tests/d64.rs)和[外部镜像](../src/archive/tests.rs) | REL 写入、扩展磁道分配表、非标准 DOS、保护盘及实机样本 |
 | 0.1.33 ATR | [三种 DOS 2 数据盘、满盘、分片、损坏检查](../tests/atr.rs)和[外部镜像逐字节重建](../src/archive/tests.rs) | MyDOS、SpartaDOS 写入，更多真实启动盘、非标准布局和全空文件样本 |
 | 0.1.34 Amiga LZX | [模式 0、2 写入与损坏测试](../tests/lzx.rs)、[外部合并流读取](../src/archive/tests.rs)及 [Linux unar 互读用例](../tests/interoperability.rs) | 合并流写入、对齐偏移与编码树复用写入、更多原始 Amiga 样本 |
+| 0.1.35 Amiga LZX 互读修复 | [嵌套目录与末尾空文件](../tests/lzx.rs)、[unar 逐文件验证](../tests/interoperability.rs) | 部分工具将单独的空目录标记当作空文件，或遗漏仅有空文件的归档 |
 
 ## 待办顺序
 

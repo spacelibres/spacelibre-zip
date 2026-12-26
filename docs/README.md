@@ -59,7 +59,7 @@
 
 [Amiga LZX 实现](../src/archive/lzx.rs)使用 [amiga-lzx 0.1.5](https://github.com/bitplane/amiga-lzx/tree/daf42aeac50a1e4854b9b6cda286b02df309abf5) 的 Rust 匹配器及编码器，许可证标识为 WTFPL。[算法说明](https://github.com/bitplane/amiga-lzx/blob/master/ALGORITHM.md)适用于 Amiga 归档。CAB 和 WIM 使用微软的另一种 LZX 数据流。
 
-写入级别 0 使用模式 0 直接存储。级别 1、6、9 依次使用 Quick、Normal、Max，产生模式 2 的第二类块。每个文件单独编码，每 256 KiB 重新建立匹配索引，跨块保留编码树的差分状态。文件不超过 64 字节或压缩后未缩小时存储。回退时从同一句柄重新读取并复核长度与 CRC。保留目录和空文件，完整路径最长 255 个 Latin-1 字节，目录计入末尾的斜杠。单文件、读取时的单组合并流和每组压缩数据分别限 256 MiB。加密、合并流写入和原生分卷未实现。
+写入级别 0 使用模式 0 直接存储。级别 1、6、9 依次使用 Quick、Normal、Max，产生模式 2 的第二类块。每个文件单独编码，每 256 KiB 重新建立匹配索引，跨块保留编码树的差分状态。文件不超过 64 字节或压缩后未缩小时存储。回退时从同一句柄重新读取并复核长度与 CRC。0.1.34 的 [Linux 互读测试](https://github.com/spacelibres/spacelibre-zip/actions/runs/52018785034/job/160837975662) 发现 unar 将显式父目录当作同名空文件，导致子文件提取失败。从 0.1.35 起非空目录由子项路径表示。如有末尾空文件，将最后一个非空成员移到末尾，以便读取器提交缓冲的记录。SpaceLibre ZIP 保留空目录和空文件。部分工具会将空目录当作文件，或忽略仅含空文件的包。完整路径最长 255 个 Latin-1 字节，目录计入末尾的斜杠。单文件、读取时的单组合并流和每组压缩数据分别限 256 MiB。加密、合并流写入和原生分卷未实现。
 
 `cargo test --locked --release --test lzx` 用 unarc-rs 0.8.1 核对压缩模式、CRC 和还原字节，另测跨块、不易压缩的数据、损坏记录头、内容损坏、首块声明过长、路径、取消和数字分片。`cargo test --locked --release --lib external_archives` 读取 unarc-rs 样本 license.lzx 和 multi.lzx，后者含四个共用数据流的文件，单独提取末项并核对 40,960 字节。样本说明记录了 unlzx 和 unar 的验证。Linux 安装 unar 后，运行 `cargo test --locked --release --test interoperability amiga_lzx -- --ignored` 交叉解码四档输出。
 

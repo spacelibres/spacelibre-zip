@@ -25,6 +25,7 @@ fn amiga_lzx_stored_and_compressed() {
     fs::write(dir.join("first.txt"), &bytes).unwrap();
     fs::write(dir.join("small.txt"), b"small").unwrap();
     fs::write(dir.join("empty"), []).unwrap();
+    fs::write(dir.join("trailing"), []).unwrap();
     for level in [0, 1, 6, 9] {
         let path = root.join(format!("archive{level}.lzx"));
         create(
@@ -41,6 +42,7 @@ fn amiga_lzx_stored_and_compressed() {
         assert!(fs::read(out.join("docs/first.txt")).unwrap() == bytes);
         assert_eq!(fs::read(out.join("docs/small.txt")).unwrap(), b"small");
         assert_eq!(fs::metadata(out.join("docs/empty")).unwrap().len(), 0);
+        assert_eq!(fs::metadata(out.join("docs/trailing")).unwrap().len(), 0);
     }
 }
 

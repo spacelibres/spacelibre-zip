@@ -81,7 +81,8 @@ fn folders_latin1_selective_extract_and_slices() {
     let parts = create_volumes(&[dir], &path, 6, "", 4096, &p).unwrap();
     assert!(parts.len() > 2);
     let cat = inspect(&parts[0], "", &p).unwrap();
-    assert_eq!(cat.entries.len(), 4);
+    assert_eq!(cat.entries.len(), 3);
+    assert!(!cat.entries.iter().any(|e| e.name == "docs"));
     let selection = ["docs/empty".to_string(), "docs/Øresund.txt".to_string()].into();
     let out = unpack(&parts[0], &cat, "", &selection, Some(root), &p)
         .unwrap()
@@ -153,6 +154,35 @@ fn crc_limits_truncation_and_paths_fail_without_partial_files() {
         assert_eq!(fs::read_dir(&out).unwrap().count(), 0);
         assert!(!root.join("X").exists());
     }
+}
+
+#[test]
+fn directories_are_implicit_and_trailing_empty_files_are_visible() {
+    let t = tempfile::tempdir().unwrap();
+    let dir = t.path().join("parent");
+    fs::create_dir_all(dir.join("child")).unwrap();
+    fs::write(dir.join("child/data"), b"archive".repeat(5000)).unwrap();
+    fs::write(dir.join("z-empty"), []).unwrap();
+    let dest = t.path().join("folders.lzx");
+    let p = Progress::default();
+    create(&[dir], &dest, 6, "", &p).unwrap();
+    let mut ar = LzxArchive::new(fs::File::open(&dest).unwrap()).unwrap();
+    let empty = ar.get_next_entry().unwrap().unwrap();
+    assert_eq!(empty.name, "parent/z-empty");
+    assert!(ar.read(&empty).unwrap().is_empty());
+    let payload = ar.get_next_entry().unwrap().unwrap();
+    assert_eq!(payload.name, "parent/child/data");
+    assert_eq!(ar.read(&payload).unwrap(), b"archive".repeat(5000));
+    assert!(ar.get_next_entry().unwrap().is_none());
+    let cat = inspect(&dest, "", &p).unwrap();
+    let out = unpack(&dest, &cat, "", &Default::default(), Some(t.path()), &p)
+        .unwrap()
+        .unwrap();
+    assert!(out.join("parent/z-empty").is_file());
+    assert_eq!(
+        fs::read(out.join("parent/child/data")).unwrap(),
+        b"archive".repeat(5000)
+    );
 }
 
 #[test]

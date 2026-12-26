@@ -161,7 +161,8 @@ impl Workspace {
             if f.kind == Kind::Lzx {
                 row["profile"] = json!({"read":[0,2],"write":[0,2],"read_merged":true,"write_merged":false,
                     "write_names":"Latin-1 paths with / separators, directory paths include trailing /",
-                    "max_path_bytes":255,"max_entry_bytes":256<<20,"max_read_group_bytes":256<<20,
+                    "implicit_parents":true,"empty_directory_marker":"/","max_path_bytes":255,
+                    "max_entry_bytes":256<<20,"max_read_group_bytes":256<<20,
                     "max_packed_group_bytes":256<<20,"checksum":"CRC-32","encrypted":false,
                     "levels":{"0":[0],"1":[0,2],"6":[0,2],"9":[0,2]},"default_level":6});
             }

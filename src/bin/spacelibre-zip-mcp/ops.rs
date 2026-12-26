@@ -40,6 +40,8 @@ impl From<Error> for Failure {
             Error::ArcName(_) => "arc_ascii_8_3",
             Error::ZooName(_) => "zoo_ascii_8_3",
             Error::SqName(_) => "sq_ascii_8_3",
+            Error::PrgName(_) => "t64_prg_name",
+            Error::PrgAddress(_) => "t64_prg_address",
             Error::LatinOnly(_) => "latin1_only",
             Error::MacName(_) => "mac_roman_31_bytes",
             Error::Other(_) => "archive_or_io_error",
@@ -143,6 +145,13 @@ impl Workspace {
                 "name":f.label, "suffix":f.suffix, "create":f.writable(),
                 "single_file":f.single(), "levels":f.levels(), "split":modes
             });
+            if f.kind == Kind::T64 {
+                row["profile"] = json!({"version":"1.1","flat_files_only":true,"write":["prg"],
+                    "entry_type":1,"compressed":false,"encrypted":false,"max_write_files":63,
+                    "write_names":"1-16 uppercase ASCII letters, digits, internal spaces or hyphens + .prg",
+                    "load_address":"first two bytes, little endian","max_write_end_exclusive":65535,
+                    "min_write_bytes":3,"checksum":false});
+            }
             if f.kind == Kind::Sq {
                 row["profile"] = json!({"read":["sq","sq2"],"write":["sq"],
                     "write_names":"ASCII 8.3","max_entry_bytes":256<<20,

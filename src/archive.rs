@@ -13,6 +13,7 @@ mod pna;
 mod sit;
 mod sq;
 mod squeeze;
+mod t64;
 mod volumes;
 mod volumes_zip;
 mod wim;
@@ -51,6 +52,8 @@ pub enum Error {
     ArcName(String),
     ZooName(String),
     SqName(String),
+    PrgName(String),
+    PrgAddress(String),
     LatinOnly(String),
     MacName(String),
     Other(String),

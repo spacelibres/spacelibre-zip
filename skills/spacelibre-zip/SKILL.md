@@ -17,6 +17,8 @@ Use the user's language. Discover the five archive tools on the configured local
 
 ## Format limits
 
+For T64, check `archive_formats` with `{"suffix":"t64"}`. Create an uncompressed C64S 1.1 tape from 1–63 flat PRG files only. Use 1–16 uppercase ASCII letters, digits, hyphens or internal spaces followed by lowercase .prg. The first two bytes are the little-endian load address. Require nonempty data and address plus data length at most 65535. Never invent an address or rename inputs. Omit level. No payload checksum is available. Do not claim raw TAP, snapshot or emulator compatibility.
+
 For standalone Squeeze, query `archive_formats` with `{"suffix":"sq"}`. Create classic .sq from one ASCII 8.3 file up to 256 MiB. Omit level. The encoded file can grow. Do not write .sq2 or .qqq. SQ2 reading covers the tested header layout only. Inspect the recorded name before extraction because it can be a partial extension. Treat sum16 as a weak integrity check.
 
 For ZOO, check `archive_formats` with `{"suffix":"zoo"}`. Create only flat ASCII 8.3 files up to 256 MiB each. The complete archive must fit in 4,294,967,295 bytes even when split. Level 0 stores, 1 also tries LZD, 6 compares LH5 for files up to 4 MiB, and 9 raises the LH5 cutoff to 16 MiB. Check `profile.lh5_max_bytes`. Do not promise to preserve extended directories, comments or historical versions.

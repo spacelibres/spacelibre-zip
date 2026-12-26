@@ -133,6 +133,7 @@ pub(super) fn visit(
         Kind::MacBinary => macbinary::visit(file, mode)?,
         Kind::BinHex => binhex::visit(file, p, mode)?,
         Kind::Sq => sq::visit(file, p, mode)?,
+        Kind::T64 => t64::visit(file, p, mode)?,
         Kind::Zpaq => zpaq::visit(file, p, mode, snapshot)?,
         Kind::Rpm => {
             let mut file = file;

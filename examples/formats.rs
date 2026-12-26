@@ -9,6 +9,7 @@ fn main() {
             (Kind::Uue | Kind::Xxe | Kind::MacBinary | Kind::BinHex, _) => "encoding",
             (
                 Kind::Wim
+                | Kind::T64
                 | Kind::Fat
                 | Kind::Msa
                 | Kind::Imd

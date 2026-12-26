@@ -169,14 +169,23 @@ fn round_trip(payload: &[u8]) {
     let root = tempfile::tempdir().unwrap();
     let input = root.path().join("note.bin");
     fs::write(&input, payload).unwrap();
+    // T64 requires a PRG load address and a non-empty addressable payload.
+    let program = root.path().join("DEMO.prg");
+    let prg = [&[1, 8, 0][..], &payload[..payload.len().min(60000)]].concat();
+    fs::write(&program, &prg).unwrap();
     let mut failures = vec![];
     let mut count = 0;
     for f in FORMATS.iter().filter(|f| f.writable()) {
         let run = || -> Result<()> {
-            let path = root.path().join(format!("note.bin.{}", f.suffix));
+            let (name, input, payload) = if f.kind == Kind::T64 {
+                ("DEMO.prg", &program, prg.as_slice())
+            } else {
+                ("note.bin", &input, payload)
+            };
+            let path = root.path().join(format!("{name}.{}", f.suffix));
             assert_eq!(format(&path), Some(*f));
             create(
-                std::slice::from_ref(&input),
+                std::slice::from_ref(input),
                 &path,
                 6,
                 "",
@@ -184,7 +193,7 @@ fn round_trip(payload: &[u8]) {
             )?;
             let cat = inspect(&path, "", &Progress::default())?;
             assert_eq!(cat.entries.len(), 1, "{f:?}");
-            assert_eq!(cat.entries[0].name, "note.bin", "{f:?}");
+            assert_eq!(cat.entries[0].name, name, "{f:?}");
             assert_eq!(cat.size, payload.len() as u64, "{f:?}");
             unpack(&path, &cat, "", &HashSet::new(), None, &Progress::default())?;
             let output = unpack(
@@ -196,7 +205,7 @@ fn round_trip(payload: &[u8]) {
                 &Progress::default(),
             )?
             .unwrap();
-            assert_eq!(fs::read(output.join("note.bin"))?, payload, "{f:?}");
+            assert_eq!(fs::read(output.join(name))?, payload, "{f:?}");
             Ok(())
         };
         if let Err(e) = run() {
@@ -206,7 +215,7 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 82);
+    assert_eq!(count, 83);
     assert_eq!(FORMATS.len(), 99);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
@@ -257,6 +266,7 @@ fn external_archives() {
         "qqq/license.sq2",
         "sqz/license_m1.sqz",
         "t64/test.t64",
+        "t64/c3c6.t64",
         "uc2/normal.uc2",
         "zoo/default.zoo",
         "zoo/store.zoo",
@@ -298,6 +308,16 @@ fn external_archives() {
             .unwrap();
             for e in cat.entries.iter().filter(|e| !e.dir) {
                 assert_eq!(fs::metadata(dest.join(&e.name))?.len(), e.size);
+            }
+            if file.starts_with("t64/") {
+                let mut reader = unarc_rs::t64::T64Archive::new(File::open(&path)?).unwrap();
+                let mut count = 0;
+                while let Some(h) = reader.get_next_entry().unwrap() {
+                    assert_eq!(reader.read(&h).unwrap(), fs::read(dest.join(h.name))?);
+                    count += 1;
+                }
+                assert_eq!(count, 3);
+                assert_eq!(cat.entries.len(), count);
             }
             if file.starts_with("qqq/") {
                 let mut reader =
@@ -345,7 +365,9 @@ fn nested_and_encrypted_archives() {
     fs::write(latin.join("skip"), [4, 5]).unwrap();
     let mut failures = vec![];
     for f in FORMATS.iter().filter(|f| {
-        f.writable() && !f.single() && !matches!(f.kind, Kind::Ar | Kind::Arc | Kind::Zoo)
+        f.writable()
+            && !f.single()
+            && !matches!(f.kind, Kind::Ar | Kind::Arc | Kind::Zoo | Kind::T64)
     }) {
         let password = if f.password() { "sample" } else { "" };
         let run = || -> Result<()> {
@@ -748,11 +770,12 @@ fn classic_split_zip() {
 #[test]
 fn every_writer_can_split() {
     let dir = tempfile::tempdir().unwrap();
-    let input = dir.path().join("source");
-    let data = random_bytes(16_385);
+    let input = dir.path().join("SOURCE.prg");
+    let mut data = random_bytes(16_385);
+    data[..2].copy_from_slice(&[1, 8]);
     fs::write(&input, &data).unwrap();
     for f in FORMATS.iter().filter(|f| f.writable()) {
-        let dest = dir.path().join(format!("source.{}", f.suffix));
+        let dest = dir.path().join(format!("SOURCE.prg.{}", f.suffix));
         let p = Progress::default();
         let paths = create_volumes(std::slice::from_ref(&input), &dest, 6, "", 8192, &p)
             .unwrap_or_else(|e| panic!("{} {e:?}", f.label));
@@ -769,7 +792,11 @@ fn every_writer_can_split() {
         )
         .unwrap()
         .unwrap();
-        assert!(fs::read(out.join("source")).unwrap() == data, "{}", f.label);
+        assert!(
+            fs::read(out.join("SOURCE.prg")).unwrap() == data,
+            "{}",
+            f.label
+        );
     }
 }
 

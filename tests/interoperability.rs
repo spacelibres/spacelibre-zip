@@ -128,6 +128,28 @@ fn standalone_squeeze() {
     assert!(fs::read(output.join("demo.bin")).unwrap() == data);
 }
 
+#[test]
+#[ignore = "requires cbmconvert"]
+fn t64_programs() {
+    let t = tempfile::tempdir().unwrap();
+    let src = t.path().join("DEMO.prg");
+    let archive = t.path().join("demo.t64");
+    let dest = t.path().join("out");
+    fs::create_dir(&dest).unwrap();
+    let raw = [&[1, 8][..], &b"retro".repeat(600)].concat();
+    fs::write(&src, &raw).unwrap();
+    create(&[src], &archive, 6, "", &Progress::default()).unwrap();
+    run(Command::new("cbmconvert")
+        .current_dir(&dest)
+        .args(["-N", "-t"])
+        .arg(&archive));
+    let extracted: Vec<_> = fs::read_dir(&dest)
+        .unwrap()
+        .map(|e| fs::read(e.unwrap().path()).unwrap())
+        .collect();
+    assert_eq!(extracted, vec![raw]);
+}
+
 fn check_files(path: &Path, data: &[u8]) {
     assert!(fs::read(path.join("text.txt")).unwrap() == data);
     assert!(fs::read(path.join("copy.bin")).unwrap() == data);

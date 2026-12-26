@@ -47,7 +47,7 @@ ZPAQ 默认创建流式归档。勾选日志备份可新建快照，选择上次
 
 [逐项读写和分卷矩阵](docs/formats.tsv) · [开源库、候选项目与验证范围](docs/README.md) · [版本变更](CHANGELOG.md)
 
-可读取 67 种基础格式，另支持 32 种组合。合计 99 个浏览、测试、提取选项，其中 82 个可创建。基础格式包括归档、单文件压缩流、编码、软件包和镜像，数量不能直接用来比较独立压缩算法。每种格式的支持范围取决于具体版本、压缩方法和文件结构。
+可读取 67 种基础格式，另支持 32 种组合。合计 99 个浏览、测试、提取选项，其中 83 个可创建。基础格式包括归档、单文件压缩流、编码、软件包和镜像，数量不能直接用来比较独立压缩算法。每种格式的支持范围取决于具体版本、压缩方法和文件结构。
 
 | 类别 | 数量 | 格式 | 操作 |
 | --- | ---: | --- | --- |
@@ -59,9 +59,11 @@ ZPAQ 默认创建流式归档。勾选日志备份可新建快照，选择上次
 | 软件包 | 1 | RPM 中的 CPIO 数据 | 只读 |
 | 传统归档和压缩 | 9 | ACE、Amiga LZX、HA、DOS JAR (.j)、UC2、SQZ、HYP、ICE、Pack-Ice | 只读 |
 | FAT12 软盘镜像 | 7 | IMG、Atari MSA、ImageDisk IMD、D88、TeleDisk TD0、CopyQM CQM、CPCEMU DSK/EDSK | 读写 |
-| 传统磁盘与磁带等 | 7 | D64、T64、Lynx、ADF、HDF、DMS、ATR | 只读 |
+| 磁带镜像 | 1 | C64S T64 | 读写 |
+| 传统磁盘与磁带等 | 6 | D64、Lynx、ADF、HDF、DMS、ATR | 只读 |
 | 组合 | 32 | TAR 和 CPIO 分别搭配上述 16 种单文件压缩流 | 读写 |
 
+- T64 创建无压缩磁带镜像，最多 63 个 PRG 文件。主名限 1 到 16 个大写英文字母、数字、连字符或内部空格，扩展名为 `.prg`。文件需包含加载地址和数据。详见[地址限制和互读记录](docs/README.md#t64)。
 - SQ 使用 RLE90 和静态 Huffman 压缩单个文件，要求 ASCII 8.3 名称，最多 256 MiB。仅创建经典 `.sq`，可读带时间戳的 NSQ 和已验证的 SQ2 布局。详见[互读记录](docs/README.md#sq)。
 - ZOO 创建仅接受单层 ASCII 8.3 文件名，每个文件最多 256 MiB，归档总长度须小于 4 GiB。支持存储、LZD 和 LH5。标准和最佳模式分别对不超过 4 MiB 和 16 MiB 的文件比较 LH5，超过时仍比较存储和 LZD。详见[互读记录](docs/README.md#zoo)。
 - ARC 创建仅接受单层 ASCII 8.3 文件名，每个文件最多 256 MiB。仅存储使用方法 2，快速增加 RLE90，标准增加 Huffman，最佳再比较两种 LZW。每个文件选择候选中体积最小的结果。旧版解压器可能不支持方法 9。仅写 `.arc`，不写目录、密码或 `.pak`。详见[互读记录](docs/README.md#arc)。
@@ -109,7 +111,7 @@ cargo run --release --locked -- example.zip
 
 ## English
 
-A native Rust desktop archive manager for Windows, macOS and Linux. Drop one archive to browse, test or extract it. Search by extension in the Formats dialog. There are 67 base formats including containers, codecs, encodings and disk images, plus 32 TAR/CPIO combinations. Of these 99 input profiles, 82 support creation. Classic SQ writes one ASCII 8.3 file up to 256 MiB. The tested SQ2 layout is read-only. ZOO writes stored, LZD and LH5 members with the same file name and size constraints as ARC. ARC creation accepts flat ASCII 8.3 files up to 256 MiB each and selects from methods 2, 3, 4, 8 and 9 according to the chosen level. Aliases are excluded. ZIP, 7Z and RAR 5 support optional AES-256 content encryption. WIM, SWM, solid LZMS ESD, SquashFS and CramFS support both creation and extraction of files and directories. Enable **Split into parts** to choose a size in MiB. Keep all parts in one folder. Supported layouts include numbered byte slices with an optional checksum manifest, native ZIP and ZIP64 volumes (.z01 and .zip), and native RAR volumes. The UI supports English, Simplified Chinese, Traditional Chinese and Japanese. Run `cargo build --release --locked` with stable Rust. See the [CI builds](https://github.com/spacelibres/spacelibre-zip/actions) for platform artifacts.
+A native Rust desktop archive manager for Windows, macOS and Linux. Drop one archive to browse, test or extract it. Search by extension in the Formats dialog. There are 67 base formats including containers, codecs, encodings and disk images, plus 32 TAR/CPIO combinations. Of these 99 input profiles, 83 support creation. T64 stores up to 63 compatible PRG files without compression. Classic SQ writes one ASCII 8.3 file up to 256 MiB. The tested SQ2 layout is read-only. ZOO writes stored, LZD and LH5 members with the same file name and size constraints as ARC. ARC creation accepts flat ASCII 8.3 files up to 256 MiB each and selects from methods 2, 3, 4, 8 and 9 according to the chosen level. Aliases are excluded. ZIP, 7Z and RAR 5 support optional AES-256 content encryption. WIM, SWM, solid LZMS ESD, SquashFS and CramFS support both creation and extraction of files and directories. Enable **Split into parts** to choose a size in MiB. Keep all parts in one folder. Supported layouts include numbered byte slices with an optional checksum manifest, native ZIP and ZIP64 volumes (.z01 and .zip), and native RAR volumes. The UI supports English, Simplified Chinese, Traditional Chinese and Japanese. Run `cargo build --release --locked` with stable Rust. See the [CI builds](https://github.com/spacelibres/spacelibre-zip/actions) for platform artifacts.
 
 Linux CI checks interoperability in both directions using independent archive and image tools. The app itself needs none of those utilities.
 

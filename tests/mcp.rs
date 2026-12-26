@@ -203,7 +203,14 @@ fn every_writable_suffix_round_trips_over_stdio() {
         "archive_create",
         json!({"inputs":["lengthy-name.txt"],"output":"bad.sq"}),
     );
+    c.denied(
+        "archive_create",
+        json!({"inputs":["note.bin"],"output":"bad.t64"}),
+    );
     for (suffix, key, value) in [
+        ("t64", "compressed", json!(false)),
+        ("t64", "write", json!(["prg"])),
+        ("t64", "max_write_files", json!(63)),
         ("sq", "write", json!(["sq"])),
         ("sq", "read", json!(["sq", "sq2"])),
         ("msa", "write_image_bytes", json!(737280)),
@@ -288,12 +295,19 @@ fn every_writable_suffix_round_trips_over_stdio() {
         data
     );
     let rows = caps["formats"].as_array().unwrap();
+    let program = [&[1, 8][..], data].concat();
+    fs::write(root.join("DEMO.prg"), &program).unwrap();
     assert_eq!(rows.len(), FORMATS.len());
     for (row, fmt) in rows.iter().zip(FORMATS) {
         assert_eq!(row["suffix"], fmt.suffix);
         assert_eq!(row["create"], fmt.writable());
-        let name = format!("note.bin.{}", fmt.suffix);
-        let args = json!({"inputs":["note.bin"],"output":name});
+        let (input, expected) = if fmt.suffix == "t64" {
+            ("DEMO.prg", program.as_slice())
+        } else {
+            ("note.bin", data.as_slice())
+        };
+        let name = format!("{input}.{}", fmt.suffix);
+        let args = json!({"inputs":[input],"output":name});
         if !fmt.writable() {
             c.denied("archive_create", args);
             assert!(!root.join(name).exists());
@@ -302,17 +316,15 @@ fn every_writable_suffix_round_trips_over_stdio() {
         assert_eq!(c.ok("archive_create", args)["open_path"], name);
         assert_eq!(
             c.ok("archive_inspect", json!({"archive":name}))["entries"][0]["name"],
-            "note.bin"
+            input
         );
         assert_eq!(
             c.ok("archive_test", json!({"archive":name}))["read_complete"],
             true
         );
         let dir = c.ok("archive_extract", json!({"archive":name,"all":true}));
-        let out = root
-            .join(dir["directory"].as_str().unwrap())
-            .join("note.bin");
-        assert_eq!(fs::read(out).unwrap(), data, "{name}");
+        let out = root.join(dir["directory"].as_str().unwrap()).join(input);
+        assert_eq!(fs::read(out).unwrap(), expected, "{name}");
     }
 }
 

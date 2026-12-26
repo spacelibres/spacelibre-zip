@@ -47,6 +47,14 @@
 
 运行 `cargo test --locked --release --test sq` 用 unarc-rs 0.8.1 独立解码，覆盖空文件、256 种字节、超长游程、频次失衡、磁盘暂存、截断、路径、校验和及缺卷。运行 `cargo test --locked --release --lib external_archives` 交叉读取该依赖自带的 `qqq/license.sq` 和 `qqq/license.sq2`。Linux 下用 `cargo test --locked --release --test interoperability standalone_squeeze -- --ignored` 经系统 unar 提取并比对内容。
 
+### T64
+
+[Rust 读写器](../src/archive/t64.rs)参考 [VICE 手册的 T64 结构](https://vice-emu.sourceforge.io/vice_17.html)。写入 C64S 1.1 磁带镜像，64 字节头，每个文件一条 32 字节记录，类型 1、CBM 类型 0x82。仅做封装，不压缩。最多 63 个单层文件，主名 1 到 16 个大写英文字母、数字、连字符或内部空格，扩展名为小写 `.prg`。前两个字节是小端加载地址，写入目录，提取时还原为文件前缀。数据不能为空，加载地址加数据长度必须不大于 65535。不会将其他输入自动改名为 PRG。
+
+读取普通类型 1 的记录，测试覆盖 PRG 及外部样本中的 SEQ。按原始目录顺序展示，按物理偏移检查重叠及截断。已验证 CONV64 风格镜像中所有记录的结束地址均为 0xC3C6 时按相邻偏移推算长度的情况。这类镜像最后一项缺少可靠长度，无法保证发现截断。T64 本身没有数据校验码。暂不支持原始 TAP 脉冲、附加磁带头或模拟器快照。
+
+运行 `cargo test --release --locked --test t64` 使用 unarc-rs 0.8.1 提取并核对每个字节。运行 `cargo test --release --locked --lib external_archives` 交叉比对该依赖的 `test.t64` 和 `c3c6.t64`，两者数据排列顺序不同。Linux 通过 `cargo test --release --locked --test interoperability t64_programs -- --ignored` 调用 [cbmconvert](https://manpages.debian.org/testing/cbmconvert/cbmconvert.1.en.html) 的 `-N -t` 模式核对 PRG。
+
 ### 磁盘镜像及其他格式
 
 [软盘镜像测试](../tests/floppy.rs) 使用 dsk-floppy 0.2.2 交叉解码 MSA、IMD、D88、普通 TD0 和 CQM，并反向检查 MSA 和 D88。[D88 结构说明](https://www.pc98.org/project/doc/d88.html)用于核对磁道偏移和扇区标志。D88 双向测试用独立实现编码的 1440 KiB 2HD 镜像和本项目创建的 720 KiB 2DD 镜像，还覆盖旧磁道表与交错扇区。样本由测试生成。文件系统由 fatfs 写入、unarc-rs 读取。IMD 参考 [ImageDisk 手册第 6 节](https://oldcomputers.dyndns.org/public/pub/manuals/imd.pdf#page=29)。尚未验证真实软驱或复古硬件。

@@ -52,6 +52,8 @@ strings! {
     AddFolder:"添加文件夹","新增資料夾","Add folder","フォルダーを追加";
     Drop:"拖入文件或文件夹","拖入檔案或資料夾","Drop files or folders here","ファイルやフォルダーをドロップ";
     Level:"压缩级别","壓縮等級","Compression","圧縮レベル";
+    Tape:"T64 无压缩，最多 63 个 .prg 文件。主名限 1 至 16 个大写英文字母、数字、连字符或内部空格。","T64 無壓縮，最多 63 個 .prg 檔案。主檔名限 1 至 16 個大寫英文字母、數字、連字號或內部空格。","Uncompressed T64, up to 63 .prg files. Use 1–16 uppercase letters, digits, hyphens or internal spaces before .prg.","T64 は非圧縮で .prg を最大 63 個格納。拡張子の前は英大文字・数字・ハイフン・途中の空白で 1～16 文字です。";
+    PrgRange:"PRG 需两字节加载地址及数据，加载地址加数据长度不可超过 65535","PRG 需兩位元組載入位址及資料，載入位址加資料長度不可超過 65535","PRG requires a two-byte load address and data. Address plus data length must be at most 65535.","PRG には 2 バイトのロードアドレスとデータが必要です。アドレスとデータ長の合計は 65535 以下です。";
     DosName:"仅限 ASCII 8.3 文件名，每个文件最多 256 MiB","僅限 ASCII 8.3 檔名，每個檔案最多 256 MiB","ASCII 8.3 names only, up to 256 MiB per file","ASCII 8.3 形式のファイル名のみ、各ファイルは 256 MiB までです";
     MacName:"文件名限 31 字节 Mac Roman","檔名限 31 位元組 Mac Roman","Names require Mac Roman, up to 31 bytes","名前は Mac Roman で 31 バイトまでです";
     SolidPna:"固实压缩","固實壓縮","Solid compression","ソリッド圧縮";
@@ -134,6 +136,8 @@ impl Lang {
                 format!("{} · {s}", self.t(DosName))
             }
             Error::MacName(s) => format!("{} · {s}", self.t(MacName)),
+            Error::PrgName(s) => format!("{} · {s}", self.t(Tape)),
+            Error::PrgAddress(s) => format!("{} · {s}", self.t(PrgRange)),
             Error::FlatOnly => self.t(Flat).into(),
             Error::Limit => self.t(Limit).into(),
             Error::Password => self.t(Wrong).into(),

@@ -130,3 +130,32 @@ fn reads_seven_tar_tgz() {
         assert_eq!(fs::read_to_string(out.join("data.txt")).unwrap(), "content");
     }
 }
+
+#[test]
+fn rar_single_volume() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("test.rar");
+    let mut builder = rars::Builder::new(rars::ArchiveVersion::Rar50);
+    builder
+        .add_bytes(
+            "资料/hello.txt".as_bytes().to_vec(),
+            b"hello".to_vec(),
+            None,
+            None,
+        )
+        .unwrap();
+    fs::write(&path, builder.to_bytes().unwrap()).unwrap();
+    let progress = Progress::default();
+    let cat = inspect(&path, "", &progress).unwrap();
+    let dest = unpack(
+        &path,
+        &cat,
+        "",
+        &HashSet::new(),
+        Some(root.path()),
+        &progress,
+    )
+    .unwrap()
+    .unwrap();
+    assert_eq!(fs::read(dest.join("资料/hello.txt")).unwrap(), b"hello");
+}

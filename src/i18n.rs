@@ -1,0 +1,108 @@
+use crate::archive::Error;
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub enum Lang {
+    Hans,
+    Hant,
+    En,
+    Ja,
+}
+
+macro_rules! strings {
+    ($($key:ident: $cn:literal,$tw:literal,$en:literal,$ja:literal;)*) => {
+        #[derive(Clone,Copy)]
+        pub enum Key { $($key,)* }
+        impl Lang {
+            pub fn t(self, key: Key) -> &'static str {
+                match key { $(Key::$key => [$cn,$tw,$en,$ja][self as usize],)* }
+            }
+        }
+    };
+}
+strings! {
+    Language:"简体中文","繁體中文","English","日本語";
+    Theme:"主题","主題","Theme","テーマ";
+    Home:"主页","首頁","Home","ホーム";
+    Title:"压缩与解压","壓縮與解壓縮","Pack & unpack","圧縮と展開";
+    Hint:"拖入压缩包直接打开，或拖入文件和文件夹创建 ZIP。","拖入壓縮檔直接開啟，或拖入檔案和資料夾建立 ZIP。","Drop an archive to open, or drop files to create a ZIP.","書庫をドロップして開くか、ファイルを追加して ZIP を作成します。";
+    Open:"打开压缩包","開啟壓縮檔","Open archive","書庫を開く";
+    Create:"新建压缩包","建立壓縮檔","Create ZIP","ZIP を作成";
+    Recent:"最近打开","最近開啟","Recent archives","最近開いた書庫";
+    Clear:"清空记录","清除紀錄","Clear history","履歴を消去";
+    Empty:"打开或创建的压缩包会显示在这里","開啟或建立的壓縮檔會顯示在這裡","Archives you open or create will appear here","開いた書庫や作成した書庫がここに表示されます";
+    Ready:"就绪","就緒","Ready","準備完了";
+    Name:"名称","名稱","Name","名前";
+    Size:"大小","大小","Size","サイズ";
+    Packed:"压缩后","壓縮後","Packed","圧縮後";
+    Items:"项","項","items","項目";
+    Selected:"已选","已選","Selected","選択中";
+    Search:"搜索压缩包","搜尋壓縮檔","Search archive","書庫内を検索";
+    Nothing:"没有匹配的文件","找不到符合的檔案","No matching files","一致するファイルがありません";
+    Blank:"此压缩包为空","此壓縮檔是空的","Empty archive","空の書庫です";
+    Extract:"全部解压","全部解壓縮","Extract all","すべて展開";
+    ExtractSome:"解压选中项","解壓縮所選項目","Extract selected","選択項目を展開";
+    Check:"测试压缩包","測試壓縮檔","Test archive","書庫をテスト";
+    Checked:"测试通过","測試通過","Test passed","テストに合格しました";
+    Done:"解压完成","解壓縮完成","Extraction complete","展開が完了しました";
+    Created:"压缩完成","壓縮完成","ZIP created","圧縮が完了しました";
+    Folder:"打开文件夹","開啟資料夾","Show folder","フォルダーを開く";
+    Target:"选择解压位置，将自动新建子文件夹","選擇解壓縮位置，將自動建立子資料夾","Choose a location for a new subfolder","展開先を選択してください（サブフォルダーを作成）";
+    Files:"添加文件","新增檔案","Add files","ファイルを追加";
+    AddFolder:"添加文件夹","新增資料夾","Add folder","フォルダーを追加";
+    Drop:"拖入文件或文件夹","拖入檔案或資料夾","Drop files or folders here","ファイルやフォルダーをドロップ";
+    Level:"压缩级别","壓縮等級","Compression","圧縮レベル";
+    Store:"仅存储","僅儲存","Store","無圧縮";
+    Fast:"快速","快速","Fast","高速";
+    Standard:"标准","標準","Normal","標準";
+    Best:"极限","最高","Best","最高";
+    Encrypt:"设置密码","設定密碼","Set password","パスワードを設定";
+    Password:"输入密码","輸入密碼","Enter password","パスワードを入力";
+    Confirm:"再次输入密码","再次輸入密碼","Confirm password","パスワードを再入力";
+    Save:"保存 ZIP","儲存 ZIP","Save ZIP","ZIP を保存";
+    Cancel:"取消","取消","Cancel","キャンセル";
+    Ok:"确定","確定","OK","OK";
+    Busy:"正在处理","正在處理","Working","処理中";
+    Cancelled:"已取消","已取消","Cancelled","キャンセルしました";
+    Failed:"操作失败","操作失敗","Operation failed","操作に失敗しました";
+    Denied:"不支持的路径或链接","不支援的路徑或連結","Unsupported path or link","未対応のパスまたはリンク";
+    Duplicate:"文件名冲突","檔名衝突","Conflicting names","名前が重複しています";
+    Limit:"超过 20 万项或 64 GiB 限制","超過 20 萬項或 64 GiB 限制","Limit exceeded (200,000 entries or 64 GiB)","上限を超えました（20 万項目または 64 GiB）";
+    Wrong:"需要密码或密码错误","需要密碼或密碼錯誤","Password required or incorrect","パスワードが必要か、正しくありません";
+    Changed:"文件已更改或大小不匹配","檔案已變更或大小不符","File changed or size mismatch","ファイルが変更されたかサイズが一致しません";
+    Exists:"文件已存在，请换一个名称","檔案已存在，請使用其他名稱","File already exists. Choose another name.","同名のファイルがあります。別の名前を指定してください";
+}
+impl Default for Lang {
+    fn default() -> Self {
+        let s = sys_locale::get_locale()
+            .unwrap_or_default()
+            .replace('_', "-")
+            .to_lowercase();
+        if s.starts_with("ja") {
+            Self::Ja
+        } else if s.starts_with("zh") {
+            if ["hant", "tw", "hk", "mo"].iter().any(|k| s.contains(k)) {
+                Self::Hant
+            } else {
+                Self::Hans
+            }
+        } else {
+            Self::En
+        }
+    }
+}
+impl Lang {
+    pub fn error(self, e: &Error) -> String {
+        use Key::*;
+        match e {
+            Error::Unsafe(s) => format!("{} · {s}", self.t(Denied)),
+            Error::Duplicate(s) => format!("{} · {s}", self.t(Duplicate)),
+            Error::Limit => self.t(Limit).into(),
+            Error::Password => self.t(Wrong).into(),
+            Error::Cancelled => self.t(Cancelled).into(),
+            Error::Changed => self.t(Changed).into(),
+            Error::Exists => self.t(Exists).into(),
+            Error::Other(s) => format!("{} · {s}", self.t(Failed)),
+        }
+    }
+}

@@ -1,0 +1,377 @@
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
+mod browser;
+mod dialogs;
+mod i18n;
+mod ui;
+mod vi;
+
+use eframe::egui::{self, Context, ViewportBuilder};
+use i18n::{Key, Lang};
+use serde::{Deserialize, Serialize};
+use spacelibre_zip::archive::{self, Catalog, Error, Progress};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    sync::{
+        Arc,
+        mpsc::{self, Receiver, TryRecvError},
+    },
+    time::Duration,
+};
+use vi::{Art, Palette};
+
+#[derive(Default, Serialize, Deserialize)]
+#[serde(default)]
+struct Settings {
+    lang: Lang,
+    theme: usize,
+    recent: Vec<PathBuf>,
+}
+fn config() -> Option<PathBuf> {
+    #[cfg(feature = "preview")]
+    if std::env::var_os("EFRAME_SCREENSHOT_TO").is_some() {
+        return None;
+    }
+    Some(
+        dirs::config_dir()?
+            .join("spacelibre-zip")
+            .join("settings.json"),
+    )
+}
+impl Settings {
+    fn load() -> Self {
+        let mut s: Self = config()
+            .and_then(|p| fs::read(p).ok())
+            .and_then(|b| serde_json::from_slice(&b).ok())
+            .unwrap_or_default();
+        #[cfg(feature = "preview")]
+        if config().is_none() {
+            s.lang = match std::env::var("ZIP_LANG").as_deref() {
+                Ok("en") => Lang::En,
+                Ok("ja") => Lang::Ja,
+                Ok("tw") => Lang::Hant,
+                _ => Lang::Hans,
+            };
+            s.theme = std::env::var("ZIP_THEME")
+                .ok()
+                .and_then(|x| x.parse().ok())
+                .unwrap_or_default();
+        }
+        s.theme %= vi::themes().len();
+        s
+    }
+    fn save(&self) {
+        if let Some(p) = config()
+            && let Ok(b) = serde_json::to_vec_pretty(self)
+            && fs::create_dir_all(p.parent().unwrap()).is_ok()
+        {
+            let _ = fs::write(p, b);
+        }
+    }
+}
+#[derive(Default)]
+struct Draft {
+    paths: Vec<PathBuf>,
+    level: usize,
+    encrypt: bool,
+    password: String,
+    confirm: String,
+}
+impl Draft {
+    fn add(&mut self, paths: Vec<PathBuf>) {
+        for path in paths {
+            if !self.paths.contains(&path) {
+                self.paths.push(path)
+            }
+        }
+    }
+}
+
+enum Action {
+    Open(PathBuf),
+    Create(Draft, PathBuf),
+    Unpack(Option<PathBuf>),
+}
+enum Outcome {
+    Opened(PathBuf, Catalog, bool, bool),
+    Unpacked(Option<PathBuf>),
+}
+struct Job {
+    progress: Arc<Progress>,
+    rx: Receiver<Result<Outcome, Error>>,
+    retry: Option<PathBuf>,
+}
+struct App {
+    settings: Settings,
+    colors: Vec<Palette>,
+    art: Art,
+    view: Option<browser::View>,
+    draft: Option<Draft>,
+    ask: Option<Action>,
+    password: String,
+    job: Option<Job>,
+    notice: Option<Key>,
+    error: Option<Error>,
+    output: Option<PathBuf>,
+}
+fn filename(p: &Path) -> String {
+    p.file_name().unwrap_or_default().to_string_lossy().into()
+}
+fn bytes(n: u64) -> String {
+    let mut f = n as f64;
+    for u in ["B", "KiB", "MiB", "GiB", "TiB"] {
+        if f < 1024. {
+            return if u == "B" {
+                format!("{n} B")
+            } else {
+                format!("{f:.1} {u}")
+            };
+        }
+        f /= 1024.;
+    }
+    format!("{n} B")
+}
+impl App {
+    fn new(ctx: &Context, settings: Settings) -> Self {
+        vi::fonts(ctx);
+        let colors = vi::themes();
+        let c = colors[settings.theme];
+        c.style(ctx);
+        let mut app = Self {
+            settings,
+            colors,
+            art: Art::new(ctx, c),
+            view: None,
+            draft: None,
+            ask: None,
+            password: String::new(),
+            job: None,
+            notice: None,
+            error: None,
+            output: None,
+        };
+        let paths: Vec<_> = std::env::args_os()
+            .skip(1)
+            .map(PathBuf::from)
+            .filter(|p| p.exists())
+            .collect();
+        #[cfg(feature = "preview")]
+        if config().is_none() && paths.len() == 1 && archive::supported(&paths[0]) {
+            let p = paths[0].clone();
+            app.view = Some(browser::View::new(
+                p.clone(),
+                archive::inspect(&p, "", &Progress::default()).unwrap(),
+            ));
+            return app;
+        }
+        app.drop_paths(paths);
+        app
+    }
+    fn c(&self) -> Palette {
+        self.colors[self.settings.theme]
+    }
+    fn t(&self, key: Key) -> &'static str {
+        self.settings.lang.t(key)
+    }
+    fn reset(&mut self) {
+        self.notice = None;
+        self.error = None;
+        self.output = None
+    }
+    fn drop_paths(&mut self, paths: Vec<PathBuf>) {
+        if paths.is_empty() {
+            return;
+        }
+        if self.draft.is_none()
+            && paths.len() == 1
+            && paths[0].is_file()
+            && archive::supported(&paths[0])
+        {
+            self.start(Action::Open(paths[0].clone()));
+        } else {
+            self.draft
+                .get_or_insert_with(|| Draft {
+                    level: 2,
+                    ..Default::default()
+                })
+                .add(paths)
+        }
+    }
+    fn open(&mut self) {
+        if let Some(p) = rfd::FileDialog::new()
+            .set_title(self.t(Key::Open))
+            .add_filter(
+                "ZIP · 7Z · RAR · TAR · TGZ",
+                &["zip", "7z", "rar", "tar", "tar.gz", "tgz"],
+            )
+            .pick_file()
+        {
+            self.start(Action::Open(p))
+        }
+    }
+    fn request_unpack(&mut self, parent: Option<PathBuf>) {
+        let Some(v) = &self.view else { return };
+        let action = Action::Unpack(parent);
+        if v.catalog.entries.iter().any(|e| {
+            e.encrypted
+                && (matches!(action, Action::Unpack(None))
+                    || archive::selected(&e.name, &v.selection))
+        }) || v.protected
+        {
+            self.ask = Some(action);
+        } else {
+            self.start(action)
+        }
+    }
+    fn start(&mut self, action: Action) {
+        if self.job.is_some() {
+            return;
+        }
+        self.reset();
+        let mut password = std::mem::take(&mut self.password);
+        let retry = if let Action::Open(p) = &action {
+            Some(p.clone())
+        } else {
+            None
+        };
+        let source = self
+            .view
+            .as_ref()
+            .map(|v| (v.path.clone(), v.catalog.clone(), v.selection.clone()));
+        let (tx, rx) = mpsc::channel();
+        let progress = Arc::new(Progress::default());
+        let p = progress.clone();
+        std::thread::spawn(move || {
+            let run = move || -> Result<Outcome, Error> {
+                let (path, created) = match action {
+                    Action::Open(path) => (path, false),
+                    Action::Create(d, path) => {
+                        password = if d.encrypt { d.password } else { String::new() };
+                        archive::create(&d.paths, &path, [0, 1, 6, 9][d.level], &password, &p)?;
+                        (path, true)
+                    }
+                    Action::Unpack(parent) => {
+                        let (path, cat, mut selection) = source.ok_or(Error::Changed)?;
+                        if parent.is_none() {
+                            selection.clear()
+                        }
+                        return archive::unpack(
+                            &path,
+                            &cat,
+                            &password,
+                            &selection,
+                            parent.as_deref(),
+                            &p,
+                        )
+                        .map(Outcome::Unpacked);
+                    }
+                };
+                let cat = archive::inspect(&path, &password, &p)?;
+                Ok(Outcome::Opened(
+                    path,
+                    cat,
+                    created,
+                    !created && !password.is_empty(),
+                ))
+            };
+            let _ = tx.send(run());
+        });
+        self.job = Some(Job {
+            progress,
+            rx,
+            retry,
+        });
+    }
+    fn poll(&mut self, ctx: &Context) {
+        let Some(job) = &self.job else { return };
+        let result = match job.rx.try_recv() {
+            Ok(r) => r,
+            Err(TryRecvError::Empty) => {
+                ctx.request_repaint_after(Duration::from_millis(50));
+                return;
+            }
+            Err(_) => Err(Error::Other(self.t(Key::Failed).into())),
+        };
+        let retry = job.retry.clone();
+        self.job = None;
+        match result {
+            Ok(Outcome::Opened(path, catalog, created, protected)) => {
+                let recent = &mut self.settings.recent;
+                recent.retain(|p| p != &path);
+                recent.insert(0, path.clone());
+                recent.truncate(16);
+                self.settings.save();
+                let mut view = browser::View::new(path, catalog);
+                view.protected = protected;
+                self.view = Some(view);
+                if created {
+                    self.notice = Some(Key::Created)
+                }
+            }
+            Ok(Outcome::Unpacked(path)) => {
+                self.notice = Some(if path.is_some() {
+                    Key::Done
+                } else {
+                    Key::Checked
+                });
+                self.output = path;
+            }
+            Err(Error::Cancelled) => self.notice = Some(Key::Cancelled),
+            Err(Error::Password) if retry.is_some() => self.ask = retry.map(Action::Open),
+            Err(e) => self.error = Some(e),
+        }
+    }
+}
+impl eframe::App for App {
+    fn ui(&mut self, ui: &mut egui::Ui, _: &mut eframe::Frame) {
+        let ctx = ui.ctx().clone();
+        self.poll(&ctx);
+        if self.job.is_none() && self.ask.is_none() && self.error.is_none() {
+            self.drop_paths(ctx.input(|i| {
+                i.raw
+                    .dropped_files
+                    .iter()
+                    .map(|f| f.path().to_owned())
+                    .collect()
+            }));
+            if self.draft.is_none() {
+                if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::O)) {
+                    self.open()
+                }
+                if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::N)) {
+                    self.draft = Some(Draft {
+                        level: 2,
+                        ..Default::default()
+                    })
+                }
+            }
+        }
+        self.screen(ui);
+        self.dialogs(&ctx);
+    }
+}
+fn main() -> eframe::Result {
+    let settings = Settings::load();
+    let icon = vi::themes()[settings.theme].icon();
+    let size = [1060., 706.];
+    #[cfg(feature = "preview")]
+    let size = if std::env::var_os("ZIP_SMALL").is_some() {
+        [780., 560.]
+    } else {
+        size
+    };
+    let options = eframe::NativeOptions {
+        viewport: ViewportBuilder::default()
+            .with_inner_size(size)
+            .with_min_inner_size([780., 560.])
+            .with_icon(icon)
+            .with_drag_and_drop(true),
+        ..Default::default()
+    };
+    eframe::run_native(
+        "spacelibre ZIP",
+        options,
+        Box::new(move |cc| Ok(Box::new(App::new(&cc.egui_ctx, settings)))),
+    )
+}

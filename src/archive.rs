@@ -171,6 +171,7 @@ impl Index {
 #[derive(Clone, Copy)]
 enum Format {
     Zip,
+    Rar,
     Seven,
     Tar,
     Tgz,
@@ -184,6 +185,8 @@ fn format(path: &Path) -> Option<Format> {
         Some(Format::Tar)
     } else if name.ends_with(".7z") {
         Some(Format::Seven)
+    } else if name.ends_with(".rar") {
+        Some(Format::Rar)
     } else if name.ends_with(".zip") {
         Some(Format::Zip)
     } else {
@@ -208,6 +211,60 @@ fn seven(file: File, password: &str) -> Result<ArchiveReader<File>> {
         Password::from(password),
         512 * 1024,
     )?)
+}
+impl From<rars::Error> for Error {
+    fn from(e: rars::Error) -> Self {
+        match e.kind() {
+            rars::ErrorKind::PasswordRequired | rars::ErrorKind::BadPassword => Self::Password,
+            _ => Self::Other(e.to_string()),
+        }
+    }
+}
+fn rar_options(password: &str) -> rars::ArchiveReadOptions<'_> {
+    rars::ArchiveReadOptions::with_optional_password(
+        (!password.is_empty()).then_some(password.as_bytes()),
+    )
+    .with_max_header_count(MAX_FILES as u64 + 8)
+    .with_max_reader_workspace_bytes(512 << 20)
+    .with_max_total_output_bytes(MAX_BYTES)
+    .with_max_member_output_bytes(MAX_BYTES)
+    .with_strict_member_sizes(true)
+}
+fn rar_entries(
+    file: File,
+    password: &str,
+    progress: &Progress,
+    mut visit: impl FnMut(&rars::Archive, usize, Entry) -> Result<()>,
+) -> Result<()> {
+    let ar = rars::ArchiveReader::read_reader_with_options(file, rar_options(password))?;
+    let encoding = ar.detect_legacy_name_encoding();
+    for (i, m) in ar.members().enumerate() {
+        progress.check()?;
+        let raw = m.decoded_name(encoding)?;
+        let name = std::str::from_utf8(&raw)
+            .map_err(|_| Error::Unsafe(m.meta.name_lossy()))?
+            .to_owned();
+        let meta = m.meta;
+        if meta.is_redirection
+            || meta.is_split_before
+            || meta.is_split_after
+            || meta.file_attr & 0xf000 == 0xa000
+        {
+            return Err(Error::Unsafe(name));
+        }
+        visit(
+            &ar,
+            i,
+            Entry {
+                name,
+                dir: meta.is_directory,
+                size: meta.unpacked_size,
+                packed: Some(meta.packed_size),
+                encrypted: meta.is_encrypted,
+            },
+        )?;
+    }
+    Ok(())
 }
 fn tar_reader(file: File, fmt: Format) -> tar::Archive<Box<dyn Read>> {
     let input = BufReader::new(file);
@@ -257,6 +314,7 @@ pub fn inspect(path: &Path, password: &str, progress: &Progress) -> Result<Catal
                 })?;
             }
         }
+        Format::Rar => rar_entries(file, password, progress, |_, _, e| index.add(e))?,
         Format::Seven => {
             let reader = seven(file, password)?;
             let ar = reader.archive();
@@ -455,6 +513,16 @@ pub fn unpack(
                 take(&name, dir, &mut f)?;
             }
         }
+        Format::Rar => rar_entries(file, password, progress, |ar, i, e| {
+            if e.dir {
+                take(&e.name, true, &mut io::empty())
+            } else if selected(&portable(&e.name)?, selection) {
+                let mut reader = ar.open_member(i, rar_options(password))?;
+                take(&e.name, false, &mut reader)
+            } else {
+                Ok(())
+            }
+        })?,
         Format::Seven => {
             let mut reader = seven(file, password)?;
             let mut result = Ok(());

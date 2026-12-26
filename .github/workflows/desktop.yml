@@ -1,0 +1,34 @@
+name: Desktop
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux desktop libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libgl1-mesa-dev libx11-dev
+      - name: Install stable Rust
+        run: rustup update stable --no-self-update
+      - name: Check formatting
+        run: cargo +stable fmt --check
+      - name: Test
+        run: cargo +stable test --locked --release
+      - name: Build
+        run: cargo +stable build --locked --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spacelibre-zip-${{ runner.os }}-${{ runner.arch }}
+          path: |
+            target/release/spacelibre-zip
+            target/release/spacelibre-zip.exe
+          if-no-files-found: error

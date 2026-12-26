@@ -42,6 +42,7 @@ impl From<Error> for Failure {
             Error::SqName(_) => "sq_ascii_8_3",
             Error::PrgName(_) => "t64_prg_name",
             Error::D64Name(_) => "d64_cbm_name",
+            Error::AtrName(_) => "atr_dos_name",
             Error::PrgAddress(_) => "t64_prg_address",
             Error::LatinOnly(_) => "latin1_only",
             Error::MacName(_) => "mac_roman_31_bytes",
@@ -102,9 +103,20 @@ enum Split {
     Zip64,
 }
 
+#[derive(Clone, Copy, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+enum AtrLayout {
+    Auto,
+    Dos20s,
+    Dos25,
+    Dos20d,
+}
+
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Create {
+    /// ATR only. Auto selects the smallest DOS 2 image that fits.
+    atr_layout: Option<AtrLayout>,
     /// One or more files or directories under the workspace.
     inputs: Vec<String>,
     /// Relative logical output name with a canonical suffix, e.g. photos.zip.
@@ -146,6 +158,16 @@ impl Workspace {
                 "name":f.label, "suffix":f.suffix, "create":f.writable(),
                 "single_file":f.single(), "levels":f.levels(), "split":modes
             });
+            if f.kind == Kind::Atr {
+                row["profile"] = json!({"flat_files_only":true,"max_write_files":64,
+                    "write_names":"uppercase ASCII 8.3 letters, digits or underscore",
+                    "write_layouts":["dos20s","dos25","dos20d"],"default_layout":"auto",
+                    "min_blocks_per_file":1,"layouts":{
+                        "dos20s":{"blocks":707,"data_bytes_per_block":125,"image_bytes":92176},
+                        "dos25":{"blocks":1010,"data_bytes_per_block":125,"image_bytes":133136},
+                        "dos20d":{"blocks":707,"data_bytes_per_block":253,"image_bytes":183952}},
+                    "compressed":false,"encrypted":false,"checksum":false,"bootable":false});
+            }
             if f.kind == Kind::D64 {
                 row["profile"] = json!({"flat_files_only":true,"write":["prg","seq","usr"],
                     "write_names":"unique 1-16 uppercase ASCII letters, digits, internal spaces or hyphens + lowercase extension",
@@ -383,6 +405,9 @@ impl Workspace {
         {
             return Err(fail("invalid_level"));
         }
+        if q.atr_layout.is_some() && fmt.kind != Kind::Atr {
+            return Err(fail("invalid_atr_format"));
+        }
         let mode = q.split.unwrap_or(Split::Auto);
         if q.split.is_some() && q.part_bytes.is_none()
             || matches!(mode, Split::Z01 | Split::Zip64) && fmt.kind != Kind::Zip
@@ -418,6 +443,17 @@ impl Workspace {
                 manifest = Some(format!("{}.parts.json", self.relative(&dest)?));
             }
             ar::create_solid_pna(&inputs, &dest, q.part_bytes, p)?
+        } else if let Some(layout) = q.atr_layout {
+            if q.part_bytes.is_some() {
+                manifest = Some(format!("{}.parts.json", self.relative(&dest)?));
+            }
+            let layout = match layout {
+                AtrLayout::Auto => ar::AtrLayout::Auto,
+                AtrLayout::Dos20s => ar::AtrLayout::Dos20s,
+                AtrLayout::Dos25 => ar::AtrLayout::Dos25,
+                AtrLayout::Dos20d => ar::AtrLayout::Dos20d,
+            };
+            ar::create_atr(&inputs, &dest, layout, q.part_bytes, p)?
         } else if let Some(n) = q.part_bytes {
             let writer = match mode {
                 Split::Auto => {

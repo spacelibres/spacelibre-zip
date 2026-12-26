@@ -80,6 +80,7 @@ struct Draft {
     solid_pna: bool,
     native_pna: bool,
     standard_dsk: bool,
+    atr_layout: archive::AtrLayout,
     journal: bool,
     previous: Option<PathBuf>,
     paths: Vec<PathBuf>,
@@ -302,6 +303,20 @@ impl App {
                             archive::create_solid_pna(
                                 &d.paths,
                                 &path,
+                                d.split.then_some(d.volume_mib << 20),
+                                &p,
+                            )?
+                            .into_iter()
+                            .next()
+                            .ok_or(Error::Changed)?
+                        } else if archive::FORMATS[d.format].kind == archive::Kind::Atr {
+                            if !password.is_empty() {
+                                return Err(Error::Unsupported);
+                            }
+                            archive::create_atr(
+                                &d.paths,
+                                &path,
+                                d.atr_layout,
                                 d.split.then_some(d.volume_mib << 20),
                                 &p,
                             )?

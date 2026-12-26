@@ -11,6 +11,7 @@ fn main() {
                 Kind::Wim
                 | Kind::T64
                 | Kind::D64
+                | Kind::Atr
                 | Kind::Fat
                 | Kind::Msa
                 | Kind::Imd

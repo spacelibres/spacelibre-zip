@@ -17,6 +17,8 @@ Use the user's language. Discover the five archive tools on the configured local
 
 ## Format limits
 
+For ATR, query `archive_formats` with `{"suffix":"atr"}`. Create a non-bootable data disk with up to 64 flat files. Use 8.3 names with uppercase ASCII letters, digits and underscores. Omit level. Default `atr_layout` is `auto` for the smallest fit. Pin `dos20s`, `dos25` or `dos20d` when the target drive requires a specific density. For each layout sum max(1, ceil(file bytes / data_bytes_per_block)) across files and check against the layout's blocks. Never silently rename or change a requested layout. No compression, encryption or file checksums. MyDOS and SpartaDOS writing are unavailable.
+
 For D64, check `archive_formats` with `{"suffix":"d64"}`. Write a 35-track, uncompressed 1541 disk with at most 144 flat files. Require unique stems of 1–16 uppercase ASCII letters, digits, hyphens or internal spaces and lowercase .prg, .seq or .usr. Each file costs at least one block. Round each file size up to whole 254-byte blocks before summing. The total must fit 664 blocks. Omit level. Do not claim payload checksums, preserved REL semantics or copy protection.
 
 For T64, check `archive_formats` with `{"suffix":"t64"}`. Create an uncompressed C64S 1.1 tape from 1–63 flat PRG files only. Use 1–16 uppercase ASCII letters, digits, hyphens or internal spaces followed by lowercase .prg. The first two bytes are the little-endian load address. Require nonempty data and address plus data length at most 65535. Never invent an address or rename inputs. Omit level. No payload checksum is available. Do not claim raw TAP, snapshot or emulator compatibility.

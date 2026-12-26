@@ -49,7 +49,7 @@ D88	d88	image	yes	yes	yes	yes	001
 TeleDisk TD0	td0	image	yes	yes	yes	yes	001
 CopyQM CQM	cqm	image	yes	yes	yes	yes	001
 CPCEMU DSK / EDSK	edsk	image	yes	yes	yes	yes	001
-ATR	atr	legacy	yes	yes	yes	no	-
+ATR	atr	image	yes	yes	yes	yes	001
 TAR + Gzip	tar.gz	combination	yes	yes	yes	yes	001
 TAR + Bzip2	tar.bz2	combination	yes	yes	yes	yes	001
 TAR + XZ	tar.xz	combination	yes	yes	yes	yes	001

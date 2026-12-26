@@ -175,6 +175,8 @@ fn round_trip(payload: &[u8]) {
     fs::write(&program, &prg).unwrap();
     let seq = root.path().join("DEMO.seq");
     fs::write(&seq, payload).unwrap();
+    let atari = root.path().join("ATARI.BIN");
+    fs::write(&atari, payload).unwrap();
     let mut failures = vec![];
     let mut count = 0;
     for f in FORMATS.iter().filter(|f| f.writable()) {
@@ -183,6 +185,8 @@ fn round_trip(payload: &[u8]) {
                 ("DEMO.prg", &program, prg.as_slice())
             } else if f.kind == Kind::D64 {
                 ("DEMO.seq", &seq, payload)
+            } else if f.kind == Kind::Atr {
+                ("ATARI.BIN", &atari, payload)
             } else {
                 ("note.bin", &input, payload)
             };
@@ -219,7 +223,7 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 84);
+    assert_eq!(count, 85);
     assert_eq!(FORMATS.len(), 99);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
@@ -256,6 +260,8 @@ fn external_archives() {
         "arc/crunch2.arc",
         "arc/squashed.arc",
         "atr/dos20s.atr",
+        "atr/dos20d.atr",
+        "atr/dos25.atr",
         "d64/test.d64",
         "dms/modes.dms",
         "fat/pc360.img",
@@ -312,6 +318,35 @@ fn external_archives() {
             .unwrap();
             for e in cat.entries.iter().filter(|e| !e.dir) {
                 assert_eq!(fs::metadata(dest.join(&e.name))?.len(), e.size);
+            }
+            if file.starts_with("atr/") {
+                let layout = match file {
+                    "atr/dos20d.atr" => AtrLayout::Dos20d,
+                    "atr/dos25.atr" => AtrLayout::Dos25,
+                    _ => AtrLayout::Dos20s,
+                };
+                let inputs = cat
+                    .entries
+                    .iter()
+                    .map(|e| dest.join(&e.name))
+                    .collect::<Vec<_>>();
+                let copy = root.path().join("recreated.atr");
+                create_atr(&inputs, &copy, layout, None, &Progress::default())?;
+                let mut expected = fs::read(&path)?;
+                if layout == AtrLayout::Dos20s {
+                    // atari-tools deleted GONE.TXT, leaving its slot and data.
+                    let slot = 16 + 360 * 128 + 32;
+                    assert_eq!(&expected[slot..slot + 5], &[0x80, 1, 0, 96, 0]);
+                    assert_eq!(&expected[slot + 5..slot + 16], b"GONE    TXT");
+                    let sector = 16 + 95 * 128;
+                    assert_eq!(
+                        &expected[sector..sector + 108],
+                        fs::read(dest.join("FILE_ID.DIZ"))?
+                    );
+                    expected[sector..sector + 128].fill(0);
+                    expected[slot..slot + 16].fill(0);
+                }
+                assert!(fs::read(copy)? == expected, "{file}");
             }
             if file.starts_with("d64/") {
                 let mut reader = unarc_rs::d64::D64Archive::new(File::open(&path)?).unwrap();
@@ -788,6 +823,13 @@ fn every_writer_can_split() {
     data[..2].copy_from_slice(&[1, 8]);
     fs::write(&input, &data).unwrap();
     for f in FORMATS.iter().filter(|f| f.writable()) {
+        let input = if f.kind == Kind::Atr {
+            let path = dir.path().join("SOURCE.BIN");
+            fs::write(&path, &data).unwrap();
+            path
+        } else {
+            input.clone()
+        };
         let dest = dir.path().join(format!("SOURCE.prg.{}", f.suffix));
         let p = Progress::default();
         let paths = create_volumes(std::slice::from_ref(&input), &dest, 6, "", 8192, &p)
@@ -806,7 +848,7 @@ fn every_writer_can_split() {
         .unwrap()
         .unwrap();
         assert!(
-            fs::read(out.join("SOURCE.prg")).unwrap() == data,
+            fs::read(out.join(input.file_name().unwrap())).unwrap() == data,
             "{}",
             f.label
         );

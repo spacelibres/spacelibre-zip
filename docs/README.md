@@ -55,6 +55,20 @@
 
 运行 `cargo test --release --locked --test t64` 使用 unarc-rs 0.8.1 提取并核对每个字节。运行 `cargo test --release --locked --lib external_archives` 交叉比对该依赖的 `test.t64` 和 `c3c6.t64`，两者数据排列顺序不同。Linux 通过 `cargo test --release --locked --test interoperability t64_programs -- --ignored` 调用 [cbmconvert](https://manpages.debian.org/testing/cbmconvert/cbmconvert.1.en.html) 的 `-N -t` 模式核对 PRG。
 
+### ATR
+
+[ATR 读写器](../src/archive/atr.rs)写入 Atari DOS 数据盘。参考 [atari-tools](https://github.com/jhallen/atari-tools) 和 [DOS 2.5 手册](https://www.atarimania.com/8bit/files/Atari_DOS_2.5%20_1050_Disk_Drive_Owners_Manual.pdf#page=124)。前三个启动扇区各为 128 字节，写入时清零。数据盘不能自行引导启动，无压缩、加密或文件内容校验和。仅写单层文件，最多 64 个。主名 1–8 个字符，可带 1–3 个字符的扩展名。只用大写英文字母、数字和下划线，不改写文件名。
+
+| 盘型 | 镜像字节 | 可用数据块 | 每块净字节 | 单文件上限（字节） |
+| --- | ---: | ---: | ---: | ---: |
+| DOS 2.0S | 92,176 | 707 | 125 | 88,375 |
+| DOS 2.5 | 133,136 | 1,010 | 125 | 126,250 |
+| DOS 2.0D | 183,952 | 707 | 253 | 178,871 |
+
+每个文件单独向上取整，空文件也占一块。默认按表中顺序选能容纳所有文件的首种盘型。指定盘型后，空间不足会拒绝创建。标准布局校验头部长度、目录记录、分配位图、扇区归属、交叉占用、循环链与路径。数据字节发生变化时，结构检查可能仍通过。其他布局沿用 unarc-rs 兼容读取，未实现 MyDOS、SpartaDOS 写入或启动盘复刻。
+
+`cargo test --release --locked --lib external_archives` 提取 unarc-rs 0.8.1 测试目录中的三个 [atari-tools 835d5a6](https://github.com/jhallen/atari-tools/tree/835d5a6) 镜像，再按原目录顺序重建。DOS 2.0D 和 2.5 全盘逐字节相等。DOS 2.0S 对照时只清零原盘已删除的 GONE.TXT 目录记录和第 96 扇区。运行 `cargo test --release --locked --test atr`，用独立读取器核对满盘和 64 项目录，覆盖空文件、盘型切换、分片、选择提取及损坏清理。仅含空文件时，unarc-rs 0.8.1 可能无法识别文件系统，这一情形仅验证本项目回读。
+
 ### D64
 
 [Commodore 1541 读写器](../src/archive/d64.rs)参考 [D64 扇区、目录和块位图布局](https://www.theflatnet.de/pub/cbm/65xx/text/d64.html)。写入标准 35 磁道、174,848 字节的无压缩数据盘。第 18 磁道保留给位图与目录，其余 664 个数据块每块可用 254 字节。单个文件最多 168,656 字节。每个文件的块数单独向上取整，空文件也占一块。最多 144 个单层文件，主名规则同 T64，不同类型也不能同主名。按小写扩展名 `.prg`、`.seq` 或 `.usr` 写入对应类型，完整保留内容，不判断程序是否可执行。

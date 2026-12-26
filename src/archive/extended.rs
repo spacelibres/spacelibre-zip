@@ -135,6 +135,7 @@ pub(super) fn visit(
         Kind::Sq => sq::visit(file, p, mode)?,
         Kind::T64 => t64::visit(file, p, mode)?,
         Kind::D64 => d64::visit(file, p, mode)?,
+        Kind::Atr => atr::visit(file, p, mode)?,
         Kind::Zpaq => zpaq::visit(file, p, mode, snapshot)?,
         Kind::Rpm => {
             let mut file = file;
@@ -309,7 +310,7 @@ fn optical(file: File, kind: Kind, p: &Progress, mode: &mut Mode<'_>) -> Result<
     Ok(())
 }
 
-fn legacy(
+pub(super) fn legacy(
     file: File,
     path: &Path,
     password: &str,

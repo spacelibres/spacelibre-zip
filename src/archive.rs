@@ -1,5 +1,7 @@
 mod arc;
 mod armor;
+mod atr;
+pub use atr::AtrLayout;
 mod binhex;
 mod blocks;
 mod cbm;
@@ -56,6 +58,7 @@ pub enum Error {
     SqName(String),
     PrgName(String),
     D64Name(String),
+    AtrName(String),
     PrgAddress(String),
     LatinOnly(String),
     MacName(String),
@@ -426,6 +429,31 @@ pub fn create_split_pna(
     )
 }
 
+/// Atari DOS 2 data disk, optionally split into numbered slices.
+pub fn create_atr(
+    inputs: &[PathBuf],
+    dest: &Path,
+    layout: AtrLayout,
+    part_bytes: Option<u64>,
+    progress: &Progress,
+) -> Result<Vec<PathBuf>> {
+    if !format(dest).is_some_and(|f| f.kind == Kind::Atr) {
+        return Err(Error::Unsupported);
+    }
+    if part_bytes.is_some_and(|n| !(4096..=MAX_BYTES).contains(&n)) {
+        return Err(Error::Limit);
+    }
+    create_inner(
+        inputs,
+        dest,
+        6,
+        "",
+        part_bytes.map(Split::Parts),
+        Layout::Atr(layout),
+        progress,
+    )
+}
+
 /// One PNA solid block, optionally split into numbered slices.
 pub fn create_solid_pna(
     inputs: &[PathBuf],
@@ -530,6 +558,7 @@ enum Split {
     Zip(u64, bool),
 }
 enum Layout<'a> {
+    Atr(AtrLayout),
     Normal,
     Solid,
     Journal(Option<&'a Path>),
@@ -619,6 +648,13 @@ fn create_inner(
         zpaq::journal::write(tmp.as_file_mut(), &entries, &paths, previous, progress)
     } else if matches!(layout, Layout::Solid) {
         pna::write(tmp.as_file_mut(), &entries, &paths, progress, true)
+    } else if fmt.kind == Kind::Atr {
+        let density = if let Layout::Atr(v) = layout {
+            v
+        } else {
+            AtrLayout::Auto
+        };
+        atr::write(tmp.as_file_mut(), &entries, &paths, density, progress)
     } else if fmt.kind == Kind::Zip {
         zip_io::write(
             tmp.as_file_mut(),

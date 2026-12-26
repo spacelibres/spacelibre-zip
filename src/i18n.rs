@@ -54,6 +54,8 @@ strings! {
     Level:"压缩级别","壓縮等級","Compression","圧縮レベル";
     Tape:"T64 无压缩，最多 63 个 .prg 文件。主名限 1 至 16 个大写英文字母、数字、连字符或内部空格。","T64 無壓縮，最多 63 個 .prg 檔案。主檔名限 1 至 16 個大寫英文字母、數字、連字號或內部空格。","Uncompressed T64, up to 63 .prg files. Use 1–16 uppercase letters, digits, hyphens or internal spaces before .prg.","T64 は非圧縮で .prg を最大 63 個格納。拡張子の前は英大文字・数字・ハイフン・途中の空白で 1～16 文字です。";
     PrgRange:"PRG 需两字节加载地址及数据，加载地址加数据长度不可超过 65535","PRG 需兩位元組載入位址及資料，載入位址加資料長度不可超過 65535","PRG requires a two-byte load address and data. Address plus data length must be at most 65535.","PRG には 2 バイトのロードアドレスとデータが必要です。アドレスとデータ長の合計は 65535 以下です。";
+    AtrAuto:"自动选最小盘","自動選最小磁碟","Smallest fit","最小サイズを自動選択";
+    AtrHint:"ATR 无压缩数据盘，最多 64 个单层文件。8.3 文件名只用大写英文字母、数字和下划线。","ATR 無壓縮資料磁碟，最多 64 個單層檔案。8.3 檔名限大寫英文字母、數字和底線。","Uncompressed ATR data disk. Up to 64 files, no folders. Use 8.3 names with uppercase ASCII letters, digits and underscores.","非圧縮の ATR データディスク。最大 64 ファイル、フォルダー不可。8.3 形式の名前には半角英大文字、数字、下線のみ使用できます。";
     CbmDisk:"D64 无压缩。最多 144 个 .prg、.seq 或 .usr 文件，共 664 块。主名限 1–16 个大写字母、数字、连字符或内部空格。","D64 無壓縮。最多 144 個 .prg、.seq 或 .usr 檔案，共 664 區塊。主檔名限 1–16 個大寫字母、數字、連字號或內部空格。","Uncompressed D64, 664 blocks, up to 144 .prg, .seq or .usr files. Use 1–16 uppercase letters, digits, hyphens or internal spaces.","D64 は非圧縮、664 ブロックで .prg、.seq、.usr を最大 144 個格納。拡張子の前は英大文字・数字・ハイフン・途中の空白で 1～16 文字です。";
     DosName:"仅限 ASCII 8.3 文件名，每个文件最多 256 MiB","僅限 ASCII 8.3 檔名，每個檔案最多 256 MiB","ASCII 8.3 names only, up to 256 MiB per file","ASCII 8.3 形式のファイル名のみ、各ファイルは 256 MiB までです";
     MacName:"文件名限 31 字节 Mac Roman","檔名限 31 位元組 Mac Roman","Names require Mac Roman, up to 31 bytes","名前は Mac Roman で 31 バイトまでです";
@@ -138,6 +140,7 @@ impl Lang {
             }
             Error::MacName(s) => format!("{} · {s}", self.t(MacName)),
             Error::D64Name(s) => format!("{} · {s}", self.t(CbmDisk)),
+            Error::AtrName(s) => format!("{} · {s}", self.t(AtrHint)),
             Error::PrgName(s) => format!("{} · {s}", self.t(Tape)),
             Error::PrgAddress(s) => format!("{} · {s}", self.t(PrgRange)),
             Error::FlatOnly => self.t(Flat).into(),

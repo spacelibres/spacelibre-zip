@@ -276,6 +276,21 @@ impl Draft {
         if matches!(fmt.kind, Kind::Arc | Kind::Zoo | Kind::Sq) {
             ui.label(t(DosName));
         }
+        if fmt.kind == Kind::Atr {
+            use crate::archive::AtrLayout;
+            ui.horizontal_wrapped(|ui| {
+                ui.label(t(DiskLayout));
+                for (layout, label) in [
+                    (AtrLayout::Auto, t(AtrAuto)),
+                    (AtrLayout::Dos20s, "DOS 2.0S"),
+                    (AtrLayout::Dos25, "DOS 2.5"),
+                    (AtrLayout::Dos20d, "DOS 2.0D"),
+                ] {
+                    ui.selectable_value(&mut self.atr_layout, layout, label);
+                }
+            });
+            ui.label(t(AtrHint));
+        }
         if fmt.kind == Kind::Edsk {
             ui.horizontal(|ui| {
                 ui.label(t(DiskLayout));

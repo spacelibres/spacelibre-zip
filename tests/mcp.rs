@@ -210,6 +210,8 @@ fn every_writable_suffix_round_trips_over_stdio() {
     for (suffix, key, value) in [
         ("d64", "write", json!(["prg", "seq", "usr"])),
         ("d64", "write_data_blocks", json!(664)),
+        ("atr", "write_layouts", json!(["dos20s", "dos25", "dos20d"])),
+        ("atr", "default_layout", json!("auto")),
         ("t64", "compressed", json!(false)),
         ("t64", "write", json!(["prg"])),
         ("t64", "max_write_files", json!(63)),
@@ -299,11 +301,45 @@ fn every_writable_suffix_round_trips_over_stdio() {
     let rows = caps["formats"].as_array().unwrap();
     let program = [&[1, 8][..], data].concat();
     fs::write(root.join("DEMO.prg"), &program).unwrap();
+    fs::write(root.join("ATARI.BIN"), data).unwrap();
+    for (layout, len) in [
+        ("auto", 92176),
+        ("dos20s", 92176),
+        ("dos25", 133136),
+        ("dos20d", 183952),
+    ] {
+        let name = format!("{layout}.atr");
+        c.ok(
+            "archive_create",
+            json!({"inputs":["ATARI.BIN"],"output":name,"atr_layout":layout}),
+        );
+        assert_eq!(fs::metadata(root.join(name)).unwrap().len(), len);
+    }
+    c.denied(
+        "archive_create",
+        json!({"inputs":["ATARI.BIN"],"output":"bad.zip","atr_layout":"auto"}),
+    );
+    c.denied(
+        "archive_create",
+        json!({"inputs":["note.bin"],"output":"bad.atr"}),
+    );
+    let parts = c.ok(
+        "archive_create",
+        json!({"inputs":["ATARI.BIN"],"output":"parts.atr","atr_layout":"dos25","part_bytes":4096}),
+    );
+    assert_eq!(parts["manifest"], "parts.atr.parts.json");
+    assert_eq!(parts["volumes"], 33);
+    assert_eq!(
+        c.ok("archive_test", json!({"archive":parts["open_path"]}))["read_complete"],
+        true
+    );
     assert_eq!(rows.len(), FORMATS.len());
     for (row, fmt) in rows.iter().zip(FORMATS) {
         assert_eq!(row["suffix"], fmt.suffix);
         assert_eq!(row["create"], fmt.writable());
-        let (input, expected) = if matches!(fmt.suffix, "t64" | "d64") {
+        let (input, expected) = if fmt.suffix == "atr" {
+            ("ATARI.BIN", data.as_slice())
+        } else if matches!(fmt.suffix, "t64" | "d64") {
             ("DEMO.prg", program.as_slice())
         } else {
             ("note.bin", data.as_slice())

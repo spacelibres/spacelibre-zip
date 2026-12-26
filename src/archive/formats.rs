@@ -17,6 +17,7 @@ pub enum Kind {
     Sq,
     T64,
     D64,
+    Atr,
     Wim,
     Swm,
     Esd,
@@ -80,7 +81,7 @@ impl Format {
     pub fn flat(self) -> bool {
         matches!(
             self.kind,
-            Kind::Ar | Kind::Arc | Kind::Zoo | Kind::T64 | Kind::D64
+            Kind::Ar | Kind::Arc | Kind::Zoo | Kind::T64 | Kind::D64 | Kind::Atr
         )
     }
     pub fn password(self) -> bool {
@@ -164,7 +165,7 @@ formats! {
     Td0 "td0" "TeleDisk TD0",
     Cqm "cqm" "CopyQM CQM",
     Edsk "edsk" "CPCEMU DSK / EDSK",
-    Legacy "atr" "ATR",
+    Atr "atr" "ATR",
     ;
     "gzip" "gz" "Gzip",
     "bzip2" "bz2" "Bzip2",
@@ -372,6 +373,7 @@ pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<For
         (b"MSCF", "cab"),
         (b"C64S tape image file", "t64"),
         (b"C64 tape image file", "t64"),
+        (b"\x96\x02", "atr"),
         (b"\x76\xff", "sq"),
         (b"\xfa\xff", "sq"),
         (b"070701", "cpio"),

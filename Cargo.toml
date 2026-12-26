@@ -1,18 +1,25 @@
 [package]
 name = "spacelibre-zip"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/spacelibres/spacelibre-zip"
 description = "A multilingual native desktop archive manager"
 
 [dependencies]
+unarc-rs = { version = "=0.8.1", default-features = false }
+percent-encoding = "2"
+cab = "0.6"
+ar = "0.9"
+cpio = "0.4"
+libmkiso = "0.1.5"
+stuffr = { version = "0.31", default-features = false, features = ["legacy", "ar", "gzip", "zlib", "deflate", "bzip2", "brotli", "lz4", "snappy", "zstd-pure", "xz-pure", "lzma-pure", "lzip"] }
 dirs = "7"
 eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "clipboard", "x11", "wayland"] }
 flate2 = "1"
 resvg = { version = "0.46", default-features = false }
 rfd = "0.18"
-rars = { version = "0.13.6", default-features = false, features = ["encryption", "cjk-names"] }
+rars = { version = "0.13.6", default-features = false, features = ["write", "encryption", "cjk-names"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sevenz-rust2 = { version = "0.30", features = ["deflate"] }
@@ -22,9 +29,6 @@ time = "0.3"
 tempfile = "3"
 walkdir = "2"
 zip = { version = "9.10", default-features = false, features = ["aes-crypto", "deflate-flate2-zlib-rs", "deflate64", "bzip2", "lzma", "time"] }
-
-[dev-dependencies]
-rars = { version = "0.13.6", default-features = false, features = ["write"] }
 
 [profile.release]
 strip = true

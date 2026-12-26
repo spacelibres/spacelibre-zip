@@ -235,6 +235,16 @@ impl App {
             FontId::proportional(14.),
             c.muted,
         );
+        if self.output.is_none()
+            && ui
+                .place(
+                    area(right - 248., y - 17., 154., 34.),
+                    Button::new(RichText::new(self.t(Formats)).color(c.button())).frame(false),
+                )
+                .clicked()
+        {
+            self.show_formats = true;
+        }
         if let Some(path) = &self.output {
             let rect = area(left + 185., y - 16., right - left - 330., 32.);
             if ui
@@ -367,7 +377,7 @@ impl App {
             p.text(
                 pos2(list.center().x, y + 15.),
                 Align2::CENTER_CENTER,
-                "ZIP   ·   7Z   ·   RAR   ·   TAR   ·   TAR.GZ   ·   TGZ",
+                "ZIP  ·  7Z  ·  RAR  ·  TAR  ·  ISO  ·  CAB  ·  ZST  ·  …",
                 FontId::monospace(13.),
                 c.muted,
             );

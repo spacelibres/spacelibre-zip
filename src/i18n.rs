@@ -25,9 +25,9 @@ strings! {
     Theme:"主题","主題","Theme","テーマ";
     Home:"主页","首頁","Home","ホーム";
     Title:"压缩与解压","壓縮與解壓縮","Pack & unpack","圧縮と展開";
-    Hint:"拖入压缩包直接打开，或拖入文件和文件夹创建 ZIP。","拖入壓縮檔直接開啟，或拖入檔案和資料夾建立 ZIP。","Drop an archive to open, or drop files to create a ZIP.","書庫をドロップして開くか、ファイルを追加して ZIP を作成します。";
+    Hint:"拖入压缩包直接打开，或拖入文件和文件夹进行压缩。","拖入壓縮檔直接開啟，或拖入檔案和資料夾進行壓縮。","Drop an archive to open it, or drop files to pack them.","書庫をドロップして開くか、ファイルを追加して圧縮します。";
     Open:"打开压缩包","開啟壓縮檔","Open archive","書庫を開く";
-    Create:"新建压缩包","建立壓縮檔","Create ZIP","ZIP を作成";
+    Create:"新建压缩包","建立壓縮檔","New archive","書庫を作成";
     Recent:"最近打开","最近開啟","Recent archives","最近開いた書庫";
     Clear:"清空记录","清除紀錄","Clear history","履歴を消去";
     Empty:"打开或创建的压缩包会显示在这里","開啟或建立的壓縮檔會顯示在這裡","Archives you open or create will appear here","開いた書庫や作成した書庫がここに表示されます";
@@ -45,7 +45,7 @@ strings! {
     Check:"测试压缩包","測試壓縮檔","Test archive","書庫をテスト";
     Checked:"测试通过","測試通過","Test passed","テストに合格しました";
     Done:"解压完成","解壓縮完成","Extraction complete","展開が完了しました";
-    Created:"压缩完成","壓縮完成","ZIP created","圧縮が完了しました";
+    Created:"压缩完成","壓縮完成","Archive created","圧縮が完了しました";
     Folder:"打开文件夹","開啟資料夾","Show folder","フォルダーを開く";
     Target:"选择解压位置，将自动新建子文件夹","選擇解壓縮位置，將自動建立子資料夾","Choose a location for a new subfolder","展開先を選択してください（サブフォルダーを作成）";
     Files:"添加文件","新增檔案","Add files","ファイルを追加";
@@ -59,7 +59,18 @@ strings! {
     Encrypt:"设置密码","設定密碼","Set password","パスワードを設定";
     Password:"输入密码","輸入密碼","Enter password","パスワードを入力";
     Confirm:"再次输入密码","再次輸入密碼","Confirm password","パスワードを再入力";
-    Save:"保存 ZIP","儲存 ZIP","Save ZIP","ZIP を保存";
+    Save:"保存","儲存","Save","保存";
+    Type:"格式","格式","Format","形式";
+    FindFormat:"搜索格式或扩展名","搜尋格式或副檔名","Search formats or extensions","形式や拡張子で検索";
+    Formats:"支持的格式","支援的格式","Formats","対応形式";
+    Single:"此格式仅支持单个文件","此格式僅支援單一檔案","One regular file only","単一ファイル専用";
+    Latin:"ARJ 仅支持 Latin-1 文件名，中文请选 ZIP 或 7Z","ARJ 僅支援 Latin-1 檔名，中文請選 ZIP 或 7Z","ARJ requires Latin-1 names. Use ZIP or 7Z for Unicode.","ARJ は Latin-1 の名前のみ対応。日本語には ZIP か 7Z を選択してください";
+    Flat:"此格式仅支持文件，不支持目录","此格式只支援檔案，不支援目錄","Files only, no directories","フォルダーは非対応です";
+    Multi:"归档","封存檔","Archives","書庫";
+    Streams:"单文件","單一檔案","Single file","単一ファイル";
+    ReadOnly:"仅解压","僅解壓縮","Extract only","展開のみ";
+    Unsupported:"不支持该格式或选项","不支援此格式或選項","Unsupported format or option","未対応の形式またはオプション";
+    Choose:"选择格式","選擇格式","Choose format","形式を選択";
     Cancel:"取消","取消","Cancel","キャンセル";
     Ok:"确定","確定","OK","OK";
     Busy:"正在处理","正在處理","Working","処理中";
@@ -67,7 +78,7 @@ strings! {
     Failed:"操作失败","操作失敗","Operation failed","操作に失敗しました";
     Denied:"不支持的路径或链接","不支援的路徑或連結","Unsupported path or link","未対応のパスまたはリンク";
     Duplicate:"文件名冲突","檔名衝突","Conflicting names","名前が重複しています";
-    Limit:"超过 20 万项或 64 GiB 限制","超過 20 萬項或 64 GiB 限制","Limit exceeded (200,000 entries or 64 GiB)","上限を超えました（20 万項目または 64 GiB）";
+    Limit:"超出格式或资源限制","超出格式或資源限制","Format or resource limit exceeded","形式またはリソースの上限を超えました";
     Wrong:"需要密码或密码错误","需要密碼或密碼錯誤","Password required or incorrect","パスワードが必要か、正しくありません";
     Changed:"文件已更改或大小不匹配","檔案已變更或大小不符","File changed or size mismatch","ファイルが変更されたかサイズが一致しません";
     Exists:"文件已存在，请换一个名称","檔案已存在，請使用其他名稱","File already exists. Choose another name.","同名のファイルがあります。別の名前を指定してください";
@@ -97,6 +108,10 @@ impl Lang {
         match e {
             Error::Unsafe(s) => format!("{} · {s}", self.t(Denied)),
             Error::Duplicate(s) => format!("{} · {s}", self.t(Duplicate)),
+            Error::SingleFile => self.t(Single).into(),
+            Error::Unsupported => self.t(Unsupported).into(),
+            Error::LatinOnly(s) => format!("{} · {s}", self.t(Latin)),
+            Error::FlatOnly => self.t(Flat).into(),
             Error::Limit => self.t(Limit).into(),
             Error::Password => self.t(Wrong).into(),
             Error::Cancelled => self.t(Cancelled).into(),

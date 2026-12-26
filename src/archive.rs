@@ -1,4 +1,8 @@
-use flate2::read::MultiGzDecoder;
+mod armor;
+mod extended;
+mod formats;
+mod pack;
+pub use formats::{FORMATS, Format, Kind, extensions, format, stem, supported};
 use sevenz_rust2::{ArchiveReader, Password};
 use std::{
     collections::HashSet,
@@ -21,6 +25,10 @@ pub enum Error {
     Cancelled,
     Changed,
     Exists,
+    Unsupported,
+    SingleFile,
+    FlatOnly,
+    LatinOnly(String),
     Other(String),
 }
 type Result<T> = std::result::Result<T, Error>;
@@ -168,43 +176,6 @@ impl Index {
     }
 }
 
-#[derive(Clone, Copy)]
-enum Format {
-    Zip,
-    Rar,
-    Seven,
-    Tar,
-    Tgz,
-}
-
-fn format(path: &Path) -> Option<Format> {
-    let name = path.file_name()?.to_str()?.to_lowercase();
-    if name.ends_with(".tar.gz") || name.ends_with(".tgz") {
-        Some(Format::Tgz)
-    } else if name.ends_with(".tar") {
-        Some(Format::Tar)
-    } else if name.ends_with(".7z") {
-        Some(Format::Seven)
-    } else if name.ends_with(".rar") {
-        Some(Format::Rar)
-    } else if name.ends_with(".zip") {
-        Some(Format::Zip)
-    } else {
-        None
-    }
-}
-pub fn supported(path: &Path) -> bool {
-    format(path).is_some()
-}
-pub fn stem(path: &Path) -> String {
-    let s = path.file_stem().unwrap_or_default().to_string_lossy();
-    if matches!(format(path), Some(Format::Tgz)) && s.to_lowercase().ends_with(".tar") {
-        s[..s.len() - 4].to_owned()
-    } else {
-        s.into_owned()
-    }
-}
-
 fn seven(file: File, password: &str) -> Result<ArchiveReader<File>> {
     Ok(ArchiveReader::new_with_memory_limit(
         file,
@@ -266,14 +237,6 @@ fn rar_entries(
     }
     Ok(())
 }
-fn tar_reader(file: File, fmt: Format) -> tar::Archive<Box<dyn Read>> {
-    let input = BufReader::new(file);
-    let reader: Box<dyn Read> = match fmt {
-        Format::Tgz => Box::new(MultiGzDecoder::new(input)),
-        _ => Box::new(input),
-    };
-    tar::Archive::new(reader)
-}
 fn tar_entry<R: Read>(f: &tar::Entry<'_, R>) -> Result<Entry> {
     let kind = f.header().entry_type();
     let path = f.path_bytes();
@@ -293,11 +256,12 @@ fn tar_entry<R: Read>(f: &tar::Entry<'_, R>) -> Result<Entry> {
 }
 
 pub fn inspect(path: &Path, password: &str, progress: &Progress) -> Result<Catalog> {
-    let file = File::open(path)?;
+    let mut file = File::open(path)?;
     let mut index = Index::default();
     index.data.packed = file.metadata()?.len();
-    match format(path).unwrap_or(Format::Zip) {
-        Format::Zip => {
+    let fmt = formats::detect(path, &mut file)?;
+    match fmt.kind {
+        Kind::Zip => {
             let zip = ZipArchive::new(BufReader::new(file))?;
             for i in 0..zip.len() {
                 progress.check()?;
@@ -314,8 +278,8 @@ pub fn inspect(path: &Path, password: &str, progress: &Progress) -> Result<Catal
                 })?;
             }
         }
-        Format::Rar => rar_entries(file, password, progress, |_, _, e| index.add(e))?,
-        Format::Seven => {
+        Kind::Rar => rar_entries(file, password, progress, |_, _, e| index.add(e))?,
+        Kind::Seven => {
             let reader = seven(file, password)?;
             let ar = reader.archive();
             for (i, f) in ar.files.iter().enumerate() {
@@ -332,12 +296,14 @@ pub fn inspect(path: &Path, password: &str, progress: &Progress) -> Result<Catal
                 })?;
             }
         }
-        fmt => {
-            for f in tar_reader(file, fmt).entries()? {
-                progress.check()?;
-                index.add(tar_entry(&f?)?)?;
-            }
-        }
+        _ => extended::visit(
+            file,
+            path,
+            password,
+            fmt,
+            progress,
+            &mut extended::Mode::List(&mut index),
+        )?,
     }
     Ok(index.data)
 }
@@ -389,8 +355,61 @@ pub fn create(
     }
     progress.total.store(index.data.size, Relaxed);
     let mut tmp = tempfile::NamedTempFile::new_in(dest.parent().unwrap_or(Path::new(".")))?;
-    let mut zip = ZipWriter::new(tmp.as_file_mut());
-    for (entry, path) in index.data.entries.iter().zip(paths) {
+    let fmt = format(dest)
+        .filter(|f| f.writable() && f.matches(dest))
+        .ok_or(Error::Unsupported)?;
+    if !fmt.password() && !password.is_empty() {
+        return Err(Error::Unsupported);
+    }
+    if fmt.single() && (paths.len() != 1 || index.data.entries[0].dir) {
+        return Err(Error::SingleFile);
+    }
+    let entries = index.data.entries;
+    if fmt.kind == Kind::Arj
+        && let Some(e) = entries
+            .iter()
+            .find(|e| e.name.chars().any(|c| u32::from(c) > 255))
+    {
+        return Err(Error::LatinOnly(e.name.clone()));
+    }
+    let outcome = if fmt.kind == Kind::Zip {
+        write_zip(
+            tmp.as_file_mut(),
+            &entries,
+            &paths,
+            level,
+            password,
+            progress,
+        )
+    } else {
+        pack::write(
+            tmp.as_file_mut(),
+            fmt,
+            &entries,
+            &paths,
+            level,
+            password,
+            progress,
+        )
+    };
+    progress.check()?;
+    outcome?;
+    tmp.as_file().sync_all()?;
+    tmp.persist_noclobber(dest)
+        .map_err(|e| Error::from(e.error))?;
+    Ok(())
+}
+
+fn write_zip(
+    output: &mut File,
+    entries: &[Entry],
+    paths: &[PathBuf],
+    level: i64,
+    password: &str,
+    progress: &Progress,
+) -> Result<()> {
+    let mut zip = ZipWriter::new(output);
+    for (entry, path) in entries.iter().zip(paths) {
         progress.check()?;
         let mut opt = SimpleFileOptions::default().large_file(entry.size >= 0xffff_ffff);
         if let Ok(stamp) = path.metadata()?.modified() {
@@ -420,10 +439,7 @@ pub fn create(
         zip.start_file(&entry.name, opt)?;
         progress.copy(&mut File::open(path)?, &mut zip, entry.size)?;
     }
-    zip.finish()?.sync_all()?;
-    progress.check()?;
-    tmp.persist_noclobber(dest)
-        .map_err(|e| Error::from(e.error))?;
+    zip.finish()?;
     Ok(())
 }
 
@@ -488,9 +504,10 @@ pub fn unpack(
         }
         Ok(())
     };
-    let file = File::open(path)?;
-    match format(path).unwrap_or(Format::Zip) {
-        Format::Zip => {
+    let mut file = File::open(path)?;
+    let fmt = formats::detect(path, &mut file)?;
+    match fmt.kind {
+        Kind::Zip => {
             let mut zip = ZipArchive::new(BufReader::new(file))?;
             for i in 0..zip.len() {
                 progress.check()?;
@@ -499,6 +516,9 @@ pub fn unpack(
                 let dir = meta.is_dir();
                 if meta.is_symlink() {
                     return Err(Error::Unsafe(name));
+                }
+                if dir && name.trim_end_matches(['/', '\\']) == "." {
+                    continue;
                 }
                 if !selection.is_empty()
                     && !selected(&portable(name.trim_end_matches(['/', '\\']))?, selection)
@@ -513,7 +533,7 @@ pub fn unpack(
                 take(&name, dir, &mut f)?;
             }
         }
-        Format::Rar => rar_entries(file, password, progress, |ar, i, e| {
+        Kind::Rar => rar_entries(file, password, progress, |ar, i, e| {
             if e.dir {
                 take(&e.name, true, &mut io::empty())
             } else if selected(&portable(&e.name)?, selection) {
@@ -523,7 +543,7 @@ pub fn unpack(
                 Ok(())
             }
         })?,
-        Format::Seven => {
+        Kind::Seven => {
             let mut reader = seven(file, password)?;
             let mut result = Ok(());
             reader.for_each_entries(|e, r| {
@@ -532,20 +552,17 @@ pub fn unpack(
             })?;
             result?;
         }
-        fmt => {
-            let mut ar = tar_reader(file, fmt);
-            for item in ar.entries()? {
-                let mut f = item?;
-                let e = tar_entry(&f)?;
-                take(&e.name, e.dir, &mut f)?;
-            }
-            // Drain through the gzip trailer to check its checksum.
-            let mut rest = ar.into_inner();
-            let mut buf = [0; 8192];
-            while rest.read(&mut buf)? != 0 {
-                progress.check()?;
-            }
-        }
+        _ => extended::visit(
+            file,
+            path,
+            password,
+            fmt,
+            progress,
+            &mut extended::Mode::Extract {
+                selection,
+                take: &mut take,
+            },
+        )?,
     }
     if !pending.is_empty() {
         return Err(Error::Changed);

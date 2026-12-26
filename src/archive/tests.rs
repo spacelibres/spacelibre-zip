@@ -159,3 +159,314 @@ fn rar_single_volume() {
     .unwrap();
     assert_eq!(fs::read(dest.join("资料/hello.txt")).unwrap(), b"hello");
 }
+
+#[test]
+fn all_output_formats_round_trip() {
+    round_trip(&[]);
+    round_trip(&(0u8..=255).cycle().take(65539).collect::<Vec<_>>());
+}
+fn round_trip(payload: &[u8]) {
+    let root = tempfile::tempdir().unwrap();
+    let input = root.path().join("note.bin");
+    fs::write(&input, payload).unwrap();
+    let mut failures = vec![];
+    let mut count = 0;
+    for f in FORMATS.iter().filter(|f| f.writable()) {
+        let run = || -> Result<()> {
+            let path = root.path().join(format!("note.bin.{}", f.suffix));
+            assert_eq!(format(&path), Some(*f));
+            create(
+                std::slice::from_ref(&input),
+                &path,
+                6,
+                "",
+                &Progress::default(),
+            )?;
+            let cat = inspect(&path, "", &Progress::default())?;
+            assert_eq!(cat.entries.len(), 1, "{f:?}");
+            assert_eq!(cat.entries[0].name, "note.bin", "{f:?}");
+            assert_eq!(cat.size, payload.len() as u64, "{f:?}");
+            unpack(&path, &cat, "", &HashSet::new(), None, &Progress::default())?;
+            let output = unpack(
+                &path,
+                &cat,
+                "",
+                &HashSet::new(),
+                Some(root.path()),
+                &Progress::default(),
+            )?
+            .unwrap();
+            assert_eq!(fs::read(output.join("note.bin"))?, payload, "{f:?}");
+            Ok(())
+        };
+        if let Err(e) = run() {
+            failures.push((f.label, e));
+        } else {
+            count += 1;
+        }
+    }
+    assert!(failures.is_empty(), "{failures:?}");
+    assert_eq!(count, 49);
+    assert_eq!(FORMATS.len(), 70);
+    assert_eq!(
+        FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
+        46
+    );
+}
+
+/// The fixtures ship with the pinned dependency. No network or external archiver needed.
+#[test]
+fn external_archives() {
+    let home = std::env::var_os("CARGO_HOME")
+        .map(PathBuf::from)
+        .or_else(|| dirs::home_dir().map(|h| h.join(".cargo")))
+        .unwrap();
+    let fixtures = std::env::var_os("UNARC_FIXTURES")
+        .map(PathBuf::from)
+        .or_else(|| {
+            fs::read_dir(home.join("registry/src"))
+                .ok()?
+                .flatten()
+                .map(|d| d.path().join("unarc-rs-0.8.1/tests"))
+                .find(|p| p.is_dir())
+        })
+        .expect(
+            "set UNARC_FIXTURES to unarc-rs 0.8.1 tests directory when using a vendored registry",
+        );
+    let files = [
+        "ace/license1.ace",
+        "amiga/ffs.adf",
+        "amiga/flat.hdf",
+        "arc/store.arc",
+        "atr/dos20s.atr",
+        "d64/test.d64",
+        "dms/modes.dms",
+        "fat/pc360.img",
+        "ha/asc.ha",
+        "hyp/license.hyp",
+        "ice/license_lha.ice",
+        "jar/license_m1.j",
+        "lynx/bare.lnx",
+        "lzx/license.lzx",
+        "pi9/MAGGIE.PI9",
+        "qqq/license.sq",
+        "sqz/license_m1.sqz",
+        "t64/test.t64",
+        "uc2/normal.uc2",
+        "zoo/default.zoo",
+        "arj/method1.arj",
+        "arj/method2.arj",
+        "arj/method3.arj",
+        "arj/method4.arj",
+        "cab/license_lzx15.cab",
+        "cab/license_mszip.cab",
+        "bz2/LICENSE.bz2",
+        "gz/LICENSE.gz",
+        "xz/LICENSE.xz",
+        "Z/LICENSE.Z",
+        "zst/LICENSE.zst",
+        "tarz/license.tar.Z",
+        "tgz/license.tar.gz",
+        "txz/license.tar.xz",
+        "tbz/license.tar.bz2",
+        "tzst/license.tar.zst",
+    ];
+    let mut failures = vec![];
+    for file in files {
+        let path = fixtures.join(file);
+        let root = tempfile::tempdir().unwrap();
+        let run = || -> Result<()> {
+            let cat = inspect(&path, "", &Progress::default())?;
+            if cat.size == 0 {
+                return Err(Error::Changed);
+            }
+            let dest = unpack(
+                &path,
+                &cat,
+                "",
+                &HashSet::new(),
+                Some(root.path()),
+                &Progress::default(),
+            )?
+            .unwrap();
+            for e in cat.entries.iter().filter(|e| !e.dir) {
+                assert_eq!(fs::metadata(dest.join(&e.name))?.len(), e.size);
+            }
+            Ok(())
+        };
+        if let Err(e) = run() {
+            failures.push((file, e))
+        }
+    }
+    assert!(failures.is_empty(), "{failures:?}");
+}
+
+#[test]
+fn nested_and_encrypted_archives() {
+    let root = tempfile::tempdir().unwrap();
+    let input = root.path().join("资料");
+    fs::create_dir(&input).unwrap();
+    fs::write(input.join("中文.bin"), [1, 2, 3]).unwrap();
+    fs::write(input.join("skip"), [4, 5]).unwrap();
+    let latin = root.path().join("files");
+    fs::create_dir(&latin).unwrap();
+    fs::write(latin.join("file.bin"), [1, 2, 3]).unwrap();
+    fs::write(latin.join("skip"), [4, 5]).unwrap();
+    let mut failures = vec![];
+    for f in FORMATS
+        .iter()
+        .filter(|f| f.writable() && !f.single() && f.kind != Kind::Ar)
+    {
+        let password = if f.password() { "sample" } else { "" };
+        let run = || -> Result<()> {
+            let path = root.path().join(format!("test.{}", f.suffix));
+            let (input, name) = if f.kind == Kind::Arj {
+                assert!(matches!(
+                    create(
+                        std::slice::from_ref(&input),
+                        &path,
+                        1,
+                        "",
+                        &Progress::default()
+                    ),
+                    Err(Error::LatinOnly(_))
+                ));
+                assert!(!path.exists());
+                (latin.clone(), "files/file.bin")
+            } else {
+                (input.clone(), "资料/中文.bin")
+            };
+            create(
+                std::slice::from_ref(&input),
+                &path,
+                1,
+                password,
+                &Progress::default(),
+            )?;
+            let cat = inspect(&path, password, &Progress::default())?;
+            if !password.is_empty() {
+                assert!(cat.entries.iter().any(|e| e.encrypted), "{f:?}");
+                assert!(
+                    unpack(
+                        &path,
+                        &cat,
+                        "bad",
+                        &HashSet::new(),
+                        None,
+                        &Progress::default()
+                    )
+                    .is_err()
+                );
+            }
+
+            let selection = HashSet::from([name.to_owned()]);
+            let out = unpack(
+                &path,
+                &cat,
+                password,
+                &selection,
+                Some(root.path()),
+                &Progress::default(),
+            )?
+            .unwrap();
+            assert_eq!(fs::read(out.join(name))?, [1, 2, 3]);
+            assert!(!out.join(input.file_name().unwrap()).join("skip").exists());
+            Ok(())
+        };
+        if let Err(e) = run() {
+            failures.push((f.label, e))
+        }
+    }
+    assert!(failures.is_empty(), "{failures:?}");
+}
+
+#[test]
+fn format_routing_and_refusals() {
+    let root = tempfile::tempdir().unwrap();
+    let src = root.path().join("a");
+    fs::write(&src, "abc").unwrap();
+    let paths = std::slice::from_ref(&src);
+    let p = Progress::default();
+    for ext in extensions() {
+        assert!(
+            supported(&PathBuf::from(format!(
+                "sample.{}",
+                ext.to_ascii_uppercase()
+            ))),
+            "{ext}"
+        );
+    }
+    let zip = root.path().join("input.zip");
+    create(paths, &zip, 6, "", &p).unwrap();
+    for alias in ["jar", "apk", "docx", "unknown"] {
+        let dest = zip.with_extension(alias);
+        fs::copy(&zip, &dest).unwrap();
+        let cat = inspect(&dest, "", &p).unwrap();
+        unpack(&dest, &cat, "", &HashSet::new(), None, &p).unwrap();
+        assert_eq!(cat.entries[0].name, "a");
+    }
+    let dest = root.path().join("out.xz");
+    assert!(matches!(
+        create(&[src.clone(), zip], &dest, 6, "", &p),
+        Err(Error::SingleFile)
+    ));
+    assert!(matches!(
+        create(paths, &dest, 6, "secret", &p),
+        Err(Error::Unsupported)
+    ));
+    assert!(!dest.exists());
+    assert!(matches!(
+        create(paths, &dest.with_extension("abc"), 6, "", &p),
+        Err(Error::Unsupported)
+    ));
+    assert_eq!(stem(Path::new("MY.ARCHIVE.CPIO.XZ")), "MY.ARCHIVE");
+    assert_eq!(stem(Path::new("MY.ARCHIVE.TGZ")), "MY.ARCHIVE");
+    let encoded = root.path().join("sample.uue");
+    fs::write(&encoded, b"begin 644 ../bad\n\x60\nend\n").unwrap();
+    assert!(matches!(inspect(&encoded, "", &p), Err(Error::Unsafe(_))));
+    fs::write(&encoded, b"begin 644 cat.txt\n#0V%T\n\x60\nend\n").unwrap();
+    let cat = inspect(&encoded, "", &p).unwrap();
+    let output = unpack(&encoded, &cat, "", &HashSet::new(), Some(root.path()), &p)
+        .unwrap()
+        .unwrap();
+    assert_eq!(fs::read(output.join("cat.txt")).unwrap(), b"Cat");
+}
+
+#[test]
+fn package_payloads_and_stream_integrity() {
+    let root = tempfile::tempdir().unwrap();
+    let input = root.path().join("message");
+    fs::write(&input, b"payload").unwrap();
+    let p = Progress::default();
+    let path = root.path().join("data.cpio.gz");
+    create(&[input], &path, 6, "", &p).unwrap();
+    let mut payload = fs::read(&path).unwrap();
+    let mut rpm = vec![0u8; 96];
+    rpm[..4].copy_from_slice(b"\xed\xab\xee\xdb");
+    for size in [3u8, 5] {
+        let mut header = [0u8; 16];
+        header[..4].copy_from_slice(b"\x8e\xad\xe8\x01");
+        header[15] = size;
+        rpm.extend(header);
+        rpm.extend(vec![0; if size == 3 { 8 } else { 5 }]);
+    }
+    rpm.extend_from_slice(&payload);
+    let package = root.path().join("test.rpm");
+    fs::write(&package, rpm).unwrap();
+    let cat = inspect(&package, "", &p).unwrap();
+    let dest = unpack(&package, &cat, "", &HashSet::new(), Some(root.path()), &p)
+        .unwrap()
+        .unwrap();
+    assert_eq!(fs::read(dest.join("message")).unwrap(), b"payload");
+    payload.pop();
+    fs::write(&path, payload).unwrap();
+    assert!(inspect(&path, "", &p).is_err());
+    let crc = root.path().join("crc.cpio");
+    for checksum in [65, 67] {
+        let mut w = cpio::newc::Builder::new("data").write_crc(Vec::new(), 1, checksum);
+        w.write_all(b"A").unwrap();
+        let archive = cpio::newc::trailer(w.finish().unwrap()).unwrap();
+        fs::write(&crc, archive).unwrap();
+        assert_eq!(inspect(&crc, "", &p).is_ok(), checksum == 65);
+    }
+}

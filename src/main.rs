@@ -72,6 +72,8 @@ impl Settings {
 }
 #[derive(Default)]
 struct Draft {
+    format: usize,
+    choosing: bool,
     paths: Vec<PathBuf>,
     level: usize,
     encrypt: bool,
@@ -104,6 +106,8 @@ struct Job {
 }
 struct App {
     settings: Settings,
+    show_formats: bool,
+    format_query: String,
     colors: Vec<Palette>,
     art: Art,
     view: Option<browser::View>,
@@ -139,6 +143,8 @@ impl App {
         let c = colors[settings.theme];
         c.style(ctx);
         let mut app = Self {
+            show_formats: false,
+            format_query: String::new(),
             settings,
             colors,
             art: Art::new(ctx, c),
@@ -201,10 +207,8 @@ impl App {
     fn open(&mut self) {
         if let Some(p) = rfd::FileDialog::new()
             .set_title(self.t(Key::Open))
-            .add_filter(
-                "ZIP · 7Z · RAR · TAR · TGZ",
-                &["zip", "7z", "rar", "tar", "tar.gz", "tgz"],
-            )
+            .add_filter(self.t(Key::Formats), &archive::extensions())
+            .add_filter("*", &["*"])
             .pick_file()
         {
             self.start(Action::Open(p))
@@ -327,7 +331,7 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         self.poll(&ctx);
-        if self.job.is_none() && self.ask.is_none() && self.error.is_none() {
+        if !self.show_formats && self.job.is_none() && self.ask.is_none() && self.error.is_none() {
             self.drop_paths(ctx.input(|i| {
                 i.raw
                     .dropped_files

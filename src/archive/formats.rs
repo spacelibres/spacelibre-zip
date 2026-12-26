@@ -1,0 +1,272 @@
+//! One registry drives detection, file dialogs, save names and the round-trip matrix.
+use std::path::Path;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Zip,
+    Seven,
+    Rar,
+    Tar,
+    Cpio,
+    Ar,
+    Cab,
+    Lha,
+    Arj,
+    Arc,
+    Zoo,
+    Iso,
+    Udf,
+    Uue,
+    Xxe,
+    Stream,
+    Legacy,
+    Rpm,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Format {
+    pub kind: Kind,
+    pub suffix: &'static str,
+    pub label: &'static str,
+    pub codec: Option<&'static str>,
+}
+impl Format {
+    pub fn writable(self) -> bool {
+        !matches!(self.kind, Kind::Arc | Kind::Zoo | Kind::Legacy | Kind::Rpm)
+    }
+    pub fn single(self) -> bool {
+        matches!(self.kind, Kind::Stream | Kind::Uue | Kind::Xxe)
+    }
+    pub fn password(self) -> bool {
+        matches!(self.kind, Kind::Zip | Kind::Seven | Kind::Rar)
+    }
+    pub fn levels(self) -> bool {
+        matches!(self.kind, Kind::Zip | Kind::Seven | Kind::Rar)
+    }
+    pub fn matches(self, path: &Path) -> bool {
+        path.file_name().and_then(|s| s.to_str()).is_some_and(|s| {
+            s.len()
+                .checked_sub(self.suffix.len() + 1)
+                .and_then(|i| s.get(i..))
+                .and_then(|tail| tail.strip_prefix('.'))
+                .is_some_and(|ext| ext.eq_ignore_ascii_case(self.suffix))
+        })
+    }
+}
+
+macro_rules! formats {
+    ( $( $kind:ident $ext:literal $label:literal, )+ ; $( $codec:literal $s:literal $name:literal, )+ ) => {
+        pub const FORMATS: &[Format] = &[
+            $( Format{kind:Kind::$kind,suffix:$ext,label:$label,codec:None}, )+
+            $( Format{kind:Kind::Tar,suffix:concat!("tar.",$s),label:concat!("TAR + ",$name),codec:Some($codec)}, )+
+            $( Format{kind:Kind::Cpio,suffix:concat!("cpio.",$s),label:concat!("CPIO + ",$name),codec:Some($codec)}, )+
+            $( Format{kind:Kind::Stream,suffix:$s,label:$name,codec:Some($codec)}, )+
+        ];
+    }
+}
+formats! {
+    Zip "zip" "ZIP",
+    Seven "7z" "7Z",
+    Rar "rar" "RAR 5",
+    Tar "tar" "TAR",
+    Cpio "cpio" "CPIO",
+    Ar "ar" "AR",
+    Cab "cab" "CAB",
+    Lha "lzh" "LZH",
+    Arj "arj" "ARJ",
+    Iso "iso" "ISO 9660",
+    Udf "udf" "UDF",
+    Uue "uue" "UUEncode",
+    Xxe "xxe" "XXEncode",
+    Rpm "rpm" "RPM",
+    Arc "arc" "ARC",
+    Zoo "zoo" "ZOO",
+    Legacy "ace" "ACE",
+    Legacy "lzx" "Amiga LZX",
+    Legacy "ha" "HA",
+    Legacy "j" "DOS JAR",
+    Legacy "uc2" "UC2",
+    Legacy "sq" "SQ",
+    Legacy "sqz" "SQZ",
+    Legacy "hyp" "HYP",
+    Legacy "ice" "ICE",
+    Legacy "pi9" "Pack-Ice",
+    Legacy "d64" "D64",
+    Legacy "t64" "T64",
+    Legacy "lnx" "Lynx",
+    Legacy "adf" "ADF",
+    Legacy "hdf" "HDF",
+    Legacy "dms" "DMS",
+    Legacy "img" "FAT12",
+    Legacy "atr" "ATR",
+    ;
+    "gzip" "gz" "Gzip",
+    "bzip2" "bz2" "Bzip2",
+    "xz" "xz" "XZ",
+    "zstd" "zst" "Zstandard",
+    "lz4" "lz4" "LZ4",
+    "lzma" "lzma" "LZMA",
+    "lzip" "lz" "Lzip",
+    "brotli" "br" "Brotli",
+    "snappy" "sz" "Snappy",
+    "compress" "Z" "Compress",
+    "zlib" "zlib" "Zlib",
+    "deflate" "deflate" "Deflate",
+}
+
+// Related file types open as their underlying container. They are not signing,
+// installation or document authoring formats and never inflate the format count.
+const ALIASES: &[(&str, &[&str])] = &[
+    ("tar.gz", &["tgz", "crate"]),
+    ("tar.Z", &["taz"]),
+    ("uc2", &["ue2"]),
+    ("sq", &["sq2", "qqq"]),
+    ("img", &["ima", "st"]),
+    ("rpm", &["srpm"]),
+    ("arc", &["pak"]),
+    ("tar.bz2", &["tbz2", "tbz", "tb2"]),
+    ("tar.xz", &["txz"]),
+    ("tar.zst", &["tzst"]),
+    ("tar.lz", &["tlz"]),
+    ("tar.lzma", &["tlzma"]),
+    ("tar.lz4", &["tlz4"]),
+    ("gz", &["gzip"]),
+    ("bz2", &["bzip2", "bz"]),
+    ("zst", &["zstd"]),
+    ("sz", &["snappy"]),
+    ("br", &["brotli"]),
+    ("lz", &["lzip"]),
+    ("lzh", &["lha"]),
+    ("uue", &["uu"]),
+    ("ar", &["a", "deb", "udeb", "ipk"]),
+    ("cab", &["themepack", "deskthemepack"]),
+    (
+        "zip",
+        &[
+            "jar",
+            "war",
+            "ear",
+            "aar",
+            "apk",
+            "aab",
+            "apks",
+            "xapk",
+            "ipa",
+            "xpi",
+            "epub",
+            "cbz",
+            "docx",
+            "xlsx",
+            "pptx",
+            "docm",
+            "xlsm",
+            "pptm",
+            "odt",
+            "ods",
+            "odp",
+            "odg",
+            "vsix",
+            "nupkg",
+            "whl",
+            "kmz",
+            "appx",
+            "msix",
+            "msixbundle",
+            "appxbundle",
+            "3mf",
+            "ora",
+            "kra",
+            "npz",
+            "love",
+            "pk3",
+            "pk4",
+            "zipx",
+            "zxp",
+            "sxc",
+            "pages",
+            "numbers",
+            "xps",
+            "oxps",
+            "jmod",
+        ],
+    ),
+    ("7z", &["cb7"]),
+    ("rar", &["cbr"]),
+    ("tar", &["cbt"]),
+];
+pub fn extensions() -> Vec<&'static str> {
+    FORMATS
+        .iter()
+        .map(|f| f.suffix)
+        .chain(ALIASES.iter().flat_map(|(_, list)| list.iter().copied()))
+        .collect()
+}
+pub fn format(path: &Path) -> Option<Format> {
+    if let Some(f) = FORMATS.iter().find(|f| f.matches(path)) {
+        return Some(*f);
+    }
+    let ext = path.extension()?.to_str()?;
+    let (target, _) = ALIASES
+        .iter()
+        .find(|(_, list)| list.iter().any(|s| ext.eq_ignore_ascii_case(s)))?;
+    FORMATS.iter().find(|f| f.suffix == *target).copied()
+}
+pub fn supported(path: &Path) -> bool {
+    format(path).is_some()
+}
+pub fn stem(path: &Path) -> String {
+    if let Some(f) = format(path)
+        && f.matches(path)
+        && let Some(s) = path.file_name().and_then(|s| s.to_str())
+    {
+        return s[..s.len() - f.suffix.len() - 1].to_owned();
+    }
+    path.file_stem()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned()
+}
+
+/// Probe common signatures when an explicit Open has an unfamiliar suffix.
+/// Only read the initial header. Do not try to execute self-extracting archives.
+pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<Format> {
+    use std::io::{Read, Seek};
+    if let Some(fmt) = format(path) {
+        return Ok(fmt);
+    }
+    let mut buf = [0u8; 512];
+    let n = file.read(&mut buf)?;
+    file.rewind()?;
+    let header = &buf[..n];
+    let sigs: &[(&[u8], &str)] = &[
+        (b"PK\x03\x04", "zip"),
+        (b"PK\x05\x06", "zip"),
+        (b"7z\xbc\xaf\x27\x1c", "7z"),
+        (b"Rar!\x1a\x07", "rar"),
+        (b"MSCF", "cab"),
+        (b"070701", "cpio"),
+        (b"070702", "cpio"),
+        (b"\xed\xab\xee\xdb", "rpm"),
+        (b"!<arch>\n", "ar"),
+        (b"\x1f\x8b", "gz"),
+        (b"\xfd7zXZ\0", "xz"),
+        (b"BZh", "bz2"),
+        (b"\x28\xb5\x2f\xfd", "zst"),
+        (b"\x04\x22\x4d\x18", "lz4"),
+        (b"LZIP", "lz"),
+        (b"\x1f\x9d", "Z"),
+    ];
+    let suffix = if header.get(257..262) == Some(b"ustar") {
+        "tar"
+    } else {
+        sigs.iter()
+            .find(|(magic, _)| header.starts_with(magic))
+            .map(|(_, s)| *s)
+            .ok_or(super::Error::Unsupported)?
+    };
+    FORMATS
+        .iter()
+        .find(|f| f.suffix == suffix)
+        .copied()
+        .ok_or(super::Error::Unsupported)
+}

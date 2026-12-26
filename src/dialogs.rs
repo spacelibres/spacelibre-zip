@@ -1,3 +1,4 @@
+use crate::archive::{FORMATS, Kind};
 use crate::{
     Action, App, Draft, bytes,
     i18n::{Key::*, Lang},
@@ -92,25 +93,69 @@ impl App {
                 self.password.clear();
                 self.ask = None;
             }
+        } else if self.show_formats {
+            let result = dialog("formats", c).show(ctx, |ui| {
+                ui.set_width(584.);
+                heading(ui, t(Formats));
+                format_grid(ui, c, lang, None, &mut self.format_query);
+                ui.add_space(6.);
+                ui.add(primary(c, t(Ok))).clicked()
+            });
+            if result.inner || result.should_close() {
+                self.show_formats = false;
+                self.format_query.clear();
+            }
         } else if let Some(draft) = &mut self.draft {
+            if draft.choosing {
+                let result = dialog("choose", c).show(ctx, |ui| {
+                    ui.set_width(584.);
+                    heading(ui, t(Choose));
+                    let choice =
+                        format_grid(ui, c, lang, Some(draft.format), &mut self.format_query);
+                    ui.add_space(6.);
+                    if ui.button(t(Cancel)).clicked() {
+                        ui.close()
+                    }
+                    choice
+                });
+                if let Some(i) = result.inner {
+                    draft.format = i;
+                    if !FORMATS[i].password() {
+                        draft.encrypt = false;
+                        draft.password.clear();
+                        draft.confirm.clear();
+                    }
+                    draft.choosing = false;
+                } else if result.should_close() {
+                    draft.choosing = false;
+                }
+                if !draft.choosing {
+                    self.format_query.clear();
+                }
+                return;
+            }
             let result = dialog("create", c).show(ctx, |ui| draft.form(ui, c, lang));
             if result.inner {
-                let base = draft.paths[0]
-                    .file_stem()
-                    .unwrap_or_default()
-                    .to_string_lossy();
+                let fmt = FORMATS[draft.format];
+                let input = &draft.paths[0];
+                let base = if fmt.single() || input.is_dir() {
+                    input.file_name()
+                } else {
+                    input.file_stem()
+                }
+                .unwrap_or_default()
+                .to_string_lossy();
                 let picker = rfd::FileDialog::new()
                     .set_title(t(Save))
-                    .add_filter("ZIP", &["zip"])
-                    .set_file_name(format!("{base}.zip"));
+                    .add_filter(fmt.label, &[fmt.suffix])
+                    .set_file_name(format!("{base}.{}", fmt.suffix));
                 if let Some(mut path) = picker.save_file() {
-                    if !path
-                        .extension()
-                        .is_some_and(|e| e.eq_ignore_ascii_case("zip"))
-                    {
-                        path.as_mut_os_string().push(".zip")
+                    if !fmt.matches(&path) {
+                        path.as_mut_os_string().push(format!(".{}", fmt.suffix))
                     }
-                    if path.exists() {
+                    if crate::archive::format(&path) != Some(fmt) {
+                        self.error = Some(crate::Error::Unsupported)
+                    } else if path.exists() {
                         self.error = Some(crate::Error::Exists)
                     } else {
                         let d = self.draft.take().unwrap();
@@ -180,13 +225,41 @@ impl Draft {
                     }
                 }
             });
+        let fmt = FORMATS[self.format];
         ui.horizontal(|ui| {
-            ui.label(t(Level));
-            for (i, k) in [Store, Fast, Standard, Best].into_iter().enumerate() {
-                ui.selectable_value(&mut self.level, i, t(k));
+            ui.label(t(Type));
+            let title = format!("{}    .{}    ▾", fmt.label, fmt.suffix);
+            if ui
+                .add(
+                    Button::new(RichText::new(title).font(bold(15.)).color(c.button()))
+                        .fill(c.tint())
+                        .min_size(vec2(218., 34.)),
+                )
+                .clicked()
+            {
+                self.choosing = true;
+            }
+            if fmt.single() {
+                ui.label(t(Single));
+            }
+            if fmt.kind == Kind::Arj {
+                ui.label(t(Store));
             }
         });
-        ui.checkbox(&mut self.encrypt, format!("{}  ·  AES-256", t(Encrypt)));
+        if fmt.kind == Kind::Arj {
+            ui.label(t(Latin));
+        }
+        if fmt.levels() {
+            ui.horizontal(|ui| {
+                ui.label(t(Level));
+                for (i, k) in [Store, Fast, Standard, Best].into_iter().enumerate() {
+                    ui.selectable_value(&mut self.level, i, t(k));
+                }
+            });
+        }
+        if fmt.password() {
+            ui.checkbox(&mut self.encrypt, format!("{}  ·  AES-256", t(Encrypt)));
+        }
         if self.encrypt {
             ui.horizontal(|ui| {
                 ui.add(
@@ -206,8 +279,15 @@ impl Draft {
             });
         }
         ui.add_space(8.);
-        let valid = !self.paths.is_empty()
+        let mut valid = !self.paths.is_empty()
             && (!self.encrypt || (!self.password.is_empty() && self.password == self.confirm));
+        if valid && fmt.single() && (self.paths.len() != 1 || !self.paths[0].is_file()) {
+            valid = false;
+        }
+        if valid && fmt.kind == Kind::Ar && self.paths.iter().any(|p| p.is_dir()) {
+            valid = false;
+            ui.colored_label(c.warning, t(Flat));
+        }
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             let save = ui.add_enabled(valid, primary(c, t(Save))).clicked();
             if ui.button(t(Cancel)).clicked() {
@@ -217,4 +297,108 @@ impl Draft {
         })
         .inner
     }
+}
+fn format_grid(
+    ui: &mut Ui,
+    c: Palette,
+    lang: Lang,
+    current: Option<usize>,
+    query: &mut String,
+) -> Option<usize> {
+    let mut chosen = None;
+    let group = |f: &crate::archive::Format| match (f.kind, f.codec) {
+        _ if !f.writable() => 4,
+        _ if f.single() => 3,
+        (Kind::Tar, Some(_)) => 1,
+        (Kind::Cpio, Some(_)) => 2,
+        _ => 0,
+    };
+    ui.add(
+        TextEdit::singleline(query)
+            .desired_width(562.)
+            .margin(8)
+            .hint_text(lang.t(FindFormat)),
+    );
+    let needle = query.trim().trim_start_matches('.').to_ascii_lowercase();
+    let alias = current
+        .is_none()
+        .then(|| crate::archive::format(std::path::Path::new(&format!("sample.{needle}"))))
+        .flatten();
+    ScrollArea::vertical()
+        .max_height(307.)
+        .min_scrolled_height(307.)
+        .show(ui, |ui| {
+            ui.set_min_height(307.);
+            let mut found = false;
+            for (id, title) in [
+                lang.t(Multi),
+                "TAR +",
+                "CPIO +",
+                lang.t(Streams),
+                lang.t(ReadOnly),
+            ]
+            .iter()
+            .enumerate()
+            {
+                if id == 4 && current.is_some() {
+                    continue;
+                }
+                let formats: Vec<_> = FORMATS
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, f)| {
+                        group(f) == id
+                            && (needle.is_empty()
+                                || Some(**f) == alias
+                                || f.label.to_ascii_lowercase().contains(&needle)
+                                || f.suffix.to_ascii_lowercase().contains(&needle))
+                    })
+                    .collect();
+                if formats.is_empty() {
+                    continue;
+                }
+                found = true;
+                ui.label(
+                    RichText::new(format!("{title}    {}", formats.len()))
+                        .font(bold(15.))
+                        .color(c.muted),
+                );
+                for chunk in formats.chunks(4) {
+                    ui.horizontal(|ui| {
+                        for &(i, f) in chunk {
+                            let text = if id == 1 || id == 2 {
+                                format!(".{}", f.suffix)
+                            } else {
+                                f.label.to_owned()
+                            };
+                            let on = current == Some(i);
+                            let rect = vec2(136., 32.);
+                            let fill = if on { c.button() } else { c.surface };
+                            let fg = if on { c.card } else { c.ink };
+                            let btn = Button::new(RichText::new(text).color(fg))
+                                .fill(fill)
+                                .stroke(Stroke::NONE)
+                                .corner_radius(6)
+                                .sense(if current.is_some() {
+                                    Sense::click()
+                                } else {
+                                    Sense::hover()
+                                });
+                            if ui
+                                .add_sized(rect, btn)
+                                .on_hover_text(format!("{}    .{}", f.label, f.suffix))
+                                .clicked()
+                            {
+                                chosen = Some(i);
+                            }
+                        }
+                    });
+                }
+                ui.add_space(5.);
+            }
+            if !found {
+                ui.label(lang.t(Nothing));
+            }
+        });
+    chosen
 }

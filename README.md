@@ -10,17 +10,31 @@
 
 - 拖入一个支持的压缩包，或按 Ctrl+O（macOS 使用 ⌘O）。也可以把文件路径作为启动参数。
 - 单击文件夹进入目录，单击文件或勾选复选框进行多选。按 Ctrl+F 搜索整个压缩包，Ctrl+A 选择当前列表。点击路径返回根目录。
-- 点击「全部解压」或「解压选中项」，再选择目标位置。程序会新建同名子文件夹，遇到重名自动编号。点击「测试压缩包」可读取并检查内容，无需解压到磁盘。
-- 新建 ZIP 可按 Ctrl+N，或直接拖入普通文件和文件夹。可选仅存储、快速、标准或极限模式，也可用 AES-256 加密文件内容。ZIP 文件名仍然可见。请选择尚不存在的输出文件名。
+- 点击「全部解压」或「解压选中项」，再选择目标位置。程序会新建同名子文件夹，遇到重名自动编号。点击「测试压缩包」可读取并检查内容，无需自行指定输出文件夹。
+- 按 Ctrl+N 新建，点「格式」旁的按钮，在搜索框里输入 `7z`、`tar.xz` 或 `zstd` 等。ZIP、7Z、RAR 5 可设置压缩级别和 AES-256 密码。请勿依赖内容加密来隐藏文件名。保存时使用新文件名。
+- 首页底部「支持的格式」可查询扩展名对应的格式。单个已知归档拖入时会直接打开，如要再次打包，可先新建再添加。未知扩展名可用「打开压缩包」尝试识别常见文件头。
 - 在窗口右上角切换语言和主题。偏好和最近 16 条路径保存在系统配置目录下的 `spacelibre-zip/settings.json`，可以清空历史记录。密码不会写入此文件。
 
-| 格式 | 浏览、测试、解压 | 创建 |
-| --- | --- | --- |
-| ZIP | 支持 | 支持 |
-| 7Z、单卷 RAR | 支持 | — |
-| TAR、TAR.GZ、TGZ | 支持 | — |
+## 格式清单
 
-支持范围受各解码器和压缩算法限制。当前版本不支持分卷、修改已有压缩包或系统右键菜单集成。测试会读取文件并执行格式提供的校验，普通 TAR 没有文件内容校验和。解压保留目录结构，不还原所有权、时间戳和执行权限。
+可读取 46 种基础格式，另支持 24 种组合。合计 70 个浏览、测试、提取选项，其中 49 个可创建。基础格式包括归档、单文件压缩流、编码、软件包和镜像，数量不能直接用来比较独立压缩算法。每种格式的支持范围取决于具体版本、压缩方法和文件结构。
+
+| 类别 | 数量 | 格式 | 操作 |
+| --- | ---: | --- | --- |
+| 归档 | 9 | ZIP、7Z、RAR、TAR、CPIO、AR、CAB、LZH、ARJ | 读写 |
+| 光盘镜像 | 2 | ISO 9660、UDF | 读写 |
+| 单文件编码 | 2 | UUEncode、XXEncode | 读写 |
+| 单文件压缩 | 12 | Gzip、Bzip2、XZ、Zstandard、LZ4、LZMA、Lzip、Brotli、Snappy、Unix Compress、Zlib、Deflate | 读写 |
+| 软件包 | 1 | RPM 中的 CPIO 数据 | 只读 |
+| 传统归档和压缩 | 12 | ARC、ZOO、ACE、Amiga LZX、HA、DOS JAR (.j)、UC2、SQ、SQZ、HYP、ICE、Pack-Ice | 只读 |
+| 传统磁盘与磁带等 | 8 | D64、T64、Lynx、ADF、HDF、DMS、FAT12、ATR | 只读 |
+| 组合 | 24 | TAR 和 CPIO 分别搭配上述 12 种单文件压缩流 | 读写 |
+
+- 组合后缀为 `.tar` 或 `.cpio` 加上 `.gz`、`.bz2`、`.xz`、`.zst`、`.lz4`、`.lzma`、`.lz`、`.br`、`.sz`、`.Z`、`.zlib` 或 `.deflate`。单文件压缩流解出时使用去掉后缀的文件名。要保留原名、目录或多个文件，请选择归档或组合格式。
+- TGZ、TXZ、CBR、CBZ、LHA 等别名不重复计数。JAR、WAR、EAR、APK、DOCX、EPUB、WHL 等按 ZIP 读取，DEB 读取 AR 外层。只处理内含文件，不安装软件、不运行包内脚本、不校验包签名。详见[格式注册表](src/archive/formats.rs)。
+- RAR 写入使用 RAR 5，读取支持单卷。AR 只接受文件，CAB 使用 MSZIP 写入且不保留空目录，LZH 写入使用 LH5，ARJ 仅存储且写入名称限定为 Latin-1。UU、XX 只处理传统单段编码。ISO 和 UDF 为数据镜像，需有足够的临时磁盘空间。
+- CPIO 写入 newc，读取 newc 和校验和变体。RPM 支持普通 CPIO 或 Gzip、XZ、Zstandard、Bzip2 包装的 CPIO。文件系统链接和特殊设备条目会导致拒绝打开。部分旧格式的文件名可能按旧编码或转义字节显示。
+- 暂不支持分卷、原地修改、系统右键菜单、WIM、SquashFS、CramFS 等。测试会读取文件并执行格式提供的校验，普通 TAR 没有文件内容校验和。解压保留目录结构，不还原所有权、时间戳和执行权限。
 
 ## 构建
 
@@ -36,14 +50,16 @@ cargo run --release --locked -- example.zip
 
 ## 实现与限制
 
-- `src/archive.rs` 提供读写和校验。ZIP 使用 zip，7Z 使用 sevenz-rust2，RAR 使用 rars，TAR 系列使用 tar 和 flate2。
+- [引擎](src/archive.rs)统一管理路径、配额、进度和输出。ZIP、7Z、RAR 由 zip、sevenz-rust2、rars 处理，其他格式使用 stuffr、tar、cpio、ar、cab、libmkiso、unarc-rs 和项目内的 Rust 代码。
+- [格式测试](src/archive/tests.rs)对每个可写选项分别用空文件和二进制文件进行创建、浏览、测试、提取和内容比对。另用 36 个外部样本覆盖传统格式及常用编码。样本来自锁定的 unarc-rs 0.8.1 源码包，使用离线供应商目录时请将 `UNARC_FIXTURES` 指向该包的 `tests` 目录。
+- 格式限制可能更低。CPIO 单文件需小于 4 GiB，ARJ 和 LZH 创建时单文件不超过 256 MiB，unarc-rs 处理的旧格式输入和单个成员也限 256 MiB。部分格式需要完整扫描才能显示大小。
 - 每个任务最多处理 200,000 个条目和 64 GiB 声明的未压缩数据。程序检查可移植相对路径，拒绝不安全路径、大小写重名和不支持的链接。解压先写入临时目录，完成后再移动到目标位置。大文件处理可取消，部分解码阶段可能延迟响应。
 - `src/i18n.rs` 集中管理四种语言。底层错误详情和系统原生对话框可能使用不同语言。
 - `assets/` 中的标志与色板来自 [spacelibre VI](https://github.com/spacelibres/vi/tree/b9d766e3eb4dd8cef87d97f5792703ecab24a2b2/skills/spacelibre-vi/assets)。界面使用六套浅色主题，全彩标志的星球与轨道分别使用辅助色和主色。修改样式后可用 `cargo run --features preview` 配合 `EFRAME_SCREENSHOT_TO` 指定 PNG 路径完成本地截图检查。
 
 ## English
 
-A native Rust desktop archive manager for Windows, macOS and Linux. Drop one archive to browse, test or extract it. Drop regular files or directories to create a ZIP. The UI supports English, Simplified Chinese, Traditional Chinese and Japanese. Choose a language in the top-right menu. ZIP writing supports optional AES-256 encryption. 7Z, single-volume RAR, TAR and TAR.GZ/TGZ are read-only. Run `cargo build --release --locked` with stable Rust. See the [CI builds](https://github.com/spacelibres/spacelibre-zip/actions) for platform artifacts.
+A native Rust desktop archive manager for Windows, macOS and Linux. Drop one archive to browse, test or extract it. Search by extension in the Formats dialog. There are 46 base formats including containers, codecs, encodings and disk images, plus 24 TAR/CPIO combinations. Of these 70 input profiles, 49 support creation. Aliases are excluded. ZIP, 7Z and RAR 5 support optional AES-256 content encryption. The UI supports English, Simplified Chinese, Traditional Chinese and Japanese. Run `cargo build --release --locked` with stable Rust. See the [CI builds](https://github.com/spacelibres/spacelibre-zip/actions) for platform artifacts.
 
 ## License
 

@@ -222,6 +222,8 @@ fn every_writable_suffix_round_trips_over_stdio() {
         ("atr", "write_layouts", json!(["dos20s", "dos25", "dos20d"])),
         ("atr", "default_layout", json!("auto")),
         ("lzx", "write", json!([0, 2])),
+        (".J", "verified_presets", json!([1, 2, 3, 4])),
+        ("j", "write", json!([])),
         ("ha", "write", json!([0, 1, 2, 14])),
         ("ha", "ha_hsc", json!(true)),
         ("ha", "max_hsc_write_bytes", json!(16777216)),

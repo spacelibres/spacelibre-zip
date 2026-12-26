@@ -7,6 +7,7 @@ mod blocks;
 mod cbm;
 mod d64;
 mod dos;
+mod dos_jar;
 mod extended;
 mod floppy;
 mod formats;

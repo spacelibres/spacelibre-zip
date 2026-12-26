@@ -33,6 +33,7 @@ pub enum Kind {
     BinHex,
     Stream,
     Legacy,
+    DosJar,
     Fat,
     Msa,
     Imd,
@@ -72,7 +73,7 @@ impl Format {
         self
     }
     pub fn writable(self) -> bool {
-        !matches!(self.kind, Kind::Legacy | Kind::Rpm)
+        !matches!(self.kind, Kind::Legacy | Kind::Rpm | Kind::DosJar)
     }
     pub fn single(self) -> bool {
         matches!(
@@ -154,7 +155,7 @@ formats! {
     Legacy "ace" "ACE",
     Lzx "lzx" "Amiga LZX",
     Ha "ha" "HA",
-    Legacy "j" "DOS JAR",
+    DosJar "j" "DOS JAR",
     Legacy "uc2" "UC2",
     Sq "sq" "SQ",
     Legacy "sqz" "SQZ",
@@ -400,6 +401,10 @@ pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<For
     ];
     let suffix = if header.first() == Some(&0) && header.get(102..106) == Some(b"mBIN") {
         "macbin"
+    } else if header.get(14..18) == Some(b"\x1aJar")
+        && unarc_rs::jar::jar_archive::JarHeader::load_from(header).is_ok()
+    {
+        "j"
     } else if header.get(257..262) == Some(b"ustar") {
         "tar"
     } else {

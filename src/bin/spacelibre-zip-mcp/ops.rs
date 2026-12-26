@@ -162,6 +162,12 @@ impl Workspace {
                 "name":f.label, "suffix":f.suffix, "create":f.writable(),
                 "single_file":f.single(), "levels":f.levels(), "split":modes
             });
+            if f.kind == Kind::DosJar {
+                row["profile"] = json!({"read":"JAR32 1.02","verified_presets":[1,2,3,4],"write":[],
+                    "solid":true,"max_input_bytes":256<<20,"max_output_bytes":256<<20,
+                    "max_directory_bytes":16<<20,"per_file_packed_size":false,
+                    "checksum":["header","file records","directory records"],"encrypted":false});
+            }
             if f.kind == Kind::Ha {
                 row["profile"] = json!({"read":[0,1,2,14],"write":[0,1,2,14],"write_names":"ASCII",
                     "ha_hsc":true,"max_hsc_write_bytes":16<<20,"max_auto_hsc_bytes":4<<20,

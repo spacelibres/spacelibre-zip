@@ -532,7 +532,11 @@ fn format_grid(
                                 });
                             if ui
                                 .add_sized(rect, btn)
-                                .on_hover_text(format!("{}    .{}", f.label, f.suffix))
+                                .on_hover_text(if f.kind == Kind::DosJar {
+                                    lang.t(DosJarHint).to_owned()
+                                } else {
+                                    format!("{}    .{}", f.label, f.suffix)
+                                })
                                 .clicked()
                             {
                                 chosen = Some(i);

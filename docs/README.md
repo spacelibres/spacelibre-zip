@@ -55,6 +55,12 @@
 
 运行 `cargo test --release --locked --test t64` 使用 unarc-rs 0.8.1 提取并核对每个字节。运行 `cargo test --release --locked --lib external_archives` 交叉比对该依赖的 `test.t64` 和 `c3c6.t64`，两者数据排列顺序不同。Linux 通过 `cargo test --release --locked --test interoperability t64_programs -- --ignored` 调用 [cbmconvert](https://manpages.debian.org/testing/cbmconvert/cbmconvert.1.en.html) 的 `-N -t` 模式核对 PRG。
 
+### DOS JAR
+
+`.j` 对应 DOS JAR 1.02。无已知后缀的输入按魔数、版本与头校验识别。Java `.jar` 仍走 ZIP。读入和解码文件合计各限 256 MiB，目录解码上限 16 MiB，检查每个包的首尾及目录位，拒绝流越界和归档尾部多余数据。底层 unarc-rs 会在列出或选取条目时解码整个固实归档，校验文件记录和目录记录。内存占用还包括压缩数据和中间缓冲区。
+
+运行 `cargo test --release --locked --lib tests::dos_jar`。对 [unarc-rs 0.8.1 的十份外部样本](https://github.com/mkrueger/unarc-rs/tree/51c06b434995940b64b1b5e2f6b97d5f1b19680d/tests/jar) 检查四档 LICENSE、四档多文件、短文件、第二个固实块提取，逐字节比对随机、差分和 UTF-16LE 内容。另测截断、目录位翻转、错误校验、路径选择和失败清理。根据[格式笔记](https://github.com/mkrueger/unarc-rs/blob/51c06b434995940b64b1b5e2f6b97d5f1b19680d/doc/jar.md)，头部偏移 0x18 和 0x24 的语义尚未完全确定。待获得独立写入与原版回读证据再开放创建。
+
 ### HA
 
 [HA 容器](../src/archive/ha.rs)和 [ASC 编解码器](../src/archive/ha/asc.rs)采用 Rust 实现。参考 [HA 文件头布局](https://github.com/val-khokhlov/ha/blob/f112fbeb282c2393639393f759a11887c0dad3b5/format)和原版 HA 0.999 的互读结果。支持写入版本字段 2，方法 0 为 CPY 存储，1 为 ASC 压缩，2 为 HSC 压缩，14 为目录。最多 65,535 项。写入完整路径限 255 个 ASCII 字节。内部目录分隔符为 0xff。特殊文件和链接拒绝处理。支持数字分片。

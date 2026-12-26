@@ -81,6 +81,7 @@ strings! {
     Formats:"支持的格式","支援的格式","Formats","対応形式";
     Single:"此格式仅支持单个文件","此格式僅支援單一檔案","One regular file only","単一ファイル専用";
     Latin:"仅支持 Latin-1 文件名，中文请选 ZIP 或 7Z","僅支援 Latin-1 檔名，中文請選 ZIP 或 7Z","Latin-1 names only. Use ZIP or 7Z for Unicode.","Latin-1 の名前のみ対応。日本語には ZIP か 7Z を選択してください";
+    DosJarHint:"DOS JAR 1.02（.j）只读，固实解码上限 256 MiB。Java .jar 使用 ZIP。","DOS JAR 1.02（.j）唯讀，固實解碼上限 256 MiB。Java .jar 使用 ZIP。","DOS JAR 1.02 (.j) is read-only with a 256 MiB solid decode limit. Java .jar uses ZIP.","DOS JAR 1.02（.j）は読み取り専用。ソリッド展開の上限は 256 MiB です。Java .jar は ZIP です。";
     ForceHsc:"强制用 HSC 压缩非空文件","強制以 HSC 壓縮非空檔案","Force HSC for nonempty files","空でないファイルに HSC を指定";
     HscHint:"每个文件最多 16 MiB，路径限 255 个 ASCII 字节。压缩后可能变大，空文件按原样存储。","每個檔案最多 16 MiB，路徑限 255 個 ASCII 位元組。壓縮後可能變大，空檔案原樣儲存。","Up to 16 MiB per file and 255 ASCII bytes per path. HSC can increase size. Empty files are stored.","1 ファイル 16 MiB、パスは ASCII で 255 バイトまで。圧縮後に大きくなる場合があります。空ファイルは非圧縮です。";
     HaHint:"HA 路径限 255 个 ASCII 字节。单文件最多 256 MiB，超过 16 MiB 时仅存储。最高级别对不超过 4 MiB 的文件也尝试 HSC。","HA 路徑限 255 個 ASCII 位元組。單檔最多 256 MiB，超過 16 MiB 時僅儲存。最高等級對不超過 4 MiB 的檔案也嘗試 HSC。","HA paths are limited to 255 ASCII bytes. Up to 256 MiB per file. Files over 16 MiB are stored directly. Best also tries HSC up to 4 MiB.","HA のパスは ASCII で 255 バイトまで。各ファイルは最大 256 MiB、16 MiB を超える場合は非圧縮で格納します。最高圧縮では 4 MiB まで HSC も試します。";

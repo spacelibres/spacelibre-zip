@@ -24,12 +24,13 @@
 | 0.1.35 Amiga LZX 互读修复 | [嵌套目录与末尾空文件](../tests/lzx.rs)、[unar 逐文件验证](../tests/interoperability.rs) | 部分工具将单独的空目录标记当作空文件，或遗漏仅有空文件的归档 |
 | 0.1.36 HA | [CPY、ASC、目录、CRC、原版工具互读](../tests/ha.rs)和[原版三种方法样本](../src/archive/tests.rs) | HSC 解码过程配额和写入、更多平台名称与元数据、扩大独立提取比对 |
 | 0.1.37 HA HSC | [限长解码、自动比选、指定 HSC、HA 0.999 双向验证](../tests/ha.rs) | 非 ASCII 文件名、其他平台的系统属性和更多原始软件样本 |
+| 0.1.38 DOS JAR | [十份样本、固实块、分包校验与损坏回归](../src/archive/tests/dos_jar.rs) | 头部 0x18、0x24 语义与原版写入互读待确认，保持只读 |
 
 ## 待办顺序
 
 1. 已完成 ZPAQ 快照列表和按版本恢复。新增、删除、重命名、修改、无变化和空目录逐版对比。截断事务拒绝恢复，源归档保持不变。
-2. 已完成 D88、普通 TD0、TeleDisk 2.x 高级 TD0、CQM、CPCEMU DSK/EDSK 的 FAT12 子集。TeleDisk 1.x LZW 尚缺独立样本，单独收集。CP/M 写入需先确定 8.3 文件名、程序头、记录填充和精确长度的处理。下一项按第 3 步核查 DOS JAR。
-3. 缩小只读差距。已交付 ARC、ZOO 常用方法和经典 SQ。T64 已支持普通 PRG 写入。D64 已支持 35 磁道数据盘。ATR 已支持三种 DOS 2 数据盘。Amiga LZX 已支持模式 0、2 分文件写入。HA 已实现 CPY、ASC、HSC 读写和解码配额。接着核查 DOS JAR、UC2、SQZ、HYP、ICE、Pack-Ice、Lynx、ADF、HDF、DMS、ACE 和 RPM。每项说明哪些方法压缩、哪些仅存储。软件包须单独验证目录结构与元数据。
+2. 已完成 D88、普通 TD0、TeleDisk 2.x 高级 TD0、CQM、CPCEMU DSK/EDSK 的 FAT12 子集。TeleDisk 1.x LZW 尚缺独立样本，单独收集。CP/M 写入需先确定 8.3 文件名、程序头、记录填充和精确长度的处理。下一项按第 3 步核查 UC2。
+3. 缩小只读差距。已交付 ARC、ZOO 常用方法和经典 SQ。T64 已支持普通 PRG 写入。D64 已支持 35 磁道数据盘。ATR 已支持三种 DOS 2 数据盘。Amiga LZX 已支持模式 0、2 分文件写入。HA 已实现 CPY、ASC、HSC 读写和解码配额。DOS JAR 目前只读。接着核查 UC2、SQZ、HYP、ICE、Pack-Ice、Lynx、ADF、HDF、DMS、ACE 和 RPM。每项说明哪些方法压缩、哪些仅存储。软件包须单独验证目录结构与元数据。
 4. 扩大经典 Mac 兼容性。收集 Compact Pro、AppleSingle、AppleDouble、MacZip、StuffIt 变体的外部样本。覆盖重复名称、空分支、目录、中文和不可编码名称，不能静默丢失资源分支。
 5. 补主流归档及镜像的变体。按用户文件和独立样本优先处理编码、分卷互读、大目录、固实选择性提取、损坏诊断、内存上限及取消响应。按相同硬件和数据集记录性能，保留不占优势的结果。
 6. 扩充候选池。复查[公开代码候选清单](github-candidates.tsv)，另查标准、博物馆样本库和原始工具。按容器版本、编码方法、分卷方式归类。新发现的独立格式继续入队，别名和组合单列。缺少规格、授权或样本时记录具体缺口，推进其他有证据的项目。

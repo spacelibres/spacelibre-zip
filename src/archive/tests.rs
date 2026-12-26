@@ -1,4 +1,5 @@
 use super::*;
+mod dos_jar;
 #[test]
 fn portable_paths() {
     for name in [
@@ -231,14 +232,12 @@ fn round_trip(payload: &[u8]) {
     );
 }
 
-/// The fixtures ship with the pinned dependency. No network or external archiver needed.
-#[test]
-fn external_archives() {
+fn unarc_fixtures() -> PathBuf {
     let home = std::env::var_os("CARGO_HOME")
         .map(PathBuf::from)
         .or_else(|| dirs::home_dir().map(|h| h.join(".cargo")))
         .unwrap();
-    let fixtures = std::env::var_os("UNARC_FIXTURES")
+    std::env::var_os("UNARC_FIXTURES")
         .map(PathBuf::from)
         .or_else(|| {
             fs::read_dir(home.join("registry/src"))
@@ -249,7 +248,13 @@ fn external_archives() {
         })
         .expect(
             "set UNARC_FIXTURES to unarc-rs 0.8.1 tests directory when using a vendored registry",
-        );
+        )
+}
+
+/// The fixtures ship with the pinned dependency. No network or external archiver needed.
+#[test]
+fn external_archives() {
+    let fixtures = unarc_fixtures();
     let files = [
         "ace/license1.ace",
         "amiga/ffs.adf",

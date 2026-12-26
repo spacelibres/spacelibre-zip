@@ -16,7 +16,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libxkbcommon-dev libwayland-dev libgl1-mesa-dev libx11-dev wimtools squashfs-tools util-linux-extra 7zip zip lzop
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libgl1-mesa-dev libx11-dev wimtools squashfs-tools util-linux-extra 7zip zip lzop zpaq
       - name: Install stable Rust
         run: rustup update stable --no-self-update
       - name: Check formatting
@@ -25,7 +25,7 @@ jobs:
         run: cargo +stable test --locked --release
       - name: Verify image and volume exchange with system tools
         if: runner.os == 'Linux'
-        run: cargo +stable test --locked --release --test interoperability --test wim_variants -- --ignored
+        run: cargo +stable test --locked --release --test interoperability --test wim_variants --test zpaq -- --ignored
       - name: Cross-check PNA against upstream 0.42.0
         if: runner.os == 'Linux' && runner.arch == 'X64'
         run: |

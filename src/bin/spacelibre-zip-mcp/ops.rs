@@ -129,6 +129,10 @@ impl Workspace {
                     "write":["deflate"], "solid":true, "native_split":false, "encrypted":false
                 });
             }
+            if f.kind == Kind::Zpaq {
+                row["profile"] = json!({"streaming":true,"journaling":false,"encrypted":false,
+                    "methods":["store","single CM order 0 or 1"],"postprocessor":false,"max_block_bytes":67108864});
+            }
             rows.push(row);
         }
         json!({"version":env!("CARGO_PKG_VERSION"),"allow_write":self.write,"passwords":false,

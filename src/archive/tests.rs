@@ -206,11 +206,11 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 68);
-    assert_eq!(FORMATS.len(), 89);
+    assert_eq!(count, 69);
+    assert_eq!(FORMATS.len(), 90);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
-        57
+        58
     );
 }
 

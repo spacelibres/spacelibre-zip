@@ -17,6 +17,8 @@ Use the user's language. Discover the five archive tools on the configured local
 
 ## Examples
 
+For ZPAQ, inspect the live profile. Streaming support does not cover versioned backup journals. Do not infer that a default upstream .zpaq backup can be restored.
+
 Create native ZIP64 volumes of 64 MiB with `archive_create`.
 
 ```json

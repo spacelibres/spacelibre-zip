@@ -9,6 +9,7 @@ mod volumes;
 mod volumes_zip;
 mod wim;
 mod zip_io;
+mod zpaq;
 pub use volumes::same_set;
 mod xar;
 pub use formats::{FORMATS, Format, Kind, extensions, format, stem, supported};

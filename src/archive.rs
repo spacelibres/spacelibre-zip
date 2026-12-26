@@ -341,7 +341,30 @@ pub fn create(
     password: &str,
     progress: &Progress,
 ) -> Result<()> {
-    create_inner(inputs, dest, level, password, None, false, progress).map(|_| ())
+    create_inner(
+        inputs,
+        dest,
+        level,
+        password,
+        None,
+        Layout::Normal,
+        progress,
+    )
+    .map(|_| ())
+}
+
+/// Save the supplied complete snapshot in a new journal. A previous archive
+/// is copied, never modified. Omitted paths remain only in historical versions.
+pub fn create_zpaq_journal(
+    inputs: &[PathBuf],
+    dest: &Path,
+    previous: Option<&Path>,
+    p: &Progress,
+) -> Result<()> {
+    if !format(dest).is_some_and(|f| f.kind == Kind::Zpaq) {
+        return Err(Error::Unsupported);
+    }
+    create_inner(inputs, dest, 6, "", None, Layout::Journal(previous), p).map(|_| ())
 }
 
 /// Write an ordered .part1.pna, .part2.pna, ... set with native PNA framing.
@@ -358,7 +381,15 @@ pub fn create_split_pna(
     if !(4096..=MAX_BYTES).contains(&part_bytes) {
         return Err(Error::Limit);
     }
-    create_inner(inputs, dest, 6, "", Some(Split::Pna(part_bytes)), solid, p)
+    create_inner(
+        inputs,
+        dest,
+        6,
+        "",
+        Some(Split::Pna(part_bytes)),
+        if solid { Layout::Solid } else { Layout::Normal },
+        p,
+    )
 }
 
 /// One PNA solid block, optionally split into numbered slices.
@@ -380,7 +411,7 @@ pub fn create_solid_pna(
         6,
         "",
         part_bytes.map(Split::Parts),
-        true,
+        Layout::Solid,
         progress,
     )
 }
@@ -404,7 +435,7 @@ pub fn create_volumes(
         level,
         password,
         Some(Split::Parts(part_bytes)),
-        false,
+        Layout::Normal,
         progress,
     )
 }
@@ -429,7 +460,7 @@ pub fn create_split_zip(
         level,
         password,
         Some(Split::Zip(part_bytes, false)),
-        false,
+        Layout::Normal,
         progress,
     )
 }
@@ -454,7 +485,7 @@ pub fn create_split_zip64(
         level,
         password,
         Some(Split::Zip(part_bytes, true)),
-        false,
+        Layout::Normal,
         progress,
     )
 }
@@ -464,13 +495,18 @@ enum Split {
     Parts(u64),
     Zip(u64, bool),
 }
+enum Layout<'a> {
+    Normal,
+    Solid,
+    Journal(Option<&'a Path>),
+}
 fn create_inner(
     inputs: &[PathBuf],
     dest: &Path,
     level: i64,
     password: &str,
     part_bytes: Option<Split>,
-    solid_pna: bool,
+    layout: Layout<'_>,
     progress: &Progress,
 ) -> Result<Vec<PathBuf>> {
     if dest.try_exists()? {
@@ -545,7 +581,9 @@ fn create_inner(
         }
         return Ok(paths?);
     }
-    let outcome = if solid_pna {
+    let outcome = if let Layout::Journal(previous) = layout {
+        zpaq::journal::write(tmp.as_file_mut(), &entries, &paths, previous, progress)
+    } else if matches!(layout, Layout::Solid) {
         pna::write(tmp.as_file_mut(), &entries, &paths, progress, true)
     } else if fmt.kind == Kind::Zip {
         zip_io::write(

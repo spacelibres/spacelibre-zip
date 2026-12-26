@@ -267,6 +267,33 @@ impl Draft {
         if fmt.kind == Kind::Sit {
             ui.label(t(MacName));
         }
+        if fmt.kind == Kind::Zpaq {
+            ui.horizontal(|ui| {
+                ui.checkbox(&mut self.journal, t(Journal));
+                if self.journal {
+                    if ui.button(t(Previous)).clicked()
+                        && let Some(path) = rfd::FileDialog::new()
+                            .add_filter("ZPAQ", &["zpaq"])
+                            .pick_file()
+                    {
+                        self.previous = Some(path);
+                    }
+                    if let Some(path) = &self.previous {
+                        ui.add(
+                            Label::new(path.file_name().unwrap_or_default().to_string_lossy())
+                                .truncate(),
+                        )
+                        .on_hover_text(path.display().to_string());
+                    }
+                }
+            });
+            if self.journal && self.previous.is_some() {
+                ui.label(t(SnapshotHint));
+            }
+            if !self.journal {
+                self.previous = None
+            }
+        }
         if fmt.levels() {
             ui.horizontal(|ui| {
                 ui.label(t(Level));
@@ -277,6 +304,12 @@ impl Draft {
         }
         ui.horizontal(|ui| {
             let swm = fmt.kind == Kind::Swm;
+            if fmt.kind == Kind::Zpaq && self.journal {
+                if self.previous.is_some() && ui.button(t(ClearBase)).clicked() {
+                    self.previous = None;
+                }
+                return;
+            }
             if swm {
                 ui.label(t(Split));
             } else {

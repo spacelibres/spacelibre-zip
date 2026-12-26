@@ -104,6 +104,11 @@ pub struct Create {
     /// PNA only. Group entries in one Deflate stream. Default false.
     #[serde(default)]
     solid: bool,
+    /// ZPAQ only. Write a complete journal snapshot, no splitting.
+    #[serde(default)]
+    journal: bool,
+    /// Read a previous ZPAQ journal. Only supplied inputs are in the new snapshot. The original is unchanged.
+    previous: Option<String>,
 }
 
 impl Workspace {
@@ -133,8 +138,9 @@ impl Workspace {
                 });
             }
             if f.kind == Kind::Zpaq {
-                row["profile"] = json!({"streaming":true,"journaling":false,"encrypted":false,
-                    "methods":["store","single CM order 0 or 1"],"postprocessor":false,"max_block_bytes":67108864});
+                row["profile"] = json!({"streaming":true,"journaling":true,"encrypted":false,
+                    "restore":"latest","previous":true,"journal_split":false,
+                    "methods":["store","single CM order 0 or 1","zpaq 7.15 LZ77 rb=0"],"postprocessor":"recognized LZ77 only","max_block_bytes":67108864});
             }
             if f.kind == Kind::Sit {
                 row["profile"] = json!({"read_classic":[0,2,3,13,14],"read_contiguous_v5":[0,13,14],
@@ -299,7 +305,18 @@ impl Workspace {
             .collect::<Result<Vec<_>>>()?;
         let level = q.level.unwrap_or(6);
         let mut manifest = None;
-        let paths = if let (Split::Pna, Some(n)) = (mode, q.part_bytes) {
+        let paths = if q.journal || q.previous.is_some() {
+            if !q.journal || fmt.kind != Kind::Zpaq || q.solid || q.part_bytes.is_some() {
+                return Err(fail("invalid_journal"));
+            }
+            let previous = q
+                .previous
+                .as_deref()
+                .map(|s| self.resolve(s, false))
+                .transpose()?;
+            ar::create_zpaq_journal(&inputs, &dest, previous.as_deref(), p)?;
+            vec![dest]
+        } else if let (Split::Pna, Some(n)) = (mode, q.part_bytes) {
             ar::create_split_pna(&inputs, &dest, n, q.solid, p)?
         } else if q.solid {
             if fmt.kind != Kind::Pna {

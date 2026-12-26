@@ -54,6 +54,10 @@ strings! {
     Level:"压缩级别","壓縮等級","Compression","圧縮レベル";
     MacName:"StuffIt 文件名限 31 字节 Mac Roman","StuffIt 檔名限 31 位元組 Mac Roman","StuffIt names require Mac Roman, up to 31 bytes","StuffIt の名前は Mac Roman で 31 バイトまでです";
     SolidPna:"固实压缩","固實壓縮","Solid compression","ソリッド圧縮";
+    Journal:"日志备份","日誌備份","Journal backup","履歴バックアップ";
+    Previous:"选择上次备份","選擇上次備份","Choose previous backup","前回のバックアップを選択";
+    ClearBase:"不沿用上次备份","不沿用上次備份","Start a new history","新しい履歴を開始";
+    SnapshotHint:"请添加完整快照。未选文件只保留在历史版本中。本程序仅提取最新版。","請加入完整快照。未選檔案只保留在歷史版本中。本程式僅解壓最新版。","Add the full snapshot. Omitted files remain only in history. This app extracts the latest version only.","全ファイルを選択してください。省略したファイルは履歴にのみ残ります。このアプリでは最新版のみ展開できます。";
     SolidHint:"多个文件共用压缩流，提取单个文件也需展开整个块。","多個檔案共用壓縮流，擷取單一檔案也需展開整個區塊。","Files share a stream. Extracting one file requires decoding the entire block.","ファイルをまとめて圧縮します。個別の展開でもブロック全体の復号が必要です。";
     Store:"仅存储","僅儲存","Store","無圧縮";
     Fast:"快速","快速","Fast","高速";

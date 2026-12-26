@@ -1,6 +1,47 @@
 use spacelibre_zip::archive::{Progress, create, inspect, unpack};
 use std::{fs, process::Command};
 #[test]
+fn incremental_and_bad_journal() {
+    use spacelibre_zip::archive::create_zpaq_journal;
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    let folder = root.join("photos");
+    fs::create_dir(&folder).unwrap();
+    let bytes = b"a zip demo".repeat(111111);
+    fs::write(folder.join("old.bin"), &bytes).unwrap();
+    let p = Progress::default();
+    let a = root.join("one.zpaq");
+    let b = root.join("two.zpaq");
+    create_zpaq_journal(std::slice::from_ref(&folder), &a, None, &p).unwrap();
+    let first = fs::read(&a).unwrap();
+    fs::rename(folder.join("old.bin"), folder.join("新.bin")).unwrap();
+    create_zpaq_journal(&[folder], &b, Some(&a), &p).unwrap();
+    assert_eq!(fs::read(&a).unwrap(), first);
+    let mut second = fs::read(&b).unwrap();
+    assert!(second.starts_with(&first) && second.len() - first.len() < 1024);
+    let cat = inspect(&b, "", &p).unwrap();
+    let out = unpack(&b, &cat, "", &Default::default(), Some(root), &p)
+        .unwrap()
+        .unwrap();
+    assert!(!out.join("photos/old.bin").exists());
+    assert!(fs::read(out.join("photos/新.bin")).unwrap() == bytes);
+    for n in [
+        0,
+        1,
+        103,
+        first.len() - 1,
+        first.len() + 1,
+        second.len() - 26,
+    ] {
+        fs::write(&b, &second[..n]).unwrap();
+        assert!(inspect(&b, "", &p).is_err());
+    }
+    second[66] ^= 1;
+    fs::write(&b, second).unwrap();
+    assert!(inspect(&b, "", &p).is_err());
+}
+
+#[test]
 fn compressed_stream_rejects_bad_trailer() {
     let t = tempfile::tempdir().unwrap();
     let dir = t.path();
@@ -60,6 +101,54 @@ fn stream_exchange() {
             .unwrap();
         assert!(fs::read(dir.join("folder/demo.txt")).unwrap() == bytes);
     }
-    run(&["add", "journal.zpaq", "folder/demo.txt", "-method", "0"]);
-    assert!(inspect(&root.join("journal.zpaq"), "", &p).is_err());
+    let inputs = [root.join("folder")];
+    let first = root.join("ours.zpaq");
+    spacelibre_zip::archive::create_zpaq_journal(&inputs, &first, None, &p).unwrap();
+    fs::write(root.join("folder/new.txt"), b"increment").unwrap();
+    spacelibre_zip::archive::create_zpaq_journal(
+        &inputs,
+        &root.join("ours2.zpaq"),
+        Some(&first),
+        &p,
+    )
+    .unwrap();
+    run(&["extract", "ours2.zpaq", "-to", "outside/"]);
+    assert_eq!(
+        fs::read(root.join("outside/folder/new.txt")).unwrap(),
+        b"increment"
+    );
+    assert!(fs::read(root.join("outside/folder/demo.txt")).unwrap() == bytes);
+    run(&["extract", "ours2.zpaq", "-until", "1", "-to", "history/"]);
+    assert!(!root.join("history/folder/new.txt").exists());
+    assert!(fs::read(root.join("history/folder/demo.txt")).unwrap() == bytes);
+    for method in ["0", "1", "2"] {
+        let name = format!("journal{method}.zpaq");
+        let file = root.join(&name);
+        run(&["add", &name, "folder", "-method", method]);
+        let cat = inspect(&file, "", &p).unwrap_or_else(|e| panic!("method {method}: {e:?}"));
+        let out = unpack(&file, &cat, "", &Default::default(), Some(root), &p)
+            .unwrap()
+            .unwrap();
+        assert!(fs::read(out.join("folder/demo.txt")).unwrap() == bytes);
+        assert!(out.join("folder/empty").is_file());
+        fs::copy(root.join("folder/demo.txt"), root.join("folder/copy.txt")).unwrap();
+        fs::remove_file(root.join("folder/empty")).unwrap();
+        run(&["add", &name, "folder", "-method", method]);
+        let cat = inspect(&file, "", &p).unwrap();
+        let out = unpack(&file, &cat, "", &Default::default(), Some(root), &p)
+            .unwrap()
+            .unwrap();
+        assert!(!out.join("folder/empty").exists());
+        assert!(fs::read(out.join("folder/copy.txt")).unwrap() == bytes);
+        fs::write(root.join("folder/empty"), []).unwrap();
+        fs::remove_file(root.join("folder/copy.txt")).unwrap();
+        let len = file.metadata().unwrap().len();
+        fs::OpenOptions::new()
+            .write(true)
+            .open(&file)
+            .unwrap()
+            .set_len(len - 1)
+            .unwrap();
+        assert!(inspect(&file, "", &p).is_err());
+    }
 }

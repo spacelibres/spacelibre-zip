@@ -16,7 +16,7 @@
 
 [StuffIt 测试](../tests/stuffit.rs) 使用 stuffit 0.4.2 源码包内的 SIT5 方法 0、13 和经典方法 3 样本。另测双分支、头校验、损坏后清理及第三方解码。其他方法仍需扩大样本覆盖。
 
-[ZPAQ 互读测试](../tests/zpaq.rs) 使用 [zpaq 7.15](https://github.com/zpaq/zpaq/releases/tag/7.15) 的 `s0.0`、`s0.0c1.1` 和 `s0.0c64.1.255`。覆盖跨块续写、空文件和目录。仅识别受支持的模型描述，程序不执行归档内的字节码。日志型归档明确拒绝。
+[ZPAQ 互读测试](../tests/zpaq.rs) 使用 [zpaq 7.15](https://github.com/zpaq/zpaq/releases/tag/7.15) 的 `s0.0`、`s0.0c1.1` 和 `s0.0c64.1.255`。覆盖跨块续写、空文件和目录。仅识别受支持的模型描述，程序不执行归档内的字节码。[日志格式](https://mattmahoney.net/dc/zpaq206.pdf)测试包括上游方法 0、1、2 的样本、跨版本片段复用、删除、截断和反向提取本项目的前后两次快照。仅覆盖这些样本使用的模型。
 
 | 格式 | 已接入的实现 | 可复查的验证 |
 | --- | --- | --- |
@@ -36,7 +36,7 @@
 
 候选表含归档工具、编解码库、实验实现以及同名的非相关项目。GitHub 返回明确 SPDX 标识的条目有 1,413 个，其余为空或 NOASSERTION。检索结果不等同于许可审核、代码安全检查或应用支持。检索工具只读取公开元数据。请根据对应版本的 LICENSE、实现和测试再次评估。
 
-下一步优先核查 ZPAQ 日志归档、StuffIt 变体和老式磁盘镜像样本。比如 [omnizip-rs](https://github.com/omnizip/omnizip-rs) 的 omnizip-zpaq 0.21.136 使用自有容器头，当前没有把它作为标准 .zpaq 处理。项目名含 Rust 也可能依赖 C/C++，接入前核对编译特性、传递依赖和源文件。
+下一步优先核查 ZPAQ 更多模型和历史快照提取、StuffIt 变体和老式磁盘镜像样本。比如 [omnizip-rs](https://github.com/omnizip/omnizip-rs) 的 omnizip-zpaq 0.21.136 使用自有容器头，当前没有把它作为标准 .zpaq 处理。项目名含 Rust 也可能依赖 C/C++，接入前核对编译特性、传递依赖和源文件。
 
 ## 复现
 

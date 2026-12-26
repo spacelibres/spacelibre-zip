@@ -79,6 +79,8 @@ struct Draft {
     zip_layout: u8,
     solid_pna: bool,
     native_pna: bool,
+    journal: bool,
+    previous: Option<PathBuf>,
     paths: Vec<PathBuf>,
     level: usize,
     encrypt: bool,
@@ -264,7 +266,17 @@ impl App {
                     Action::Create(d, path) => {
                         password = if d.encrypt { d.password } else { String::new() };
                         let level = [0, 1, 6, 9][d.level];
-                        let created = if d.split
+                        let created = if d.journal
+                            && archive::FORMATS[d.format].kind == archive::Kind::Zpaq
+                        {
+                            archive::create_zpaq_journal(
+                                &d.paths,
+                                &path,
+                                d.previous.as_deref(),
+                                &p,
+                            )?;
+                            path.clone()
+                        } else if d.split
                             && d.native_pna
                             && archive::FORMATS[d.format].kind == archive::Kind::Pna
                         {

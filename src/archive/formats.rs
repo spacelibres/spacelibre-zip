@@ -89,7 +89,7 @@ formats! {
     Xar "xar" "XAR",
     Pna "pna" "PNA",
     Sit "sit" "StuffIt",
-    Zpaq "zpaq" "ZPAQ stream",
+    Zpaq "zpaq" "ZPAQ",
     Wim "wim" "WIM",
     Swm "swm" "SWM",
     Esd "esd" "ESD · LZMS",

@@ -20,7 +20,7 @@ Use the user's language. Discover the five archive tools on the configured local
 For IMG, MSA and IMD, check the FAT12 profile. The raw image size includes filesystem overhead. Do not promise that input bytes equal to that size will fit. Only ordinary files and directories are restored. This is not a raw disk cloning tool.
 
 For StuffIt, check the profile. Classic creation requires Mac Roman names up to 31 bytes per component. Report extracted .rsrc sidecars separately. Creating a new SIT does not recombine them. Do not rename inputs silently or promise SITX support.
-For ZPAQ, inspect the live profile. Streaming support does not cover versioned backup journals. Do not infer that a default upstream .zpaq backup can be restored.
+For ZPAQ, check profile.journaling. For journal creation use journal: true without splitting. For an incremental snapshot, supply previous with the old journal and a different, unused output. Verify that inputs represent the complete desired snapshot. Omitted files remain in history and will be absent from the latest view. This tool restores only the latest snapshot. Run archive_test before claiming compatibility with a particular journal.
 
 ## Examples
 

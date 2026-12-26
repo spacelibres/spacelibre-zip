@@ -1,6 +1,7 @@
 //! ZPAQ streaming archives, one segment per block. Recognize specific model
 //! descriptors rather than executing archive-supplied ZPAQL programs.
 use super::{extended::Mode, *};
+pub(super) mod journal;
 use sha1::{Digest, Sha1};
 use std::io::{BufRead, BufWriter, Seek};
 
@@ -241,10 +242,11 @@ fn decode(src: &mut impl Read, desc: &[u8], level: u8, p: &Progress) -> Result<V
     } else {
         return Err(Error::Unsupported);
     }
-    if out.first() != Some(&0) {
-        return Err(Error::Unsupported);
+    match out.first() {
+        Some(0) => Ok(out),
+        Some(1) => journal::lz77(&out, p),
+        _ => Err(Error::Unsupported),
     }
-    Ok(out)
 }
 
 pub(super) fn write(
@@ -322,32 +324,67 @@ impl Member {
         }
     }
 }
+struct Block {
+    name: String,
+    data: Vec<u8>,
+    journal: bool,
+    packed: u64,
+}
+fn block(mut src: &mut BufReader<File>, p: &Progress) -> Result<Block> {
+    let start = src.stream_position()?;
+    p.check()?;
+    if &read::<16>(&mut src)? != TAG {
+        return Err(Error::Changed);
+    }
+    let [level, kind] = read(&mut src)?;
+    if kind != 1 {
+        return Err(Error::Unsupported);
+    }
+    let mut desc = vec![0; u16::from_le_bytes(read(&mut src)?) as usize];
+    src.read_exact(&mut desc)?;
+    if read::<1>(&mut src)? != [1] {
+        return Err(Error::Changed);
+    }
+    let name = String::from_utf8(field(&mut src)?).map_err(|_| Error::Changed)?;
+    let comment = field(&mut src)?;
+    let journal = comment.ends_with(b"jDC\x01");
+    if read::<1>(&mut src)? != [0] {
+        return Err(Error::Changed);
+    }
+    let data = decode(src, &desc, level, p)?;
+    let bytes = &data[1..];
+    if journal && comment != format!("{} jDC\x01", bytes.len()).as_bytes() {
+        return Err(Error::Changed);
+    }
+    match read::<1>(src)?[0] {
+        253 if read::<20>(src)? == Sha1::digest(bytes).as_slice() => {}
+        254 if !journal => {}
+        _ => return Err(Error::Changed),
+    }
+    if read::<1>(src)? != [255] {
+        return Err(Error::Unsupported);
+    }
+    Ok(Block {
+        name,
+        data,
+        journal,
+        packed: src.stream_position()? - start,
+    })
+}
+
 pub(super) fn visit(file: File, p: &Progress, mode: &mut Mode<'_>) -> Result<()> {
     let mut src = BufReader::new(file);
     let mut current: Option<Member> = None;
     let mut total = 0u64;
     while !src.fill_buf()?.is_empty() {
-        p.check()?;
-        if &read::<16>(&mut src)? != TAG {
-            return Err(Error::Changed);
+        let part = block(&mut src, p)?;
+        if part.journal {
+            if current.is_some() {
+                return Err(Error::Unsupported);
+            }
+            return journal::parse(part, &mut src, p)?.emit(mode, p);
         }
-        let [level, kind] = read(&mut src)?;
-        if kind != 1 {
-            return Err(Error::Unsupported);
-        }
-        let mut desc = vec![0; u16::from_le_bytes(read(&mut src)?) as usize];
-        src.read_exact(&mut desc)?;
-        if read::<1>(&mut src)? != [1] {
-            return Err(Error::Changed);
-        }
-        let name = String::from_utf8(field(&mut src)?).map_err(|_| Error::Changed)?;
-        let comment = field(&mut src)?;
-        if comment.ends_with(b"jDC\x01") {
-            return Err(Error::Unsupported);
-        }
-        if read::<1>(&mut src)? != [0] {
-            return Err(Error::Changed);
-        }
+        let name = part.name;
         if !name.is_empty() {
             if let Some(old) = current.take() {
                 old.finish(mode)?;
@@ -371,18 +408,9 @@ pub(super) fn visit(file: File, p: &Progress, mode: &mut Mode<'_>) -> Result<()>
             });
         }
         let member = current.as_mut().ok_or(Error::Unsupported)?;
-        let buf = decode(&mut src, &desc, level, p)?;
-        let bytes = &buf[1..];
+        let bytes = &part.data[1..];
         if member.entry.dir && !bytes.is_empty() {
             return Err(Error::Changed);
-        }
-        match read::<1>(&mut src)?[0] {
-            253 if read::<20>(&mut src)? == Sha1::digest(bytes).as_slice() => {}
-            254 => {}
-            _ => return Err(Error::Changed),
-        }
-        if read::<1>(&mut src)? != [255] {
-            return Err(Error::Unsupported);
         }
         total += bytes.len() as u64;
         if total > MAX_BYTES {

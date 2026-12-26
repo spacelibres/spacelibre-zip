@@ -11,7 +11,7 @@ ARJ	arj	archive	yes	yes	yes	yes	001
 XAR	xar	archive	yes	yes	yes	yes	001
 PNA	pna	archive	yes	yes	yes	yes	001,partN.pna
 StuffIt	sit	archive	yes	yes	yes	yes	001
-ZPAQ stream	zpaq	archive	yes	yes	yes	yes	001
+ZPAQ	zpaq	archive	yes	yes	yes	yes	001
 WIM	wim	image	yes	yes	yes	yes	001
 SWM	swm	image	yes	yes	yes	yes	swm
 ESD · LZMS	esd	image	yes	yes	yes	yes	001

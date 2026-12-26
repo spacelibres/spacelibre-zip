@@ -114,6 +114,22 @@ fn every_writable_suffix_round_trips_over_stdio() {
     assert_eq!(pna["formats"][0]["profile"]["write"], json!(["deflate"]));
     assert_eq!(pna["formats"][0]["profile"]["solid"], true);
     assert_eq!(pna["formats"][0]["profile"]["native_split"], true);
+    c.ok(
+        "archive_create",
+        json!({"inputs":["note.bin"],"output":"backup.zpaq","journal":true}),
+    );
+    c.ok("archive_create",json!({"inputs":["note.bin"],"output":"backup2.zpaq","journal":true,"previous":"backup.zpaq"}));
+    c.ok("archive_test", json!({"archive":"backup2.zpaq"}));
+    for extra in [
+        json!({"journal":true,"part_bytes":4096}),
+        json!({"previous":"backup.zpaq"}),
+        json!({"journal":true,"previous":"../bad.zpaq"}),
+    ] {
+        let mut q = extra;
+        q["inputs"] = json!(["note.bin"]);
+        q["output"] = json!("invalid.zpaq");
+        c.denied("archive_create", q);
+    }
     let created=c.ok("archive_create",json!({"inputs":["note.bin"],"output":"native.pna","part_bytes":4096,"split":"pna","solid":true}));
     assert_eq!(created["open_path"], "native.part1.pna");
     assert!(created["manifest"].is_null());
@@ -127,7 +143,7 @@ fn every_writable_suffix_round_trips_over_stdio() {
         ("imd", "write_image_bytes", json!(1474560)),
         ("img", "filesystem", json!("FAT12")),
         ("sit", "max_write_name_bytes", json!(31)),
-        ("zpaq", "journaling", json!(false)),
+        ("zpaq", "journaling", json!(true)),
     ] {
         let reply = c.ok("archive_formats", json!({"suffix":suffix}));
         assert_eq!(reply["formats"][0]["profile"][key], value);

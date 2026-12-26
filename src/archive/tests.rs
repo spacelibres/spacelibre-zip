@@ -388,6 +388,9 @@ fn format_routing_and_refusals() {
     let paths = std::slice::from_ref(&src);
     let p = Progress::default();
     for ext in extensions() {
+        if matches!(ext, "001" | "002") {
+            continue;
+        }
         assert!(
             supported(&PathBuf::from(format!(
                 "sample.{}",
@@ -539,4 +542,226 @@ fn filesystem_images() {
         Err(Error::Limit)
     ));
     assert!(!dest.exists());
+}
+
+fn random_bytes(size: usize) -> Vec<u8> {
+    let mut x = 372537u32;
+    (0..size)
+        .map(|_| {
+            x ^= x << 13;
+            x ^= x >> 17;
+            x ^= x << 5;
+            x as u8
+        })
+        .collect()
+}
+
+#[test]
+fn volume_roundtrips() {
+    for ext in [
+        "7z", "rar", "zip", "tar.gz", "wim", "squashfs", "cramfs", "gz",
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let base = dir.path();
+        let src = base.join("内容");
+        let one = ext == "gz";
+        let payload = random_bytes(157391);
+        if one {
+            fs::write(&src, &payload).unwrap();
+        } else {
+            fs::create_dir_all(src.join("empty")).unwrap();
+            fs::write(src.join("data"), &payload).unwrap();
+            fs::write(src.join("skip"), [1, 2, 3]).unwrap();
+        }
+        let path = base.join(format!("backup.{ext}"));
+        let pass = if matches!(ext, "7z" | "zip" | "rar") {
+            "password"
+        } else {
+            ""
+        };
+        let parts = create_volumes(
+            std::slice::from_ref(&src),
+            &path,
+            6,
+            pass,
+            32768,
+            &Progress::default(),
+        )
+        .unwrap_or_else(|e| panic!("create {ext}: {e:?}"));
+        assert!(parts.len() > 3, "{ext} {parts:?}");
+        assert!(same_set(&parts));
+        for part in &parts {
+            assert!(part.metadata().unwrap().len() <= 32768, "{part:?}");
+        }
+        let cat = inspect(&parts[2], pass, &Progress::default())
+            .unwrap_or_else(|e| panic!("inspect {ext}: {e:?}"));
+        assert_eq!(cat.volumes, parts.len());
+        let target = if one { "backup" } else { "内容/data" };
+        let selected = HashSet::from([target.to_owned()]);
+        let result = unpack(
+            &parts[0],
+            &cat,
+            pass,
+            &selected,
+            Some(base),
+            &Progress::default(),
+        )
+        .unwrap_or_else(|e| panic!("extract {ext}: {e:?}"))
+        .unwrap();
+        assert!(fs::read(result.join(target)).unwrap() == payload);
+        assert!(!result.join("内容/skip").exists());
+        unpack(
+            &parts[0],
+            &cat,
+            pass,
+            &HashSet::new(),
+            None,
+            &Progress::default(),
+        )
+        .unwrap();
+        if !pass.is_empty() {
+            assert!(
+                unpack(
+                    &parts[0],
+                    &cat,
+                    "bad",
+                    &HashSet::new(),
+                    None,
+                    &Progress::default()
+                )
+                .is_err()
+            );
+        }
+        assert!(create_volumes(&[src], &path, 6, pass, 32768, &Progress::default()).is_err());
+        let saved = fs::read(&parts[1]).unwrap();
+        fs::remove_file(&parts[1]).unwrap();
+        assert!(
+            matches!(
+                inspect(&parts[0], pass, &Progress::default()),
+                Err(Error::Volume(2))
+            ),
+            "{ext}"
+        );
+        let mut changed = saved.clone();
+        changed[2048] ^= 0x10;
+        fs::write(&parts[1], changed).unwrap();
+        assert!(
+            unpack(
+                &parts[0],
+                &cat,
+                pass,
+                &HashSet::new(),
+                Some(base),
+                &Progress::default()
+            )
+            .is_err(),
+            "{ext}"
+        );
+        fs::write(&parts[1], saved).unwrap();
+        let last = parts.last().unwrap();
+        let last_data = fs::read(last).unwrap();
+        fs::remove_file(last).unwrap();
+        assert!(
+            inspect(&parts[0], pass, &Progress::default()).is_err(),
+            "{ext}"
+        );
+        fs::write(last, last_data).unwrap();
+        if ext != "rar" {
+            fs::remove_file(base.join(format!("backup.{ext}.parts.json"))).unwrap();
+            let cat = inspect(&parts[0], pass, &Progress::default()).unwrap();
+            unpack(
+                &parts[0],
+                &cat,
+                pass,
+                &HashSet::new(),
+                None,
+                &Progress::default(),
+            )
+            .unwrap();
+        }
+    }
+}
+
+#[test]
+fn classic_split_zip() {
+    let root = tempfile::tempdir().unwrap();
+    let payload = random_bytes(196584);
+    let a = root.path().join("one");
+    let b = root.path().join("two");
+    fs::write(&a, &payload).unwrap();
+    fs::write(&b, &payload).unwrap();
+    let path = root.path().join("multi.zip");
+    let p = Progress::default();
+    let parts = create_split_zip(&[a, b], &path, 0, "test", 65536, &p).unwrap();
+    assert_eq!(parts[0], path);
+    assert!(parts.len() > 5 && same_set(&parts));
+    let cat = inspect(&parts[1], "", &p).unwrap();
+    assert_eq!(cat.volumes, parts.len());
+    assert_eq!(cat.entries.len(), 2);
+    let output = unpack(
+        &path,
+        &cat,
+        "test",
+        &Default::default(),
+        Some(root.path()),
+        &p,
+    )
+    .unwrap()
+    .unwrap();
+    for file in ["one", "two"] {
+        assert!(fs::read(output.join(file)).unwrap() == payload);
+    }
+    fs::remove_file(path.with_extension("z02")).unwrap();
+    assert!(matches!(inspect(&path, "", &p), Err(Error::Volume(2))));
+}
+
+#[test]
+fn every_writer_can_split() {
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("source");
+    let data = random_bytes(16_385);
+    fs::write(&input, &data).unwrap();
+    for f in FORMATS.iter().filter(|f| f.writable()) {
+        let dest = dir.path().join(format!("source.{}", f.suffix));
+        let p = Progress::default();
+        let paths = create_volumes(std::slice::from_ref(&input), &dest, 6, "", 8192, &p)
+            .unwrap_or_else(|e| panic!("{} {e:?}", f.label));
+        assert!(paths.len() >= 2, "{}", f.label);
+        let cat = inspect(&paths[0], "", &p).unwrap_or_else(|e| panic!("{} {e:?}", f.label));
+        assert_eq!(cat.volumes, paths.len());
+        let out = unpack(
+            &paths[0],
+            &cat,
+            "",
+            &Default::default(),
+            Some(dir.path()),
+            &p,
+        )
+        .unwrap()
+        .unwrap();
+        assert!(fs::read(out.join("source")).unwrap() == data, "{}", f.label);
+    }
+}
+
+#[test]
+fn tiny_or_cancelled_set() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("note");
+    fs::write(&src, "tiny").unwrap();
+    for ext in ["rar", "7z", "zip"] {
+        let dest = dir.path().join(format!("small.{ext}"));
+        let p = Progress::default();
+        let parts = create_volumes(std::slice::from_ref(&src), &dest, 6, "", 1 << 20, &p).unwrap();
+        let cat = inspect(&parts[0], "", &p).unwrap_or_else(|e| panic!("{ext} {e:?}"));
+        assert_eq!(cat.size, 4);
+        unpack(&parts[0], &cat, "", &Default::default(), None, &p).unwrap();
+    }
+    let p = Progress::default();
+    p.cancel.store(true, Relaxed);
+    let dest = dir.path().join("never.7z");
+    assert!(matches!(
+        create_volumes(&[src], &dest, 6, "", 4096, &p),
+        Err(Error::Cancelled)
+    ));
+    assert!(!dir.path().join("never.7z.001").exists());
 }

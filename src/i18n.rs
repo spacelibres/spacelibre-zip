@@ -81,6 +81,11 @@ strings! {
     Duplicate:"文件名冲突","檔名衝突","Conflicting names","名前が重複しています";
     Limit:"超出格式或资源限制","超出格式或資源限制","Format or resource limit exceeded","形式またはリソースの上限を超えました";
     Wrong:"需要密码或密码错误","需要密碼或密碼錯誤","Password required or incorrect","パスワードが必要か、正しくありません";
+    Split:"分卷压缩","分卷壓縮","Split into parts","分割圧縮";
+    Parts:"分卷","分卷","Parts","分割数";
+    PartSize:"每卷大小，点击数字可输入","每卷大小，按數字可輸入","Click the number to enter the size of each part","数値をクリックして分割サイズを入力";
+    Classic:"传统 ZIP 分卷，总大小须小于 4 GiB","傳統 ZIP 分卷，總大小須小於 4 GiB","Classic ZIP volumes, total under 4 GiB","従来の ZIP 分割、合計 4 GiB 未満";
+    BadVolume:"缺少分卷或分卷损坏","缺少分卷或分卷損壞","Missing or damaged part","分割ファイルが見つからないか破損しています";
     Changed:"文件已更改或大小不匹配","檔案已變更或大小不符","File changed or size mismatch","ファイルが変更されたかサイズが一致しません";
     Exists:"文件已存在，请换一个名称","檔案已存在，請使用其他名稱","File already exists. Choose another name.","同名のファイルがあります。別の名前を指定してください";
 }
@@ -116,6 +121,7 @@ impl Lang {
             Error::Limit => self.t(Limit).into(),
             Error::Password => self.t(Wrong).into(),
             Error::Cancelled => self.t(Cancelled).into(),
+            Error::Volume(n) => format!("{} · {n}", self.t(BadVolume)),
             Error::Changed => self.t(Changed).into(),
             Error::Exists => self.t(Exists).into(),
             Error::Other(s) => format!("{} · {s}", self.t(Failed)),

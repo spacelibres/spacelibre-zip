@@ -209,6 +209,7 @@ pub fn extensions() -> Vec<&'static str> {
     FORMATS
         .iter()
         .map(|f| f.suffix)
+        .chain(["001", "002", "r00", "z01"])
         .chain(ALIASES.iter().flat_map(|(_, list)| list.iter().copied()))
         .collect()
 }
@@ -217,15 +218,31 @@ pub fn format(path: &Path) -> Option<Format> {
         return Some(*f);
     }
     let ext = path.extension()?.to_str()?;
+    if ext.len() == 3
+        && ext.as_bytes()[0].eq_ignore_ascii_case(&b'r')
+        && ext.as_bytes()[1..].iter().all(u8::is_ascii_digit)
+    {
+        return FORMATS.iter().find(|f| f.kind == Kind::Rar).copied();
+    }
     let (target, _) = ALIASES
         .iter()
         .find(|(_, list)| list.iter().any(|s| ext.eq_ignore_ascii_case(s)))?;
     FORMATS.iter().find(|f| f.suffix == *target).copied()
 }
 pub fn supported(path: &Path) -> bool {
-    format(path).is_some()
+    format(path).is_some() || super::volumes::logical_name(path).is_some()
 }
 pub fn stem(path: &Path) -> String {
+    if let Some(base) = super::volumes::numeric(path) {
+        return stem(&base);
+    }
+    if let Some(base) = super::volumes::logical_name(path) {
+        return base
+            .file_stem()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned();
+    }
     if let Some(f) = format(path)
         && f.matches(path)
         && let Some(s) = path.file_name().and_then(|s| s.to_str())

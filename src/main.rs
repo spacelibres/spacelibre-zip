@@ -74,6 +74,9 @@ impl Settings {
 struct Draft {
     format: usize,
     choosing: bool,
+    split: bool,
+    volume_mib: u64,
+    classic_zip: bool,
     paths: Vec<PathBuf>,
     level: usize,
     encrypt: bool,
@@ -185,12 +188,18 @@ impl App {
         self.error = None;
         self.output = None
     }
-    fn drop_paths(&mut self, paths: Vec<PathBuf>) {
+    fn drop_paths(&mut self, mut paths: Vec<PathBuf>) {
         if paths.is_empty() {
             return;
         }
         if self.draft.is_none()
-            && paths.len() == 1
+            && paths.len() > 1
+            && let Some(i) = paths.iter().position(|p| archive::supported(p))
+        {
+            paths.swap(0, i);
+        }
+        if self.draft.is_none()
+            && (paths.len() == 1 || archive::same_set(&paths))
             && paths[0].is_file()
             && archive::supported(&paths[0])
         {
@@ -252,8 +261,23 @@ impl App {
                     Action::Open(path) => (path, false),
                     Action::Create(d, path) => {
                         password = if d.encrypt { d.password } else { String::new() };
-                        archive::create(&d.paths, &path, [0, 1, 6, 9][d.level], &password, &p)?;
-                        (path, true)
+                        let level = [0, 1, 6, 9][d.level];
+                        let created = if d.split {
+                            let split = if d.classic_zip
+                                && archive::FORMATS[d.format].kind == archive::Kind::Zip
+                            {
+                                archive::create_split_zip
+                            } else {
+                                archive::create_volumes
+                            };
+                            let parts =
+                                split(&d.paths, &path, level, &password, d.volume_mib << 20, &p)?;
+                            parts.into_iter().next().ok_or(Error::Changed)?
+                        } else {
+                            archive::create(&d.paths, &path, level, &password, &p)?;
+                            path
+                        };
+                        (created, true)
                     }
                     Action::Unpack(parent) => {
                         let (path, cat, mut selection) = source.ok_or(Error::Changed)?;

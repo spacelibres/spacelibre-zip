@@ -332,7 +332,7 @@ impl App {
         if let Some(folder) = enter {
             v.navigate(folder)
         }
-        let summary = format!(
+        let mut summary = format!(
             "{} {}     ·     {}  {}     ·     {}  {}     ·     {}  {}",
             v.rows.len(),
             t(Items),
@@ -343,6 +343,9 @@ impl App {
             t(Packed),
             bytes(v.catalog.packed)
         );
+        if v.catalog.volumes > 1 {
+            summary.push_str(&format!("     ·     {}  {}", t(Parts), v.catalog.volumes));
+        }
         label(
             ui,
             area(x, r.bottom() - 36., w, 36.),

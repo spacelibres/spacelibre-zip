@@ -105,3 +105,63 @@ fn squashfs() {
 fn cramfs() {
     images("cramfs");
 }
+
+#[test]
+#[ignore = "requires 7-Zip and Info-ZIP"]
+fn volumes() {
+    use spacelibre_zip::archive::{create_split_zip, create_volumes};
+    let temp = tempfile::tempdir().unwrap();
+    let base = temp.path();
+    let data = b"volume data".repeat(30000);
+    let src = base.join("sample.txt");
+    fs::write(&src, &data).unwrap();
+    let seven = if Command::new("7zz").arg("i").output().is_ok() {
+        "7zz"
+    } else {
+        "7z"
+    };
+    let p = Progress::default();
+    for ext in ["zip", "7z"] {
+        let writer = if ext == "zip" {
+            create_split_zip
+        } else {
+            create_volumes
+        };
+        let output = base.join(format!("ours.{ext}"));
+        let files = writer(std::slice::from_ref(&src), &output, 0, "", 65536, &p).unwrap();
+        assert!(files.len() >= 5);
+        let verify = Command::new(seven)
+            .arg("x")
+            .arg("-so")
+            .arg(&files[0])
+            .output()
+            .unwrap();
+        assert!(
+            verify.status.success() && verify.stdout == data,
+            "{ext} {}",
+            String::from_utf8_lossy(&verify.stderr)
+        );
+    }
+    run(Command::new(seven).current_dir(base).args([
+        "a",
+        "-mx=0",
+        "-v64k",
+        "foreign.7z",
+        "sample.txt",
+    ]));
+    run(Command::new("zip").current_dir(base).args([
+        "-0",
+        "-s",
+        "64k",
+        "foreign.zip",
+        "sample.txt",
+    ]));
+    for path in ["foreign.7z.001", "foreign.z01", "foreign.zip"] {
+        let path = base.join(path);
+        let cat = inspect(&path, "", &p).unwrap();
+        let output = unpack(&path, &cat, "", &Default::default(), Some(base), &p)
+            .unwrap()
+            .unwrap();
+        assert!(fs::read(output.join("sample.txt")).unwrap() == data);
+    }
+}

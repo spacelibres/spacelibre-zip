@@ -3,7 +3,10 @@ mod extended;
 mod formats;
 mod images;
 mod pack;
+mod volumes;
+mod volumes_zip;
 mod wim;
+pub use volumes::same_set;
 mod xar;
 pub use formats::{FORMATS, Format, Kind, extensions, format, stem, supported};
 use sevenz_rust2::{ArchiveReader, Password};
@@ -27,6 +30,7 @@ pub enum Error {
     Password,
     Cancelled,
     Changed,
+    Volume(usize),
     Exists,
     Unsupported,
     SingleFile,
@@ -109,6 +113,7 @@ pub struct Entry {
 
 #[derive(Debug, Default)]
 pub struct Catalog {
+    pub volumes: usize,
     pub entries: Vec<Entry>,
     pub size: u64,
     pub packed: u64,
@@ -259,8 +264,10 @@ fn tar_entry<R: Read>(f: &tar::Entry<'_, R>) -> Result<Entry> {
 }
 
 pub fn inspect(path: &Path, password: &str, progress: &Progress) -> Result<Catalog> {
-    let mut file = File::open(path)?;
+    let (mut file, logical, parts) = volumes::open(path, progress)?;
+    let path = logical.as_path();
     let mut index = Index::default();
+    index.data.volumes = parts;
     index.data.packed = file.metadata()?.len();
     let fmt = formats::detect(path, &mut file)?;
     match fmt.kind {
@@ -280,6 +287,14 @@ pub fn inspect(path: &Path, password: &str, progress: &Progress) -> Result<Catal
                     encrypted: f.encrypted(),
                 })?;
             }
+        }
+        Kind::Rar if parts == 1 && volumes::rar_path(path) && logical.is_file() => {
+            (index.data.volumes, index.data.packed) = volumes::rar(
+                path,
+                password,
+                progress,
+                &mut extended::Mode::List(&mut index),
+            )?;
         }
         Kind::Rar => rar_entries(file, password, progress, |_, _, e| index.add(e))?,
         Kind::Seven => {
@@ -318,6 +333,68 @@ pub fn create(
     password: &str,
     progress: &Progress,
 ) -> Result<()> {
+    create_inner(inputs, dest, level, password, None, progress).map(|_| ())
+}
+
+/// Produces native RAR volumes or an ordered set of numbered byte slices.
+/// The first returned path is the one to reopen.
+pub fn create_volumes(
+    inputs: &[PathBuf],
+    dest: &Path,
+    level: i64,
+    password: &str,
+    part_bytes: u64,
+    progress: &Progress,
+) -> Result<Vec<PathBuf>> {
+    if !(4096..=MAX_BYTES).contains(&part_bytes) {
+        return Err(Error::Limit);
+    }
+    create_inner(
+        inputs,
+        dest,
+        level,
+        password,
+        Some(Split::Parts(part_bytes)),
+        progress,
+    )
+}
+/// Produce classic PKZIP volumes (.z01 ... .zip), for archives below 4 GiB.
+pub fn create_split_zip(
+    inputs: &[PathBuf],
+    dest: &Path,
+    level: i64,
+    password: &str,
+    part_bytes: u64,
+    progress: &Progress,
+) -> Result<Vec<PathBuf>> {
+    if !(65536..=MAX_BYTES).contains(&part_bytes) {
+        return Err(Error::Limit);
+    }
+    if !format(dest).is_some_and(|f| f.kind == Kind::Zip) {
+        return Err(Error::Unsupported);
+    }
+    create_inner(
+        inputs,
+        dest,
+        level,
+        password,
+        Some(Split::Zip(part_bytes)),
+        progress,
+    )
+}
+#[derive(Clone, Copy)]
+enum Split {
+    Parts(u64),
+    Zip(u64),
+}
+fn create_inner(
+    inputs: &[PathBuf],
+    dest: &Path,
+    level: i64,
+    password: &str,
+    part_bytes: Option<Split>,
+    progress: &Progress,
+) -> Result<Vec<PathBuf>> {
     if dest.try_exists()? {
         return Err(Error::Exists);
     }
@@ -375,6 +452,17 @@ pub fn create(
     {
         return Err(Error::LatinOnly(e.name.clone()));
     }
+    if let Some(Split::Parts(bytes)) = part_bytes
+        && fmt.kind == Kind::Rar
+    {
+        let builder = pack::rar_builder(&entries, &paths, level, password, progress)?
+            .volume_size(Some(usize::try_from(bytes).map_err(|_| Error::Limit)?));
+        let paths = builder.write_volumes_to_path(dest, false, &Default::default(), Some(progress));
+        if paths.is_err() {
+            progress.check()?;
+        }
+        return Ok(paths?);
+    }
     let outcome = if fmt.kind == Kind::Zip {
         write_zip(
             tmp.as_file_mut(),
@@ -397,10 +485,17 @@ pub fn create(
     };
     progress.check()?;
     outcome?;
+    match part_bytes {
+        Some(Split::Zip(bytes)) => return volumes_zip::split(tmp, dest, bytes, progress),
+        Some(Split::Parts(bytes)) => {
+            return volumes::split(tmp.as_file_mut(), dest, bytes, progress);
+        }
+        None => {}
+    }
     tmp.as_file().sync_all()?;
     tmp.persist_noclobber(dest)
         .map_err(|e| Error::from(e.error))?;
-    Ok(())
+    Ok(vec![dest.to_path_buf()])
 }
 
 fn write_zip(
@@ -507,7 +602,8 @@ pub fn unpack(
         }
         Ok(())
     };
-    let mut file = File::open(path)?;
+    let (mut file, logical, parts) = volumes::open(path, progress)?;
+    let path = logical.as_path();
     let fmt = formats::detect(path, &mut file)?;
     match fmt.kind {
         Kind::Zip => {
@@ -535,6 +631,17 @@ pub fn unpack(
                 };
                 take(&name, dir, &mut f)?;
             }
+        }
+        Kind::Rar if parts == 1 && volumes::rar_path(path) && logical.is_file() => {
+            volumes::rar(
+                path,
+                password,
+                progress,
+                &mut extended::Mode::Extract {
+                    selection,
+                    take: &mut take,
+                },
+            )?;
         }
         Kind::Rar => rar_entries(file, password, progress, |ar, i, e| {
             if e.dir {

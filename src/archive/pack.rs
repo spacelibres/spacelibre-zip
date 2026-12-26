@@ -94,25 +94,7 @@ pub(super) fn write(
             ar.finish()?;
         }
         Kind::Rar => {
-            let mut ar = rars::Builder::new(rars::ArchiveVersion::Rar50)
-                .store(level == 0)
-                .compression_level(Some(match level {
-                    0 => 0,
-                    1 => 1,
-                    9 => 5,
-                    _ => 3,
-                }));
-            if !password.is_empty() {
-                ar = ar.password(Some(password.as_bytes().to_vec()));
-            }
-            for (e, path) in entries.iter().zip(paths) {
-                p.check()?;
-                if e.dir {
-                    ar.add_directory(e.name.as_bytes().to_vec(), None, None)?;
-                } else {
-                    ar.add_path(path, e.name.as_bytes())?;
-                }
-            }
+            let ar = rar_builder(entries, paths, level, password, p)?;
             ar.write_to(out, &Default::default(), Some(p))?;
         }
         Kind::Cab => {
@@ -285,4 +267,33 @@ fn disc(
     p.check()?;
     io::copy(&mut File::open(image)?, out)?;
     Ok(())
+}
+
+pub(super) fn rar_builder(
+    entries: &[Entry],
+    paths: &[PathBuf],
+    level: i64,
+    password: &str,
+    p: &Progress,
+) -> Result<rars::Builder> {
+    let mut ar = rars::Builder::new(rars::ArchiveVersion::Rar50)
+        .store(level == 0)
+        .compression_level(Some(match level {
+            0 => 0,
+            1 => 1,
+            9 => 5,
+            _ => 3,
+        }));
+    if !password.is_empty() {
+        ar = ar.password(Some(password.as_bytes().to_vec()));
+    }
+    for (e, path) in entries.iter().zip(paths) {
+        p.check()?;
+        if e.dir {
+            ar.add_directory(e.name.as_bytes().to_vec(), None, None)?;
+        } else {
+            ar.add_path(path, e.name.as_bytes())?;
+        }
+    }
+    Ok(ar)
 }

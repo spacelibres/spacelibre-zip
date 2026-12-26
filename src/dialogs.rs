@@ -186,6 +186,7 @@ impl Draft {
             }
             ui.label(format!("{} {}", self.paths.len(), t(Items)));
         });
+        let list_height = if self.encrypt { 78. } else { 110. };
         Frame::new()
             .fill(c.surface)
             .inner_margin(8)
@@ -193,7 +194,7 @@ impl Draft {
             .show(ui, |ui| {
                 ui.set_width(524.);
                 if self.paths.is_empty() {
-                    let (r, _) = ui.allocate_exact_size(vec2(524., 110.), Sense::hover());
+                    let (r, _) = ui.allocate_exact_size(vec2(524., list_height), Sense::hover());
                     ui.painter().text(
                         r.center(),
                         Align2::CENTER_CENTER,
@@ -204,10 +205,10 @@ impl Draft {
                 } else {
                     let mut remove = None;
                     ScrollArea::vertical()
-                        .max_height(120.)
-                        .min_scrolled_height(110.)
+                        .max_height(list_height + 10.)
+                        .min_scrolled_height(list_height)
                         .show(ui, |ui| {
-                            ui.set_min_height(110.);
+                            ui.set_min_height(list_height);
                             for (i, path) in self.paths.iter().enumerate() {
                                 ui.horizontal(|ui| {
                                     let (r, resp) =
@@ -267,6 +268,41 @@ impl Draft {
                 }
             });
         }
+        ui.horizontal(|ui| {
+            ui.checkbox(&mut self.split, t(Split));
+            if self.split {
+                if self.volume_mib == 0 {
+                    self.volume_mib = 100;
+                }
+                ui.add(
+                    DragValue::new(&mut self.volume_mib)
+                        .range(1..=65536)
+                        .suffix(" MiB"),
+                )
+                .on_hover_text(t(PartSize));
+                ComboBox::from_id_salt("volume")
+                    .selected_text(t(Size))
+                    .width(88.)
+                    .show_ui(ui, |ui| {
+                        for size in [1, 10, 50, 100, 500, 700, 1024, 2048, 4095, 8192] {
+                            ui.selectable_value(&mut self.volume_mib, size, format!("{size} MiB"));
+                        }
+                    });
+                match fmt.kind {
+                    Kind::Zip => {
+                        ui.selectable_value(&mut self.classic_zip, false, ".001");
+                        ui.selectable_value(&mut self.classic_zip, true, ".z01")
+                            .on_hover_text(t(Classic));
+                    }
+                    Kind::Rar => {
+                        ui.weak(".part01.rar");
+                    }
+                    _ => {
+                        ui.weak(format!(".{}.001", fmt.suffix));
+                    }
+                }
+            }
+        });
         if fmt.password() {
             ui.checkbox(&mut self.encrypt, format!("{}  ·  AES-256", t(Encrypt)));
         }

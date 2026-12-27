@@ -9,7 +9,38 @@ use std::{
     process::Command,
 };
 use zip::ZipArchive;
+mod portable;
 mod setup;
+fn check_launcher(stub: &[u8], input: &[u8], exe: &str) {
+    let mut zip = ZipArchive::new(Cursor::new(input)).unwrap();
+    for name in [
+        exe.to_owned(),
+        exe.replace("spacelibre-zip", "spacelibre-zip-mcp"),
+    ] {
+        let mut bytes = Vec::new();
+        zip.by_name(&name).unwrap().read_to_end(&mut bytes).unwrap();
+        let digest = checksum(&bytes);
+        assert!(
+            stub.windows(64).any(|w| w == digest.as_bytes()),
+            "launcher does not pin {name}"
+        );
+    }
+}
+#[test]
+#[ignore = "requires a local Windows Actions-style ZIP in SLZIP_INPUT"]
+fn package_local() {
+    let input = fs::read(env::var_os("SLZIP_INPUT").unwrap()).unwrap();
+    let (portable, stub) = portable::build(&input, "spacelibre-zip.exe");
+    check_launcher(&stub, &portable, "spacelibre-zip.exe");
+    let (name, installer) = setup::build("Windows-X64", "0.1.58", &stub, &portable);
+    println!(
+        "{name} {} bytes, portable {} bytes",
+        installer.len(),
+        portable.len()
+    );
+    fs::write("local-setup.exe", installer).unwrap();
+    fs::write("local-portable.zip", portable).unwrap();
+}
 
 const REPO: &str = "spacelibres/spacelibre-zip";
 const PLATFORMS: [(&str, &str, &str); 3] = [
@@ -250,10 +281,13 @@ fn main() {
                 ],
             )
         };
-        let hash = checksum(&bytes);
-        assert_eq!(a["digest"], format!("sha256:{hash}"));
+        assert_eq!(a["digest"], format!("sha256:{}", checksum(&bytes)));
         validate_archive(&bytes, sha, exe);
-        let (installer, package) = setup::build(platform, v, exe, &bytes);
+        let (bytes, starter) = portable::build(&bytes, exe);
+        check_launcher(&starter, &bytes, exe);
+        validate_archive(&bytes, sha, exe);
+        let hash = checksum(&bytes);
+        let (installer, package) = setup::build(platform, v, &starter, &bytes);
         let setup_hash = checksum(&package);
         fs::write(dir.join(&installer), package).unwrap();
         sums.push_str(&format!("{setup_hash}  {installer}\n"));
@@ -284,7 +318,7 @@ fn main() {
     }
     files.push((checks.to_string(), checksum(sums.as_bytes())));
     fs::write(dir.join(checks), sums).unwrap();
-    notes.push_str(&format!("\n安装版 · Windows 运行 .exe，Linux 给 .run 添加执行权限后运行，macOS 解压 .app.zip 后打开 SpaceLibre ZIP Setup。确认后安装到当前用户，添加右键压缩，启动应用。空闲时自动更新并重启，点击版本号可关闭。Windows 11 可在“显示更多选项”里找到压缩。\n\nSetup installs for the current user with automatic updates and restart when idle. Run the .exe on Windows, make the .run executable on Linux, or unpack .app.zip on macOS. Windows setup is unsigned. [安装与更新说明](https://github.com/{REPO}/blob/{tag}/docs/install.md)\n\n便携版 · 下载对应系统的便携 ZIP，解压到新目录后启动上表中的文件。每个包均含桌面版、MCP、Skill 和许可说明，不含源码。源码独立提供，见下方 Source code。\n\nExtract the ZIP for your platform. On macOS and Linux, if needed, run `chmod +x spacelibre-zip spacelibre-zip-mcp` in the extracted folder. macOS uses ad hoc signing, without notarization. No Windows ARM64 or Linux ARM64 binaries in this release.\n\n[官网独立下载](https://zip.spacelibre.cn/) · [SHA-256 校验清单]({url}/{checks}) · [Ed25519 签名]({url}/{checks}.sig) · [构建记录](https://github.com/{REPO}/actions/runs/{run_id}) · [支持范围](https://github.com/{REPO}/blob/{tag}/docs/README.md) · [提交](https://github.com/{REPO}/commit/{sha})\n"));
+    notes.push_str(&format!("\n安装版 · Windows 运行 .exe，Linux 给 .run 添加执行权限后运行，macOS 解压 .app.zip 后打开 SpaceLibre ZIP Setup。确认后安装到当前用户，添加右键压缩，启动应用。右下角提示新版本后点击升级，完成后空闲时自动重启。Windows 11 可在“显示更多选项”里找到压缩。\n\nSetup installs for the current user with click-to-update and automatic restart when idle. Run the .exe on Windows, make the .run executable on Linux, or unpack .app.zip on macOS. Windows setup is unsigned. [安装与更新说明](https://github.com/{REPO}/blob/{tag}/docs/install.md)\n\n便携版 · 下载对应系统的便携 ZIP，解压到新目录后启动上表中的文件。每个包均含桌面版、MCP、Skill 和许可说明，不含源码。源码独立提供，见下方 Source code。\n\nExtract the ZIP for your platform. On macOS and Linux, if needed, run `chmod +x spacelibre-zip spacelibre-zip-mcp` in the extracted folder. macOS uses ad hoc signing, without notarization. No Windows ARM64 or Linux ARM64 binaries in this release.\n\n[官网独立下载](https://zip.spacelibre.cn/) · [SHA-256 校验清单]({url}/{checks}) · [Ed25519 签名]({url}/{checks}.sig) · [构建记录](https://github.com/{REPO}/actions/runs/{run_id}) · [支持范围](https://github.com/{REPO}/blob/{tag}/docs/README.md) · [提交](https://github.com/{REPO}/commit/{sha})\n"));
     let preview = dir.join("notes.md");
     fs::write(&preview, &notes).unwrap();
     println!("{tag} {sha} validated {} assets", files.len());

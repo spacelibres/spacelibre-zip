@@ -72,15 +72,20 @@ fn activation_launches_once_and_reverts_on_error() {
 fn busy_desktop_defers_activation() {
     let (tx, rx) = std::sync::mpsc::channel();
     let mut updates = Updater {
-        next: Instant::now(),
         pending: Some(rx),
+        ..Updater::empty()
     };
-    tx.send(Err(invalid())).unwrap();
+    tx.send(Ok(Event::Staged(Ready {
+        exe: "blocked".into(),
+        digest: "".into(),
+        version: "0.0.1".into(),
+    })))
+    .unwrap();
     let ctx = eframe::egui::Context::default();
     assert!(!updates.poll(&ctx, false, Lang::En, None).unwrap());
-    assert!(updates.pending.is_some());
-    assert!(updates.poll(&ctx, true, Lang::En, None).is_err());
+    assert!(updates.waiting());
     assert!(updates.pending.is_none());
+    assert!(!updates.poll(&ctx, false, Lang::En, None).unwrap());
 }
 
 #[test]

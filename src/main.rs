@@ -518,18 +518,6 @@ impl eframe::App for App {
 }
 fn main() -> eframe::Result {
     let settings = Settings::load();
-    match delivery::install(settings.lang) {
-        Ok(true) => return Ok(()),
-        Ok(false) => {}
-        Err(e) => {
-            rfd::MessageDialog::new()
-                .set_title("SpaceLibre ZIP")
-                .set_description(format!("{}\n{e}", settings.lang.t(Key::InstallFailed)))
-                .set_level(rfd::MessageLevel::Error)
-                .show();
-            return Ok(());
-        }
-    }
     let icon = vi::themes()[settings.theme].icon();
     let size = [1060., 706.];
     #[cfg(feature = "preview")]

@@ -9,14 +9,8 @@ const MAC_START: &str = "SpaceLibre ZIP Setup.app/Contents/MacOS/spacelibre-zip-
 const MAC_DATA: &str = "SpaceLibre ZIP Setup.app/Contents/Resources/package.bin";
 const MAC_INFO: &str = "SpaceLibre ZIP Setup.app/Contents/Info.plist";
 
-pub fn build(platform: &str, v: &str, exe: &str, portable: &[u8]) -> (String, Vec<u8>) {
-    let mut desktop = vec![];
-    ZipArchive::new(Cursor::new(portable))
-        .unwrap()
-        .by_name(exe)
-        .unwrap()
-        .read_to_end(&mut desktop)
-        .unwrap();
+pub fn build(platform: &str, v: &str, starter: &[u8], portable: &[u8]) -> (String, Vec<u8>) {
+    let mut desktop = starter.to_vec();
     let (ext, signature): (&str, &[u8]) = match platform {
         "Windows-X64" => ("exe", b"MZ"),
         "Linux-X64" => ("run", b"\x7fELF"),
@@ -35,8 +29,12 @@ pub fn build(platform: &str, v: &str, exe: &str, portable: &[u8]) -> (String, Ve
             .system(zip::System::Unix)
             .compression_method(CompressionMethod::Stored)
             .last_modified_time(zip::DateTime::default());
-        zip.start_file(MAC_START, opts.unix_permissions(0o755))
-            .unwrap();
+        zip.start_file(
+            MAC_START,
+            opts.unix_permissions(0o755)
+                .compression_method(CompressionMethod::Deflated),
+        )
+        .unwrap();
         zip.write_all(&desktop).unwrap();
         zip.start_file(MAC_DATA, opts.unix_permissions(0o644))
             .unwrap();
@@ -85,8 +83,8 @@ mod tests {
             zip.start_file("app", SimpleFileOptions::default()).unwrap();
             zip.write_all(header).unwrap();
             let portable = zip.finish().unwrap().into_inner();
-            let (name, bytes) = build(platform, "0.1.54", "app", &portable);
-            assert_eq!(bytes, build(platform, "0.1.54", "app", &portable).1);
+            let (name, bytes) = build(platform, "0.1.58", header, &portable);
+            assert_eq!(bytes, build(platform, "0.1.58", header, &portable).1);
             let payload = if name.ends_with(".zip") {
                 let mut data = vec![];
                 ZipArchive::new(Cursor::new(bytes))

@@ -1,5 +1,11 @@
 # 版本记录
 
+## 0.1.58
+
+- 安装版只在后台检查版本。发现新版时右下角出现带有呼吸灯的「点击升级」，点击后下载发生变化的数据块。校验通过后等待空闲，自动重新启动。旧版首次过渡至本版仍按旧规则下载完整便携包。
+- 独立 Rust 安装启动器替代重复打包的桌面程序。中日韩备用字体按界面字符裁剪，保留全部 32 种界面语言。系统缺少所需字体时，部分文件名的罕用字可能无法显示。
+- The installed desktop checks for releases automatically. Click the pulsing version prompt to download changed blocks, verify the package and restart when idle. Older updaters still need one full portable download. All 32 interface languages remain available.
+
 ## 0.1.57
 
 - 桌面应用从 4 种界面语言扩展至与官网相同的 32 种。首次打开根据系统首选语言匹配，已保存的选择会保留。点击右上角的语言名称即可切换。

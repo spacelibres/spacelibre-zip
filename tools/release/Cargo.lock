@@ -351,7 +351,9 @@ checksum = "28d567dcbaf0049cb8ac2608a76cd95ff9e4412e1899d389ee400918ca7537f5"
 name = "spacelibre-zip-release"
 version = "0.1.0"
 dependencies = [
+ "crc32fast",
  "ed25519-dalek",
+ "flate2",
  "serde_json",
  "sha2",
  "zip",

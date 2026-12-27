@@ -32,6 +32,7 @@ fn read_from(mut file: fs::File) -> io::Result<Option<Package>> {
     )
     .map(Some)
 }
+#[cfg(not(test))]
 fn embedded(exe: &Path) -> io::Result<Option<Package>> {
     #[cfg(target_os = "macos")]
     if exe.file_name().is_some_and(|s| s == "spacelibre-zip-setup") {
@@ -47,43 +48,46 @@ fn embedded(exe: &Path) -> io::Result<Option<Package>> {
     read_from(fs::File::open(exe)?)
 }
 
-fn check_starter(exe: &Path, package: &Package) -> io::Result<()> {
-    // In particular, do not execute a different application supplied alongside
-    // an unchanged macOS starter in the external Resources directory.
-    let mut source = fs::File::open(exe)?;
-    let len = source.metadata()?.len();
-    let expected = if cfg!(target_os = "macos") {
-        len
-    } else {
-        len.checked_sub(package.bytes.len() as u64 + FOOTER as u64)
-            .ok_or_else(invalid)?
-    };
+// Only the small launcher runs this code. In particular the separate macOS
+// resource must contain exactly the binaries pinned at launcher build time.
+fn check_binaries(package: &Package, app: &str, server: &str) -> io::Result<()> {
     let mut archive = ZipArchive::new(Cursor::new(&package.bytes))?;
-    let mut desktop = archive.by_name(DESKTOP)?;
-    if expected == 0 || expected > LIMIT || desktop.size() != expected {
-        return Err(invalid());
-    }
-    let mut original = [0; 32768];
-    let mut packed = [0; 32768];
-    let mut remaining = expected as usize;
-    while remaining != 0 {
-        let n = original.len().min(remaining);
-        source.read_exact(&mut original[..n])?;
-        desktop.read_exact(&mut packed[..n])?;
-        if original[..n] != packed[..n] {
+    for (name, expected) in [
+        (DESKTOP.to_string(), app),
+        (
+            DESKTOP.replace("spacelibre-zip", "spacelibre-zip-mcp"),
+            server,
+        ),
+    ] {
+        let mut file = archive.by_name(&name)?;
+        if file.size() == 0 || file.size() > LIMIT {
             return Err(invalid());
         }
-        remaining -= n;
+        let mut hash = Sha256::new();
+        let mut buf = [0; 32768];
+        let mut left = file.size();
+        while left > 0 {
+            let n = left.min(buf.len() as u64) as usize;
+            file.read_exact(&mut buf[..n])?;
+            hash.update(&buf[..n]);
+            left -= n as u64;
+        }
+        if hex_digest(hash.finalize().as_slice()) != expected {
+            return Err(invalid());
+        }
     }
     Ok(())
 }
+#[cfg(not(test))]
 pub(super) fn read() -> io::Result<Option<Package>> {
     let exe = std::env::current_exe()?;
-    let package = embedded(&exe)?;
-    if let Some(p) = &package {
-        check_starter(&exe, p)?;
-    }
-    Ok(package)
+    let package = embedded(&exe)?.ok_or_else(invalid)?;
+    check_binaries(
+        &package,
+        option_env!("SLZIP_APP_SHA").ok_or_else(invalid)?,
+        option_env!("SLZIP_MCP_SHA").ok_or_else(invalid)?,
+    )?;
+    Ok(Some(package))
 }
 #[test]
 fn footer_integrity() {
@@ -105,8 +109,21 @@ fn footer_integrity() {
 fn offline_installer() {
     let path = std::env::var_os("SETUP_PACKAGE").unwrap();
     let package = read_from(fs::File::open(&path).unwrap()).unwrap().unwrap();
-    #[cfg(not(target_os = "macos"))]
-    check_starter(Path::new(&path), &package).unwrap();
+    let mut reference = ZipArchive::new(Cursor::new(&package.bytes)).unwrap();
+    let mut sha = |name: &str| {
+        let mut data = Vec::new();
+        reference
+            .by_name(name)
+            .unwrap()
+            .read_to_end(&mut data)
+            .unwrap();
+        checksum(&data)
+    };
+    let app = sha(DESKTOP);
+    let server = sha(&DESKTOP.replace("spacelibre-zip", "spacelibre-zip-mcp"));
+    drop(reference);
+    check_binaries(&package, &app, &server).unwrap();
+    assert!(check_binaries(&package, &app, "invalid").is_err());
     let d = tempfile::tempdir().unwrap();
     let expected = fs::read(std::env::var_os("SETUP_PORTABLE").unwrap()).unwrap();
     assert_eq!(Sha256::digest(&package.bytes), Sha256::digest(&expected));

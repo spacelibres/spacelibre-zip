@@ -49,7 +49,7 @@ jobs:
           pna --version
           cargo +stable test --locked --release --test pna -- --ignored
       - name: Build
-        run: cargo +stable build --locked --release
+        run: cargo +stable build --profile compact --locked --bins
       - name: Validate macOS installer and Finder service property lists
         if: runner.os == 'macOS'
         run: plutil -lint src/delivery/Info.plist src/delivery/Service.plist src/delivery/document.wflow
@@ -63,41 +63,64 @@ jobs:
             other=aarch64-apple-darwin
           fi
           rustup target add --toolchain stable "$other"
-          cargo +stable build --release --locked --target "$other"
+          cargo +stable build --profile compact --locked --target "$other"
           for name in spacelibre-zip spacelibre-zip-mcp; do
-            app="target/release/$name"
-            lipo -create "$app" "target/$other/release/$name" -output "$app.universal"
+            app="target/compact/$name"
+            lipo -create "$app" "target/$other/compact/$name" -output "$app.universal"
             lipo "$app.universal" -verify_arch arm64 x86_64
             codesign --force --sign - "$app.universal"
             codesign --verify --strict "$app.universal"
             mv "$app.universal" "$app"
           done
+      - name: Build a small Rust installer pinned to the finished executables
+        shell: bash
+        run: |
+          ext=""
+          if [ "$RUNNER_OS" = Windows ]; then ext=".exe"; fi
+          digest() {
+            if [ "$RUNNER_OS" = macOS ]; then shasum -a 256 "$1"; else sha256sum "$1"; fi | cut -d ' ' -f 1
+          }
+          export SLZIP_APP_SHA="$(digest target/compact/spacelibre-zip$ext)"
+          export SLZIP_MCP_SHA="$(digest target/compact/spacelibre-zip-mcp$ext)"
+          test "${#SLZIP_APP_SHA}" = 64 && test "${#SLZIP_MCP_SHA}" = 64 || exit 1
+          cargo +stable build --profile compact --locked --example installer
+          cp "target/compact/examples/installer$ext" "target/compact/installer$ext"
+          if [ "$RUNNER_OS" = macOS ]; then
+            if [ "$(uname -m)" = arm64 ]; then other=x86_64-apple-darwin; else other=aarch64-apple-darwin; fi
+            cargo +stable build --profile compact --locked --example installer --target "$other"
+            lipo -create target/compact/examples/installer "target/$other/compact/examples/installer" -output target/compact/installer
+            lipo target/compact/installer -verify_arch x86_64 arm64
+            codesign --force --sign - target/compact/installer
+            codesign --verify --strict target/compact/installer
+          fi
       - name: Include version and license notices
         shell: bash
         run: |
-          tr -d '\r' < Cargo.toml | sed -n 's/^version = "\(.*\)"$/\1/p' | head -1 > target/release/VERSION
-          test -s target/release/VERSION
-          cp assets/fonts/*OFL.txt LZMS-NOTICE.md LGPL-2.1.txt LICENSE target/release/
-          mkdir -p target/release/skills target/release/docs
-          cp -R skills/spacelibre-zip target/release/skills/
-          cp docs/install.md docs/mcp.md docs/README.md docs/formats.tsv target/release/docs/
-          cp README.md target/release/
+          tr -d '\r' < Cargo.toml | sed -n 's/^version = "\(.*\)"$/\1/p' | head -1 > target/compact/VERSION
+          test -s target/compact/VERSION
+          cp assets/fonts/*OFL.txt LZMS-NOTICE.md LGPL-2.1.txt LICENSE target/compact/
+          mkdir -p target/compact/skills target/compact/docs
+          cp -R skills/spacelibre-zip target/compact/skills/
+          cp docs/install.md docs/mcp.md docs/README.md docs/formats.tsv target/compact/docs/
+          cp README.md target/compact/
       - uses: actions/upload-artifact@v6
         with:
           name: spacelibre-zip-${{ runner.os }}-${{ runner.os == 'macOS' && 'Universal' || runner.arch }}
           path: |
-            target/release/spacelibre-zip
-            target/release/spacelibre-zip.exe
-            target/release/spacelibre-zip-mcp
-            target/release/spacelibre-zip-mcp.exe
-            target/release/skills/spacelibre-zip/
-            target/release/docs/
-            target/release/README.md
-            target/release/VERSION
-            target/release/LICENSE
-            target/release/*OFL.txt
-            target/release/LZMS-NOTICE.md
-            target/release/LGPL-2.1.txt
+            target/compact/installer
+            target/compact/installer.exe
+            target/compact/spacelibre-zip
+            target/compact/spacelibre-zip.exe
+            target/compact/spacelibre-zip-mcp
+            target/compact/spacelibre-zip-mcp.exe
+            target/compact/skills/spacelibre-zip/
+            target/compact/docs/
+            target/compact/README.md
+            target/compact/VERSION
+            target/compact/LICENSE
+            target/compact/*OFL.txt
+            target/compact/LZMS-NOTICE.md
+            target/compact/LGPL-2.1.txt
           if-no-files-found: error
 
   release:

@@ -1,0 +1,11 @@
+[package]
+name = "spacelibre-zip-fonts"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+skera = "=0.10.0"
+read-fonts = "=0.47.0"
+
+[workspace]

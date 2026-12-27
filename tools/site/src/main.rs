@@ -184,15 +184,20 @@ fn main() -> Result<()> {
     let server = Server::http("127.0.0.1:18766")?;
     let (tx, rx) = mpsc::sync_channel(1);
     std::thread::spawn(move || {
+        // A publication webhook can arrive before the public latest API cache expires.
+        // Recheck once after the burst without waiting for the regular reconciliation.
+        let mut webhook = false;
         loop {
             let result = sync(Path::new(&root));
             let wait = if let Err(e) = result {
                 eprintln!("mirror refresh failed: {e}");
                 90
+            } else if webhook {
+                90
             } else {
                 900
             };
-            let _ = rx.recv_timeout(Duration::from_secs(wait));
+            webhook = rx.recv_timeout(Duration::from_secs(wait)).is_ok();
         }
     });
     for mut req in server.incoming_requests() {

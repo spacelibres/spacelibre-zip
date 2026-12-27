@@ -258,10 +258,13 @@ impl App {
             FontId::proportional(14.),
             c.muted,
         );
+        let offered = self.updater.as_ref().is_some_and(|u| u.version().is_some())
+            && !self.settings.disable_updates;
+        let reserve = if offered { 215. } else { 94. };
         if self.output.is_none()
             && ui
                 .place(
-                    area(right - 248., y - 17., 154., 34.),
+                    area(right - reserve - 154., y - 17., 154., 34.),
                     Button::new(RichText::new(self.t(Formats)).color(c.button())).frame(false),
                 )
                 .clicked()
@@ -269,7 +272,7 @@ impl App {
             self.show_formats = true;
         }
         if let Some(path) = &self.output {
-            let rect = area(left + 185., y - 16., right - left - 330., 32.);
+            let rect = area(left + 185., y - 16., right - left - 236. - reserve, 32.);
             if ui
                 .place(
                     rect,
@@ -290,35 +293,99 @@ impl App {
                 }
             }
         }
-        let version_rect = p.text(
-            pos2(right, y),
-            Align2::RIGHT_CENTER,
-            concat!("v", env!("CARGO_PKG_VERSION")),
-            FontId::monospace(14.),
-            c.muted,
-        );
-        if self.updater.is_some()
-            && ui
-                .interact(
-                    version_rect.expand(4.),
-                    ui.scope_id().with("auto-update"),
-                    Sense::click(),
-                )
-                .on_hover_cursor(CursorIcon::PointingHand)
-                .on_hover_text(self.t(if self.settings.disable_updates {
+        if offered {
+            let update = self.updater.as_ref().unwrap();
+            let next = update.version().unwrap();
+            let state = if update.waiting() {
+                Waiting
+            } else if update.downloading() {
+                Updating
+            } else {
+                Upgrade
+            };
+            let active = matches!(state, Upgrade);
+            let r = area(right - 206., y - 17., 206., 34.);
+            let response = ui.interact(
+                r,
+                ui.scope_id().with("upgrade-now"),
+                if active {
+                    Sense::click()
+                } else {
+                    Sense::hover()
+                },
+            );
+            let hover = response.hovered() || response.has_focus();
+            let caption = if active {
+                format!("{}  v{next}", self.t(state))
+            } else {
+                self.t(state).to_owned()
+            };
+            p.rect_filled(r, 9, if hover && active { c.ink } else { c.button() });
+            let center = pos2(r.left() + 15., y);
+            if active {
+                let pulse = ui.input(|i| (i.time * std::f64::consts::PI).sin() as f32 * 0.5 + 0.5);
+                p.circle_filled(
+                    center,
+                    5. + 3. * pulse,
+                    c.card.gamma_multiply(0.18 + 0.38 * pulse),
+                );
+                ui.ctx()
+                    .request_repaint_after(std::time::Duration::from_millis(65));
+            }
+            p.circle_filled(center, 3.5, c.card);
+            let font = fit(ui, &caption, 14., r.width() - 37.);
+            label(
+                ui,
+                area(r.left() + 29., r.top(), r.width() - 34., 34.),
+                &caption,
+                font,
+                c.card,
+            );
+            if response
+                .on_hover_cursor(if active {
+                    CursorIcon::PointingHand
+                } else {
+                    CursorIcon::Progress
+                })
+                .on_hover_text(caption)
+                .clicked()
+                && active
+            {
+                self.notice = None;
+                self.updater.as_mut().unwrap().upgrade(ui.ctx());
+                ui.ctx().request_repaint();
+            }
+        } else {
+            let version_rect = p.text(
+                pos2(right, y),
+                Align2::RIGHT_CENTER,
+                concat!("v", env!("CARGO_PKG_VERSION")),
+                FontId::monospace(14.),
+                c.muted,
+            );
+            if self.updater.is_some()
+                && ui
+                    .interact(
+                        version_rect.expand(4.),
+                        ui.scope_id().with("auto-update"),
+                        Sense::click(),
+                    )
+                    .on_hover_cursor(CursorIcon::PointingHand)
+                    .on_hover_text(self.t(if self.settings.disable_updates {
+                        UpdatesOff
+                    } else {
+                        UpdatesOn
+                    }))
+                    .clicked()
+            {
+                self.settings.disable_updates = !self.settings.disable_updates;
+                self.settings.save();
+                self.notice = Some(if self.settings.disable_updates {
                     UpdatesOff
                 } else {
                     UpdatesOn
-                }))
-                .clicked()
-        {
-            self.settings.disable_updates = !self.settings.disable_updates;
-            self.settings.save();
-            self.notice = Some(if self.settings.disable_updates {
-                UpdatesOff
-            } else {
-                UpdatesOn
-            });
+                });
+            }
         }
         if ui.ctx().input(|i| !i.raw.hovered_files.is_empty()) && self.draft.is_none() {
             p.rect_filled(body, 14, c.card.gamma_multiply(0.95));

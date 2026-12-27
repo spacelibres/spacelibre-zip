@@ -1,6 +1,6 @@
 [package]
 name = "spacelibre-zip"
-version = "0.1.57"
+version = "0.1.58"
 default-run = "spacelibre-zip"
 edition = "2024"
 license = "MIT"
@@ -69,6 +69,25 @@ format198x-amstrad-cpc-dsk = "=0.1.6"
 
 [profile.release]
 strip = true
+
+# Keep speed-oriented optimization for archive engines.
+[profile.release.package.egui]
+opt-level = "s"
+[profile.release.package.epaint]
+opt-level = "s"
+[profile.release.package.eframe]
+opt-level = "s"
+[profile.release.package.resvg]
+opt-level = "s"
+[profile.release.package.usvg]
+opt-level = "s"
+
+# Production binaries: optimize across crate boundaries without turning
+# off unwinding or reducing optimization of the compression algorithms.
+[profile.compact]
+inherits = "release"
+lto = "thin"
+codegen-units = 1
 
 [features]
 preview = ["eframe/__screenshot"]

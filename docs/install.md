@@ -1,4 +1,4 @@
-# 快捷安装与自动更新
+# 快捷安装与增量升级
 
 桌面应用和安装器从 0.1.57 起支持官网的 32 种语言。首次启动自动匹配系统首选语言，找不到支持的语言时使用英语。升级保留原有选择。点击右上角当前语言，在可滚动的列表中选择语言，立即生效。安装版会同步刷新右键压缩命令。文件选择器、系统按钮和底层错误详情可能使用系统语言或英语。阿拉伯语、波斯语、希伯来语和乌尔都语的首页按从右向左方向排列，文件表格与技术参数保持原顺序。
 
@@ -14,9 +14,11 @@
 
 ## 更新行为
 
-安装版启动时和运行期间每六小时在后台检查官网同步的正式版。点击窗口右下角版本号可切换自动更新。应用退出期间不检查，未安装系统服务、开机启动项或计划任务。便携版不自动更新，不注册右键菜单。旧版便携用户需先运行一次新版 Setup。
+从 0.1.58 起，安装版在启动和每隔六小时检查一次签名版本信息，不后台下载升级包。没有升级提示时，点击右下角版本号可开关自动检查。发现新版本时出现带有脉动圆点的「点击升级」按钮。点击一次后开始下载，完成后等待空闲再自动重启。便携版保持免安装，不自动更新或注册右键菜单。0.1.57 及更早版本仍使用旧更新器，第一次升级到新机制需要完整便携包。
 
-更新器经 HTTPS 读取签名清单，只下载版本更高、平台匹配的便携 ZIP。官网网络异常时改从固定的 GitHub 仓库获取。两条路径都要求内置 Ed25519 公钥验证清单签名，再核对文件 SHA-256、包内 VERSION 和必要文件。验证失败停止切换。签名不能替代 Windows 代码签名或 Apple 公证。安装目录按版本并存。压缩、解压、草稿和密码窗口等结束后再切换，启动新版并关闭旧窗口。普通归档会尝试重新打开，密码不会传给新进程。若下载或校验失败，当前程序继续运行。若系统无法创建新进程，会尝试恢复旧版入口。应用启动后的崩溃不属于该回退范围。
+客户端读取便携 ZIP 首项 `update.map`。发布工具和客户端使用相同的 Rust 内容分块算法，把本机已安装文件的 DEFLATE 块按 SHA-256 匹配。通过 HTTPS Range 请求获取缺失的区间、ZIP 文件头和目录。下载量取决于实际变化，工具链变化或可复用内容过少时可能接近全包。不会下载 Setup，也不在不支持 Range 的情况下静默改用全量。更新时在内存重建 ZIP，并对照签名清单校验，未经验证的索引不能决定本地路径或下载地址。新版本目录中内容完全一致的文件在文件系统允许时使用硬链接，无法复用时重新写入。
+
+优先使用官网，传输失败后尝试固定 GitHub 仓库中同一版本、同一摘要的资源。两条路径都要求内置 Ed25519 公钥验证清单签名，再核对文件 SHA-256、包内 VERSION 和必要文件。验证失败停止切换。签名不能替代 Windows 代码签名或 Apple 公证。安装目录按版本并存。压缩、解压、草稿和密码窗口等结束后再切换，启动新版并关闭旧窗口。普通归档会尝试重新打开，密码不会传给新进程。若下载或校验失败，当前程序继续运行。若系统无法创建新进程，会尝试恢复旧版入口。应用启动后的崩溃不属于该回退范围。
 
 桌面更新不会修改已注册的外部 MCP 服务、工作目录和权限。安装包附带对应版本的 MCP 和 Skill，注册方式见 [MCP 文档](mcp.md)。
 
@@ -31,6 +33,6 @@
 
 ## Verification
 
-The release tool builds each offline installer from the matching verified portable ZIP. Windows and Linux use an executable with an appended payload, SHA-256, length and trailer. macOS keeps the signed universal executable intact and stores the payload in the bundle resources. The desktop reader stages a fixed file list in a fresh directory and checks the VERSION marker before activation.
+The release tool validates a separate Rust bootstrap executable built after platform signing. It pins the desktop and MCP SHA-256 values and contains a single copy of the portable ZIP. Windows and Linux use an executable with an appended payload, SHA-256, length and trailer. macOS keeps the signed universal executable intact and stores the payload in the bundle resources. The desktop reader stages a fixed file list in a fresh directory and checks the VERSION marker before activation.
 
 Run `cargo test --release --locked --bin spacelibre-zip delivery` for local checks. The ignored `download_from_website` and `download_current_release` checks download a public archive into a temporary directory. For `offline_installer`, set SETUP_PACKAGE to the matching .exe, .run or extracted macOS Resources/package.bin and SETUP_PORTABLE to the corresponding portable ZIP. Run `cargo test --release --locked --bin spacelibre-zip offline_installer -- --ignored`. These checks do not register the application on the host.

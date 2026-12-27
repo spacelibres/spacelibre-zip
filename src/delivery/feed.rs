@@ -58,13 +58,11 @@ impl Asset {
             .ok_or_else(invalid)
     }
 }
-fn get(url: &str, limit: u64, accept: &str) -> io::Result<Vec<u8>> {
-    #[cfg(test)]
-    eprintln!("Requesting {url}");
+fn agent() -> ureq::Agent {
     let tls = ureq::tls::TlsConfig::builder()
         .unversioned_rustls_crypto_provider(std::sync::Arc::new(rustls_rustcrypto::provider()))
         .build();
-    let agent: ureq::Agent = ureq::Agent::config_builder()
+    ureq::Agent::config_builder()
         .https_only(true)
         .max_redirects(4)
         .tls_config(tls)
@@ -73,8 +71,10 @@ fn get(url: &str, limit: u64, accept: &str) -> io::Result<Vec<u8>> {
         .timeout_recv_response(Some(Duration::from_secs(25)))
         .timeout_global(Some(Duration::from_secs(1800)))
         .build()
-        .into();
-    let mut response = agent
+        .into()
+}
+fn get(url: &str, limit: u64, accept: &str) -> io::Result<Vec<u8>> {
+    let mut response = agent()
         .get(url)
         .header("Accept", accept)
         .call()
@@ -90,7 +90,7 @@ fn get(url: &str, limit: u64, accept: &str) -> io::Result<Vec<u8>> {
         .map_err(io::Error::other)
 }
 const MIRROR: &str = "https://zip.spacelibre.cn/releases";
-fn mirror(current: &str) -> io::Result<Option<Package>> {
+fn mirror(current: &str) -> io::Result<Option<Offer>> {
     let sums = get(
         &format!("{MIRROR}/latest/SHA256SUMS.txt"),
         8192,
@@ -107,12 +107,11 @@ fn mirror(current: &str) -> io::Result<Option<Package>> {
     }
     let name = format!("spacelibre-zip-{PLATFORM}-{}.zip", index.version);
     let digest = index.files.get(&name).ok_or_else(invalid)?;
-    let bytes = get(
-        &format!("{MIRROR}/v{}/{name}", index.version),
-        LIMIT,
-        "application/octet-stream",
-    )?;
-    Package::verified(&index.version, bytes, digest).map(Some)
+    Ok(Some(Offer {
+        version: index.version,
+        sha: digest.clone(),
+        asset: None,
+    }))
 }
 fn prefer_mirror<T>(
     primary: io::Result<T>,
@@ -123,10 +122,10 @@ fn prefer_mirror<T>(
         other => other,
     }
 }
-fn fetch(current: &str) -> io::Result<Option<Package>> {
+pub(super) fn fetch(current: &str) -> io::Result<Option<Offer>> {
     prefer_mirror(mirror(current), || github(current))
 }
-fn github(current: &str) -> io::Result<Option<Package>> {
+fn github(current: &str) -> io::Result<Option<Offer>> {
     let metadata = get(
         &format!("{API}/latest"),
         2 << 20,
@@ -157,28 +156,118 @@ fn github(current: &str) -> io::Result<Option<Package>> {
     {
         return Err(invalid());
     }
-    let bytes = get(
-        &format!("{API}/assets/{}", asset.id),
-        asset.size,
-        "application/octet-stream",
-    )?;
-    if bytes.len() as u64 != asset.size {
-        return Err(invalid());
-    }
-    Package::verified(version, bytes, asset.sha()?).map(Some)
+    Ok(Some(Offer {
+        version: version.into(),
+        sha: asset.sha()?.into(),
+        asset: Some((asset.id, asset.size)),
+    }))
 }
-pub(super) fn update() -> io::Result<Option<Ready>> {
-    // The portable Linux/Windows builds target x86_64 only.
-    if !cfg!(any(target_arch = "x86_64", target_os = "macos")) {
-        return Ok(None);
+#[derive(Clone, Debug)]
+pub(super) struct Offer {
+    pub version: String,
+    sha: String,
+    asset: Option<(u64, u64)>,
+}
+impl Offer {
+    #[cfg(feature = "preview")]
+    pub(super) fn preview() -> Self {
+        Self {
+            version: VERSION.into(),
+            sha: String::new(),
+            asset: None,
+        }
     }
-    fetch(VERSION)?
-        .map(|package| package.stage(&root()?))
-        .transpose()
+    fn transfer(&self, dir: &Path) -> io::Result<Package> {
+        let v = &self.version;
+        let url = match self.asset {
+            Some((id, _)) => format!("{API}/assets/{id}"),
+            None => format!("{MIRROR}/v{v}/spacelibre-zip-{PLATFORM}-{v}.zip"),
+        };
+        let client = agent();
+        let mut transferred = 0;
+        let result = delta::rebuild(dir, v, &self.sha, |range| {
+            let part = format!("{}-{}", range.start, range.end - 1);
+            let mut response = client
+                .get(&url)
+                .header("Accept", "application/octet-stream")
+                .header("Accept-Encoding", "identity")
+                .header("Range", format!("bytes={part}"))
+                .call()
+                .map_err(io::Error::other)?;
+            // Never silently replace a range request by a full download.
+            if response.status() != 206 {
+                return Err(invalid());
+            }
+            let total = response
+                .headers()
+                .get("Content-Range")
+                .and_then(|h| h.to_str().ok())
+                .and_then(|s| s.strip_prefix(&format!("bytes {part}/")))
+                .and_then(|s| s.parse::<usize>().ok())
+                .ok_or_else(invalid)?;
+            if range.end > total
+                || total > LIMIT as usize
+                || self.asset.is_some_and(|(_, n)| n != total as u64)
+            {
+                return Err(invalid());
+            }
+            let bytes = response
+                .body_mut()
+                .with_config()
+                .limit(range.len() as u64 + 1)
+                .read_to_vec()
+                .map_err(io::Error::other)?;
+            transferred += bytes.len();
+            Ok((total, bytes))
+        })?;
+        #[cfg(test)]
+        eprintln!(
+            "transferred {transferred} of {} ZIP bytes",
+            result.bytes.len()
+        );
+        debug_assert_eq!(result.bytes.len().max(transferred), result.bytes.len());
+        Ok(result)
+    }
+    pub(super) fn download(self) -> io::Result<Ready> {
+        let base = root()?;
+        let dir = base.join(format!("v{VERSION}")).join(BIN_DIR);
+        let package = if self.asset.is_none() {
+            prefer_mirror(self.transfer(&dir), || {
+                let other = github(VERSION)?.ok_or_else(invalid)?;
+                if self.sha != other.sha || self.version != other.version {
+                    return Err(invalid());
+                }
+                other.transfer(&dir)
+            })?
+        } else {
+            self.transfer(&dir)?
+        };
+        package.stage(&base)
+    }
 }
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn checks_never_start_a_transfer() {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let mut updater = Updater {
+            pending: Some(rx),
+            ..Updater::empty()
+        };
+        tx.send(Ok(Event::Checked(Some(Offer {
+            version: "1.2.3".into(),
+            sha: String::new(),
+            asset: None,
+        }))))
+        .unwrap();
+        let ctx = eframe::egui::Context::default();
+        for idle in [true, false, true] {
+            assert!(!updater.poll(&ctx, idle, Lang::En, None).unwrap());
+            assert_eq!(updater.version(), Some("1.2.3"));
+            assert!(!updater.downloading() && !updater.waiting() && updater.pending.is_none());
+        }
+    }
     #[test]
     fn mirror_first_and_no_retry_on_failed_integrity() {
         assert_eq!(
@@ -223,7 +312,14 @@ mod tests {
     fn download_from_website() {
         let p = mirror("0.0.0").unwrap().unwrap();
         let d = tempfile::tempdir().unwrap();
-        assert!(p.stage(d.path()).unwrap().exe.is_file());
+        assert!(
+            p.transfer(d.path())
+                .unwrap()
+                .stage(d.path())
+                .unwrap()
+                .exe
+                .is_file()
+        );
     }
     #[test]
     #[ignore = "live signed public release download"]
@@ -232,7 +328,10 @@ mod tests {
         let p = fetch(&current).unwrap().unwrap();
         assert!(version(&p.version).unwrap() > version(&current).unwrap());
         let d = tempfile::tempdir().unwrap();
-        let ready = p.stage(d.path()).unwrap();
+        let local = std::env::var_os("ZIP_BASE_DIR")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| d.path().to_path_buf());
+        let ready = p.transfer(&local).unwrap().stage(d.path()).unwrap();
         assert!(ready.exe.is_file());
         println!(
             "Verified and staged {} from the public release",

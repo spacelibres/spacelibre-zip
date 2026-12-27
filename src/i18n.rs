@@ -53,6 +53,7 @@ languages! { key;
 macro_rules! strings {
     ($($key:ident: $cn:literal,$tw:literal,$en:literal,$ja:literal;)*) => {
         #[derive(Debug,Clone,Copy)]
+        #[allow(dead_code, reason="installer and desktop use different keys in the same catalog")]
         pub enum Key { $($key,)* }
         #[cfg(test)]
         impl Key { pub const ALL: &[Key] = &[$(Self::$key,)*]; }
@@ -65,12 +66,15 @@ macro_rules! strings {
     };
 }
 strings! {
-    Install:"安装 SpaceLibre ZIP 到当前用户，并添加右键压缩。安装后自动启动，空闲时自动更新并重启。点击版本号可关闭更新。","為目前使用者安裝 SpaceLibre ZIP 並加入右鍵壓縮。安裝後自動啟動，閒置時自動更新並重新啟動。點選版本號可關閉更新。","Install SpaceLibre ZIP for this user with right-click compression? It opens after installation and automatically restarts after updates when idle. Click the version to disable updates.","このユーザーに SpaceLibre ZIP をインストールし、右クリック圧縮を追加しますか？ インストール後に起動し、待機中に自動更新して再起動します。バージョン番号をクリックすると更新を無効にできます。";
+    Install:"安装 SpaceLibre ZIP 并添加右键压缩？安装后自动打开。发现新版时，点击右下角的升级提示即可更新，空闲时自动重启。","安裝 SpaceLibre ZIP 並加入右鍵壓縮？安裝後自動開啟。點選右下角的升級提示即可更新，閒置時自動重新啟動。","Install SpaceLibre ZIP with right-click compression? It opens after installation. Click the bottom-right update prompt to upgrade and restart when idle.","SpaceLibre ZIP と右クリック圧縮をインストールしますか？完了後に起動します。右下の更新通知をクリックすると更新され、待機時に再起動します。";
     QuickZip:"压缩到 ZIP · SpaceLibre","壓縮至 ZIP · SpaceLibre","Compress to ZIP · SpaceLibre","ZIP に圧縮 · SpaceLibre";
     InstallFailed:"安装失败","安裝失敗","Installation failed","インストールに失敗しました";
     UpdateFailed:"更新失败，保留原版本","更新失敗，保留原版本","Update failed. Version kept.","更新失敗。現行版を保持";
-    UpdatesOn:"自动更新已开启，点击关闭","自動更新已開啟，點選關閉","Auto-update on. Click to disable.","自動更新オン。クリックで無効化";
-    UpdatesOff:"自动更新已关闭，点击开启","自動更新已關閉，點選開啟","Auto-update off. Click to enable.","自動更新オフ。クリックで有効化";
+    UpdatesOn:"已自动检查更新，点击关闭检查","自動檢查更新已開啟，點選關閉","Update checks on. Click to disable.","更新確認中。クリックで無効化";
+    UpdatesOff:"点击开启自动检查更新","點選開啟自動檢查更新","Click to enable update checks.","クリックで更新確認を有効化";
+    Upgrade:"点击升级","點選升級","Click to upgrade","クリックして更新";
+    Updating:"正在更新","正在更新","Updating","更新中";
+    Waiting:"等待空闲后重启","等待閒置後重新啟動","Restarting when idle","待機時に再起動";
     Language:"简体中文","繁體中文","English","日本語";
     Theme:"主题","主題","Theme","テーマ";
     Home:"主页","首頁","Home","ホーム";

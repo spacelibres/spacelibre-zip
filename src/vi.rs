@@ -294,10 +294,7 @@ fn add_fallbacks(fonts: &mut FontDefinitions, families: &[FontFamily]) {
             "NotoSansThai-Regular.ttf",
             include_bytes!("../assets/fonts/NotoSansThai-Regular.ttf"),
         ),
-        (
-            "NotoSansCJKsc-Regular.otf",
-            include_bytes!("../assets/fonts/NotoSansCJKsc-Regular.otf"),
-        ),
+        ("CJK-UI.otf", include_bytes!("../assets/fonts/CJK-UI.otf")),
     ];
     for &(name, bytes) in faces {
         fonts

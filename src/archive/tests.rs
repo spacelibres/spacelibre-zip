@@ -224,7 +224,7 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 89);
+    assert_eq!(count, 90);
     assert_eq!(FORMATS.len(), 99);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
@@ -249,6 +249,27 @@ fn unarc_fixtures() -> PathBuf {
         .expect(
             "set UNARC_FIXTURES to unarc-rs 0.8.1 tests directory when using a vendored registry",
         )
+}
+
+#[test]
+fn hyp_invalid_checksum() -> Result<()> {
+    let path = unarc_fixtures().join("hyp/invalid.hyp");
+    let p = Progress::default();
+    let cat = inspect(&path, "", &p)?;
+    let parent = tempfile::tempdir()?;
+    assert!(
+        unpack(
+            &path,
+            &cat,
+            "",
+            &Default::default(),
+            Some(parent.path()),
+            &p
+        )
+        .is_err()
+    );
+    assert_eq!(fs::read_dir(parent.path())?.count(), 0);
+    Ok(())
 }
 
 #[test]
@@ -304,6 +325,7 @@ fn external_archives() {
         "ha/copy.ha",
         "ha/hsc.ha",
         "hyp/license.hyp",
+        "hyp/stored.hyp",
         "ice/license_lha.ice",
         "jar/license_m1.j",
         "lynx/bare.lnx",
@@ -363,7 +385,13 @@ fn external_archives() {
             for e in cat.entries.iter().filter(|e| !e.dir) {
                 assert_eq!(fs::metadata(dest.join(&e.name))?.len(), e.size);
             }
-            if file.starts_with("uc2/") || file.starts_with("sqz/") {
+            if file == "hyp/stored.hyp" {
+                assert_eq!(cat.entries.len(), 3);
+                assert_eq!(fs::read(dest.join("A"))?, b"a\r\n");
+                assert_eq!(fs::read(dest.join("B"))?, b"aaaaaaaaaaaa\r\n");
+                assert_eq!(fs::read(dest.join("C"))?, b"aa\r\n");
+            }
+            if file.starts_with("uc2/") || file.starts_with("sqz/") || file == "hyp/license.hyp" {
                 assert_eq!(
                     fs::read(dest.join("LICENSE"))?,
                     fs::read(fixtures.parent().unwrap().join("LICENSE"))?

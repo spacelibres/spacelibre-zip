@@ -286,6 +286,9 @@ impl Draft {
         if fmt.kind == Kind::Sqz {
             ui.label(t(SqzHint));
         }
+        if fmt.kind == Kind::Hyp {
+            ui.label(t(HypHint));
+        }
         if matches!(fmt.kind, Kind::Arc | Kind::Zoo | Kind::Sq) {
             ui.label(t(DosName));
         }

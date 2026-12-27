@@ -141,6 +141,7 @@ pub(super) fn visit(
         Kind::DosJar => dos_jar::visit(file, p, mode)?,
         Kind::Uc2 => uc2::visit(file, p, mode)?,
         Kind::Sqz => sqz::visit(file, p, mode)?,
+        Kind::Hyp => hyp::visit(file, p, mode)?,
         Kind::Zpaq => zpaq::visit(file, p, mode, snapshot)?,
         Kind::Rpm => {
             let mut file = file;

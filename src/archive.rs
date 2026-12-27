@@ -12,6 +12,7 @@ mod extended;
 mod floppy;
 mod formats;
 mod ha;
+mod hyp;
 mod images;
 mod lzx;
 mod macbinary;
@@ -63,6 +64,7 @@ pub enum Error {
     Uc2Name(String),
     SqName(String),
     SqzName(String),
+    HypName(String),
     PrgName(String),
     D64Name(String),
     AtrName(String),

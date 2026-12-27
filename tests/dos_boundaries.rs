@@ -2,11 +2,16 @@ use spacelibre_zip::archive::{Progress, create, inspect, unpack};
 use std::{fs, process::Command};
 use unarc_rs::sqz::sqz_archive::SqzArchive;
 // Alternate incompressible regions with repeatable patterns around LZ,
-// token-count and window boundaries. Both independent readers must recover
+// token-count and window boundaries. Independent readers must recover
 // all 116 files, including four empty files.
 #[test]
 fn sqz_sizes() {
     check_sizes("sqz");
+}
+
+#[test]
+fn hyp_sizes() {
+    check_sizes("hyp");
 }
 
 #[test]
@@ -75,6 +80,20 @@ fn check_sizes(suffix: &str) {
         }
         assert_eq!(count, sources.len());
         assert!(compressed > 0 && compressed < count);
+    } else if suffix == "hyp" {
+        use unarc_rs::hyp::{header::CompressionMethod, hyp_archive::HypArchive};
+        let mut reader = HypArchive::new(fs::File::open(&output).unwrap()).unwrap();
+        let mut names = std::collections::HashSet::new();
+        let mut hp = 0;
+        while let Some(e) = reader.get_next_entry().unwrap() {
+            assert!(names.insert(e.name.clone()));
+            assert!(reader.read(&e).unwrap() == fs::read(root.join(&e.name)).unwrap());
+            if e.compression_method == CompressionMethod::Compressed {
+                hp += 1;
+            }
+        }
+        assert_eq!(names.len(), sources.len());
+        assert!(hp > 0 && hp < names.len());
     } else {
         let ext = tempfile::tempdir().unwrap();
         fs::copy(&output, ext.path().join(&name)).unwrap();

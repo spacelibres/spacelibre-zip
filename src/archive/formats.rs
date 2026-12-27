@@ -36,6 +36,7 @@ pub enum Kind {
     DosJar,
     Uc2,
     Sqz,
+    Hyp,
     Fat,
     Msa,
     Imd,
@@ -94,6 +95,7 @@ impl Format {
                 | Kind::Atr
                 | Kind::Uc2
                 | Kind::Sqz
+                | Kind::Hyp
         )
     }
     pub fn password(self) -> bool {
@@ -168,7 +170,7 @@ formats! {
     Uc2 "uc2" "UC2",
     Sq "sq" "SQ",
     Sqz "sqz" "SQZ",
-    Legacy "hyp" "HYP",
+    Hyp "hyp" "HYP",
     Legacy "ice" "ICE",
     Legacy "pi9" "Pack-Ice",
     D64 "d64" "D64",
@@ -393,6 +395,8 @@ pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<For
         (b"LZX", "lzx"),
         (b"UC2\x1a", "uc2"),
         (b"HLSQZ1", "sqz"),
+        (b"\x1aHP", "hyp"),
+        (b"\x1aST", "hyp"),
         (b"C64S tape image file", "t64"),
         (b"C64 tape image file", "t64"),
         (b"\x96\x02", "atr"),

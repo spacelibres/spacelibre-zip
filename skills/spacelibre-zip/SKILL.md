@@ -17,6 +17,8 @@ Use the user's language. Discover the five archive tools on the configured local
 
 ## Format limits
 
+For Hyper (.hyp), query `archive_formats` with `{"suffix":"hyp"}`. Version byte 0x25 is tested for ST and HP. Use flat ASCII 8.3 files without level or encryption. Members above 16 MiB are stored. The archive limit is 256 MiB. The checksum covers each packed payload only. It cannot identify a missing whole final member.
+
 For SQZ (HLSQZ 1), query `archive_formats` with `{"suffix":"sqz"}`. Write flat ASCII 8.3 files without level or encryption. Method 1 is selected only if it saves space on members up to 16 MiB. Larger files are stored. Methods 2–4 are read-only. Archive limit is 256 MiB.
 
 For UC2, query `archive_formats` with `{"suffix":"uc2"}`. Create flat uppercase ASCII 8.3 files only, up to 64 MiB each and 256 MiB per archive. Avoid names starting with -, ~ or U$~. Use Ultra method 3 by omitting level. Numbered slices work. Native volumes, long-name tags, revisions, Turbo and damage protection are unsupported.

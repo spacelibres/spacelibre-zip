@@ -55,6 +55,14 @@
 
 运行 `cargo test --release --locked --test t64` 使用 unarc-rs 0.8.1 提取并核对每个字节。运行 `cargo test --release --locked --lib external_archives` 交叉比对该依赖的 `test.t64` 和 `c3c6.t64`，两者数据排列顺序不同。Linux 通过 `cargo test --release --locked --test interoperability t64_programs -- --ignored` 调用 [cbmconvert](https://manpages.debian.org/testing/cbmconvert/cbmconvert.1.en.html) 的 `-N -t` 模式核对 PRG。
 
+### Hyper
+
+[HYP 容器](../src/archive/hyp.rs)及 [HP 编解码器](../src/archive/hyp/codec.rs)按[格式笔记](https://github.com/mkrueger/unarc-rs/blob/51c06b434995940b64b1b5e2f6b97d5f1b19680d/doc/hyper.md)和外部样本实现。版本字节 0x25 已验证。每条记录带有压缩后数据的加法循环移位校验，没有文件名或全归档校验。恰好删除末条完整记录时无法发现。归档和单个展开文件上限各为 256 MiB。
+
+- 创建单层 ASCII 8.3 文件。HP 使用自适应 Huffman 树和短语对引用。每块至多写 7,935 个短语，在满表前开始新块。文件超过 16 MiB、过小或压缩未节省空间时按 ST 存储。读取器用已展开的区间处理自引用与满表保留，检查块长度、回指、终止码和填充位。
+- 运行 `cargo test --release --locked --lib external_archives` 和 `cargo test --release --locked --lib hyp`，检查 [license、stored、invalid 三份外部样本](https://github.com/mkrueger/unarc-rs/tree/51c06b434995940b64b1b5e2f6b97d5f1b19680d/tests/hyp)、满表保留、截断和输出限制。其中 stored.hyp 同时含 ST 与 HP。
+- 运行 `cargo test --release --locked --test hyp --test dos_boundaries`，用 unarc-rs 0.8.1 的 HypArchive 独立解码 116 个文件并对比原文。另测选择提取、错误校验、路径、取消与数字分片。待补原始 HYPER.EXE 提取测试和其他版本的真实样本。
+
 ### SQZ
 
 [HLSQZ 1 容器](../src/archive/sqz.rs)使用小端 DOS 时间格式。[方法 1 编码器](../src/archive/sqz/method.rs)使用 32 KiB 窗口，最多 16,383 个符号一块，编码 3–130 字节匹配。写入单层 ASCII 8.3 文件。65 字节至 16 MiB 的文件仅在压缩后更小时使用方法 1，其余原样存储。大文件流式写入。归档和展开的单文件各限 256 MiB。

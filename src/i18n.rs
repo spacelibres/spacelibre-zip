@@ -21,6 +21,12 @@ macro_rules! strings {
     };
 }
 strings! {
+    Install:"安装 SpaceLibre ZIP 到当前用户，并添加右键压缩。安装后自动启动，空闲时自动更新并重启。点击版本号可关闭更新。","為目前使用者安裝 SpaceLibre ZIP 並加入右鍵壓縮。安裝後自動啟動，閒置時自動更新並重新啟動。點選版本號可關閉更新。","Install SpaceLibre ZIP for this user with right-click compression? It opens after installation and automatically restarts after updates when idle. Click the version to disable updates.","このユーザーに SpaceLibre ZIP をインストールし、右クリック圧縮を追加しますか？ インストール後に起動し、待機中に自動更新して再起動します。バージョン番号をクリックすると更新を無効にできます。";
+    QuickZip:"压缩到 ZIP · SpaceLibre","壓縮至 ZIP · SpaceLibre","Compress to ZIP · SpaceLibre","ZIP に圧縮 · SpaceLibre";
+    InstallFailed:"安装失败","安裝失敗","Installation failed","インストールに失敗しました";
+    UpdateFailed:"更新失败，保留原版本","更新失敗，保留原版本","Update failed. Version kept.","更新失敗。現行版を保持";
+    UpdatesOn:"自动更新已开启，点击关闭","自動更新已開啟，點選關閉","Auto-update on. Click to disable.","自動更新オン。クリックで無効化";
+    UpdatesOff:"自动更新已关闭，点击开启","自動更新已關閉，點選開啟","Auto-update off. Click to enable.","自動更新オフ。クリックで有効化";
     Language:"简体中文","繁體中文","English","日本語";
     Theme:"主题","主題","Theme","テーマ";
     Home:"主页","首頁","Home","ホーム";

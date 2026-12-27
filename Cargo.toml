@@ -1,6 +1,6 @@
 [package]
 name = "spacelibre-zip"
-version = "0.1.53"
+version = "0.1.54"
 default-run = "spacelibre-zip"
 edition = "2024"
 license = "MIT"
@@ -8,6 +8,8 @@ repository = "https://github.com/spacelibres/spacelibre-zip"
 description = "A multilingual native desktop archive manager"
 
 [dependencies]
+ureq = { version = "3.6.1", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+rustls-rustcrypto = "=0.1.0-pre.0"
 rpm = { version = "=0.30.2", default-features = false, features = ["payload", "gzip-compression"] }
 amiga-lzx = "=0.1.5"
 fatfs = { version = "=0.3.6", default-features = false, features = ["std", "alloc"] }
@@ -74,6 +76,8 @@ preview = ["eframe/__screenshot"]
 rustix = { version = "1.1.7", features = ["fs"] }
 
 [target.'cfg(windows)'.dependencies]
+windows-registry = "0.101"
+windows = { version = "0.62", features = ["Win32_UI_Shell","Win32_System_Com","Win32_Storage_FileSystem","Win32_UI_WindowsAndMessaging"] }
 windows-sys = { version = "0.61.2", features = ["Win32_Storage_FileSystem"] }
 
 [target.'cfg(windows)'.build-dependencies]

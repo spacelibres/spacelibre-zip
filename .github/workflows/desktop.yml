@@ -50,6 +50,9 @@ jobs:
           cargo +stable test --locked --release --test pna -- --ignored
       - name: Build
         run: cargo +stable build --locked --release
+      - name: Validate macOS installer and Finder service property lists
+        if: runner.os == 'macOS'
+        run: plutil -lint src/delivery/Info.plist src/delivery/Service.plist src/delivery/document.wflow
       - name: Build and verify universal macOS binaries
         if: runner.os == 'macOS'
         shell: bash
@@ -77,7 +80,7 @@ jobs:
           cp "${CARGO_HOME:-$HOME/.cargo}"/registry/cache/*/ms-compress-0.2.1.crate target/release/
           mkdir -p target/release/skills target/release/docs
           cp -R skills/spacelibre-zip target/release/skills/
-          cp docs/mcp.md docs/README.md docs/formats.tsv target/release/docs/
+          cp docs/install.md docs/mcp.md docs/README.md docs/formats.tsv target/release/docs/
           cp README.md target/release/
       - uses: actions/upload-artifact@v6
         with:

@@ -40,6 +40,7 @@
 | 0.1.51 MacBinary III、BinHex 4.0 | [双分支写入、分卷、选择提取和独立验证](../tests/apple.rs) | 资源分支长度为零时无法表达存在性，显式输入空资源文件会被拒绝 |
 | 0.1.52 Compact Pro | [单卷 RLE 读写、LZH 读取、分支 CRC 和独立读取](../tests/cpt.rs) | LZH 编码、原生分卷、加密待补 |
 | 0.1.53 Compact Pro | [多层目录、空目录、资源分支配对和互读](../tests/cpt.rs) | 配对要求两个非空分支。未验证原版应用和仅含资源分支的创建 |
+| 0.1.54 桌面分发 | [安装、更新和快捷压缩](install.md) | 未增加格式数。[经典 StuffIt 外部样本](https://sembiance.com/fileFormatSamples/archive/sit/) 初筛 17 份，7 份完整校验通过，4 份目录记录长度非零、5 份外层资源分支、1 份非法路径被拒。下一步先核对 LOOPDELO.SIT 和 blackfor.sit 的目录区间与 CRC。保留路径检查 |
 
 ## Windows 稳定性跟踪
 

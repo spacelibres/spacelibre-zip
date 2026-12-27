@@ -1,6 +1,7 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod browser;
+mod delivery;
 mod dialogs;
 mod i18n;
 mod ui;
@@ -24,6 +25,7 @@ use vi::{Art, Palette};
 #[derive(Default, Serialize, Deserialize)]
 #[serde(default)]
 struct Settings {
+    disable_updates: bool,
     lang: Lang,
     theme: usize,
     recent: Vec<PathBuf>,
@@ -117,6 +119,7 @@ struct Job {
     retry: Option<PathBuf>,
 }
 struct App {
+    updater: Option<delivery::Updater>,
     settings: Settings,
     show_formats: bool,
     format_query: String,
@@ -155,6 +158,7 @@ impl App {
         let c = colors[settings.theme];
         c.style(ctx);
         let mut app = Self {
+            updater: delivery::Updater::new(),
             show_formats: false,
             format_query: String::new(),
             settings,
@@ -169,11 +173,27 @@ impl App {
             error: None,
             output: None,
         };
-        let paths: Vec<_> = std::env::args_os()
-            .skip(1)
-            .map(PathBuf::from)
-            .filter(|p| p.exists())
-            .collect();
+        let mut args = std::env::args_os().skip(1).peekable();
+        let explicit = args.peek().is_some_and(|x| x == "--quick-zip");
+        if explicit {
+            args.next();
+        }
+        let paths: Vec<_> = args.map(PathBuf::from).collect();
+        if explicit || delivery::nautilus() {
+            match delivery::quick_destination(&paths) {
+                Ok(path) => app.start(Action::Create(
+                    Draft {
+                        level: 2,
+                        paths,
+                        ..Default::default()
+                    },
+                    path,
+                )),
+                Err(err) => app.error = Some(err),
+            }
+            return app;
+        }
+        let paths: Vec<_> = paths.into_iter().filter(|p| p.exists()).collect();
         #[cfg(feature = "preview")]
         if config().is_none() && paths.len() == 1 && archive::supported(&paths[0]) {
             let p = paths[0].clone();
@@ -444,6 +464,30 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         self.poll(&ctx);
+        if !self.settings.disable_updates
+            && let Some(service) = &mut self.updater
+        {
+            let idle = self.job.is_none()
+                && self.draft.is_none()
+                && self.ask.is_none()
+                && self.error.is_none()
+                && !self.show_formats
+                && !ctx.input(|i| i.viewport().close_requested());
+            let reopen = self
+                .view
+                .as_ref()
+                .filter(|v| !v.protected)
+                .map(|v| v.path.as_path());
+            match service.poll(&ctx, idle, self.settings.lang, reopen) {
+                Ok(true) => {
+                    self.settings.save();
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                    return;
+                }
+                Err(_) => self.notice = Some(Key::UpdateFailed),
+                _ => {}
+            }
+        }
         if !self.show_formats && self.job.is_none() && self.ask.is_none() && self.error.is_none() {
             self.drop_paths(ctx.input(|i| {
                 i.raw
@@ -470,6 +514,18 @@ impl eframe::App for App {
 }
 fn main() -> eframe::Result {
     let settings = Settings::load();
+    match delivery::install(settings.lang) {
+        Ok(true) => return Ok(()),
+        Ok(false) => {}
+        Err(e) => {
+            rfd::MessageDialog::new()
+                .set_title("SpaceLibre ZIP")
+                .set_description(format!("{}\n{e}", settings.lang.t(Key::InstallFailed)))
+                .set_level(rfd::MessageLevel::Error)
+                .show();
+            return Ok(());
+        }
+    }
     let icon = vi::themes()[settings.theme].icon();
     let size = [1060., 706.];
     #[cfg(feature = "preview")]

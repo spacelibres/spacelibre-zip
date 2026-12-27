@@ -4,6 +4,8 @@
 
 ## 接入
 
+[快捷安装版](install.md) 也包含 MCP 和 Skill。桌面自动更新不会重新注册或重启独立的 MCP 进程。使用独立服务时，请保留所注册的程序路径。
+
 从 [GitHub Releases](https://github.com/spacelibres/spacelibre-zip/releases/latest) 下载并解压对应平台的便携包，或用 `cargo build --release --locked --bin spacelibre-zip-mcp` 构建。Linux 和 macOS 解压后若缺少执行位，可对该二进制执行 `chmod +x`。为服务准备一个已存在的专用目录。按 [Codex 的 MCP 接入方式](https://developers.openai.com/codex/mcp/) 注册，下面为示例绝对路径。
 
 ```powershell

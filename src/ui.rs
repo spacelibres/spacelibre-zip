@@ -267,13 +267,36 @@ impl App {
                 }
             }
         }
-        p.text(
+        let version_rect = p.text(
             pos2(right, y),
             Align2::RIGHT_CENTER,
             concat!("v", env!("CARGO_PKG_VERSION")),
             FontId::monospace(14.),
             c.muted,
         );
+        if self.updater.is_some()
+            && ui
+                .interact(
+                    version_rect.expand(4.),
+                    ui.scope_id().with("auto-update"),
+                    Sense::click(),
+                )
+                .on_hover_cursor(CursorIcon::PointingHand)
+                .on_hover_text(self.t(if self.settings.disable_updates {
+                    UpdatesOff
+                } else {
+                    UpdatesOn
+                }))
+                .clicked()
+        {
+            self.settings.disable_updates = !self.settings.disable_updates;
+            self.settings.save();
+            self.notice = Some(if self.settings.disable_updates {
+                UpdatesOff
+            } else {
+                UpdatesOn
+            });
+        }
         if ui.ctx().input(|i| !i.raw.hovered_files.is_empty()) && self.draft.is_none() {
             p.rect_filled(body, 14, c.card.gamma_multiply(0.95));
             p.rect_stroke(body, 14, Stroke::new(2., c.main), StrokeKind::Inside);

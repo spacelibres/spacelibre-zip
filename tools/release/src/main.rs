@@ -9,6 +9,7 @@ use std::{
     process::Command,
 };
 use zip::ZipArchive;
+mod setup;
 
 const REPO: &str = "spacelibres/spacelibre-zip";
 const PLATFORMS: [(&str, &str, &str); 3] = [
@@ -74,6 +75,7 @@ fn validate_archive(bytes: &[u8], sha: &str, exe: &str) {
         "LGPL-2.1.txt",
         "ms-compress-0.2.1.crate",
         "skills/spacelibre-zip/SKILL.md",
+        "docs/install.md",
         "docs/mcp.md",
         "docs/formats.tsv",
         "README.md",
@@ -204,7 +206,7 @@ fn main() {
     fs::create_dir_all(&dir).unwrap();
     let url = format!("https://github.com/{REPO}/releases/download/{tag}");
     let mut notes = format!(
-        "## 本版更新 · Changes\n\n{changes}\n\n## 选择下载 · Downloads\n\n| 平台 · Platform | 便携包 · Portable ZIP | 启动文件 · Launch |\n| --- | --- | --- |\n"
+        "## 本版更新 · Changes\n\n{changes}\n\n## 选择下载 · Downloads\n\n| 平台 · Platform | 快捷安装 · Setup | 便携包 · Portable ZIP | 便携版启动文件 · Launch |\n| --- | --- | --- | --- |\n"
     );
     let list = api(&format!("actions/runs/{run_id}/artifacts"));
     let artifacts = list["artifacts"].as_array().unwrap();
@@ -236,17 +238,22 @@ fn main() {
         let hash = checksum(&bytes);
         assert_eq!(a["digest"], format!("sha256:{hash}"));
         validate_archive(&bytes, sha, exe);
+        let (installer, package) = setup::build(platform, v, exe, &bytes);
+        let setup_hash = checksum(&package);
+        fs::write(dir.join(&installer), package).unwrap();
+        sums.push_str(&format!("{setup_hash}  {installer}\n"));
         fs::write(dir.join(&name), bytes).unwrap();
         sums.push_str(&format!("{hash}  {name}\n"));
         notes.push_str(&format!(
-            "| {description} | [{name}]({url}/{name}) | `{exe}` |\n"
+            "| {description} | [安装 · Setup]({url}/{installer}) | [{name}]({url}/{name}) | `{exe}` |\n"
         ));
+        files.push((installer, setup_hash));
         files.push((name, hash));
     }
     let checks = "SHA256SUMS.txt";
     files.push((checks.to_string(), checksum(sums.as_bytes())));
     fs::write(dir.join(checks), sums).unwrap();
-    notes.push_str(&format!("\n下载对应系统的 ZIP，解压到新目录后启动上表中的文件。每个包均含桌面版、MCP、Skill 和源码。GitHub 自动生成的 Source code 仅供开发者使用。\n\nExtract the ZIP for your platform. On macOS and Linux, if needed, run `chmod +x spacelibre-zip spacelibre-zip-mcp` in the extracted folder. macOS uses ad hoc signing, without notarization. No Windows ARM64 or Linux ARM64 binaries in this release.\n\n[SHA-256 校验清单]({url}/{checks}) · [构建记录](https://github.com/{REPO}/actions/runs/{run_id}) · [支持范围](https://github.com/{REPO}/blob/{tag}/docs/README.md) · [提交](https://github.com/{REPO}/commit/{sha})\n"));
+    notes.push_str(&format!("\n安装版 · Windows 运行 .exe，Linux 给 .run 添加执行权限后运行，macOS 解压 .app.zip 后打开 SpaceLibre ZIP Setup。确认后安装到当前用户，添加右键压缩，启动应用。空闲时自动更新并重启，点击版本号可关闭。Windows 11 可在“显示更多选项”里找到压缩。\n\nSetup installs for the current user with automatic updates and restart when idle. Run the .exe on Windows, make the .run executable on Linux, or unpack .app.zip on macOS. Windows setup is unsigned. [安装与更新说明](https://github.com/{REPO}/blob/{tag}/docs/install.md)\n\n便携版 · 下载对应系统的便携 ZIP，解压到新目录后启动上表中的文件。每个包均含桌面版、MCP、Skill 和源码。GitHub 自动生成的 Source code 仅供开发者使用。\n\nExtract the ZIP for your platform. On macOS and Linux, if needed, run `chmod +x spacelibre-zip spacelibre-zip-mcp` in the extracted folder. macOS uses ad hoc signing, without notarization. No Windows ARM64 or Linux ARM64 binaries in this release.\n\n[SHA-256 校验清单]({url}/{checks}) · [构建记录](https://github.com/{REPO}/actions/runs/{run_id}) · [支持范围](https://github.com/{REPO}/blob/{tag}/docs/README.md) · [提交](https://github.com/{REPO}/commit/{sha})\n"));
     let preview = dir.join("notes.md");
     fs::write(&preview, &notes).unwrap();
     println!("{tag} {sha} validated {} assets", files.len());
@@ -350,7 +357,7 @@ fn main() {
     }
     let published = api(&format!("releases/tags/{tag}"));
     assert_eq!(published["draft"], false);
-    assert_eq!(published["assets"].as_array().unwrap().len(), 4);
+    assert_eq!(published["assets"].as_array().unwrap().len(), files.len());
     println!("{}", published["html_url"]);
 }
 

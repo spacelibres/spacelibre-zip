@@ -51,6 +51,7 @@ pub enum Kind {
     Cqm,
     Edsk,
     Rpm,
+    SourceRpm,
     Xar,
     Pna,
     Sit,
@@ -82,7 +83,7 @@ impl Format {
         self
     }
     pub fn writable(self) -> bool {
-        !matches!(self.kind, Kind::Rpm | Kind::DosJar)
+        !matches!(self.kind, Kind::SourceRpm | Kind::DosJar)
     }
     pub fn single(self) -> bool {
         matches!(
@@ -124,6 +125,7 @@ impl Format {
                 | Kind::Td0
                 | Kind::Dms
                 | Kind::Ace
+                | Kind::Rpm
                 | Kind::Arc
                 | Kind::Zoo
                 | Kind::Lzx
@@ -319,6 +321,19 @@ pub fn extensions() -> Vec<&'static str> {
         .collect()
 }
 pub fn format(path: &Path) -> Option<Format> {
+    if path.file_name().and_then(|s| s.to_str()).is_some_and(|s| {
+        let lower = s.to_ascii_lowercase();
+        [".srpm", ".src.rpm", ".nosrc.rpm"]
+            .iter()
+            .any(|suffix| lower.ends_with(suffix))
+    }) {
+        return Some(Format {
+            kind: Kind::SourceRpm,
+            suffix: "srpm",
+            label: "SRPM",
+            codec: None,
+        });
+    }
     if path
         .file_name()
         .and_then(|n| n.to_str())

@@ -146,11 +146,12 @@ pub(super) fn visit(
         Kind::Ice => ice::visit(file, path, p, mode)?,
         Kind::PackIce => pack_ice::visit(file, path, p, mode)?,
         Kind::Zpaq => zpaq::visit(file, p, mode, snapshot)?,
-        Kind::Rpm => {
+        Kind::Rpm | Kind::SourceRpm => {
             let mut file = file;
             let mut payload = fmt;
-            payload.codec = rpm_payload(&mut file)?;
-            cpio_entries(source(file, payload)?, p, mode)?;
+            let (codec, root) = rpm_payload(&mut file, p)?;
+            payload.codec = codec;
+            cpio_entries(source(file, payload)?, p, mode, root.as_deref())?;
         }
 
         Kind::Adf | Kind::Hdf => legacy(file, path, password, p, mode)?,
@@ -382,8 +383,8 @@ pub(super) fn legacy(
 }
 
 // RPM v4 lead, 8-byte-aligned signature header, then the main header.
-// Only the embedded CPIO is read. No package scripts or signature handling.
-fn rpm_payload(file: &mut File) -> Result<Option<&'static str>> {
+// Never execute scripts. Data packages also verify header and payload digests.
+fn rpm_payload(file: &mut File, p: &Progress) -> Result<(Option<&'static str>, Option<String>)> {
     let mut lead = [0u8; 96];
     file.read_exact(&mut lead)?;
     if !lead.starts_with(b"\xed\xab\xee\xdb") {
@@ -405,17 +406,21 @@ fn rpm_payload(file: &mut File) -> Result<Option<&'static str>> {
             return Err(Error::Changed);
         }
     }
+    let root = rpm_data::root(file, &lead, p)?;
     let mut magic = [0; 6];
     file.read_exact(&mut magic)?;
     file.seek(SeekFrom::Current(-6))?;
-    Ok(match &magic {
-        b"070701" | b"070702" => None,
-        [0x1f, 0x8b, ..] => Some("gzip"),
-        [0xfd, 0x37, 0x7a, 0x58, 0x5a, 0] => Some("xz"),
-        [0x28, 0xb5, 0x2f, 0xfd, ..] => Some("zstd"),
-        [b'B', b'Z', b'h', ..] => Some("bzip2"),
-        _ => return Err(Error::Unsupported),
-    })
+    Ok((
+        match &magic {
+            b"070701" | b"070702" => None,
+            [0x1f, 0x8b, ..] => Some("gzip"),
+            [0xfd, 0x37, 0x7a, 0x58, 0x5a, 0] => Some("xz"),
+            [0x28, 0xb5, 0x2f, 0xfd, ..] => Some("zstd"),
+            [b'B', b'Z', b'h', ..] => Some("bzip2"),
+            _ => return Err(Error::Unsupported),
+        },
+        root,
+    ))
 }
 
 struct CheckedMember<R> {
@@ -435,7 +440,12 @@ impl<R: Read> Read for CheckedMember<R> {
         Ok(n)
     }
 }
-fn cpio_entries(source: impl Read, p: &Progress, mode: &mut Mode<'_>) -> Result<()> {
+fn cpio_entries(
+    source: impl Read,
+    p: &Progress,
+    mode: &mut Mode<'_>,
+    root: Option<&str>,
+) -> Result<()> {
     let mut stream = BufReader::new(source);
     loop {
         p.check()?;
@@ -466,8 +476,14 @@ fn cpio_entries(source: impl Read, p: &Progress, mode: &mut Mode<'_>) -> Result<
         };
         let size = m.file_size() as u64;
         let checksum = m.checksum();
+        let name = if let Some(prefix) = root {
+            let path = m.name().strip_prefix("./").unwrap_or(m.name());
+            portable(path.strip_prefix(prefix).ok_or(Error::Changed)?)?
+        } else {
+            m.name().to_owned()
+        };
         let e = Entry {
-            name: m.name().to_owned(),
+            name,
             dir,
             size,
             packed: None,
@@ -495,7 +511,7 @@ pub(super) fn read_data(
     mode: &mut Mode<'_>,
 ) -> Result<()> {
     match kind {
-        Kind::Cpio => cpio_entries(reader, p, mode)?,
+        Kind::Cpio => cpio_entries(reader, p, mode, None)?,
         Kind::Tar => {
             let mut tar = tar::Archive::new(reader);
             for item in tar.entries()? {

@@ -27,6 +27,8 @@ For SQZ (HLSQZ 1), query `archive_formats` with `{"suffix":"sqz"}`. Write flat A
 
 For UC2, query `archive_formats` with `{"suffix":"uc2"}`. Create flat uppercase ASCII 8.3 files only, up to 64 MiB each and 256 MiB per archive. Avoid names starting with -, ~ or U$~. Use Ultra method 3 by omitting level. Numbered slices work. Native volumes, long-name tags, revisions, Turbo and damage protection are unsupported.
 
+For RPM query `archive_formats` with `{"suffix":"rpm"}`. Create unsigned, script-free v4 noarch data packages only. Use .rpm and up to 8192 entries, 64 MiB total input and 1024 UTF-8 bytes per path. Level 0 stores CPIO, 1–9 use Gzip. Installation paths are under `/opt/spacelibre-data-<id>/`. This reader restores original relative paths for these packages. Source packages are read-only. Do not install or execute packages when asked to inspect or extract.
+
 For ACE query `archive_formats` with `{"suffix":"ace"}`. Write non-solid ACE 1.0 with directories and ASCII paths up to 255 bytes. Limit the archive to 256 MiB. Level 0 stores. Levels 1–9 try LZ77 for files of 64 bytes through 16 MiB and store if compression would not help. No encrypted creation or native multi-volume output. Generic numbered slices are available.
 
 For DOS JAR (.j), query `archive_formats` with `{"suffix":"j"}`. JAR32 1.02 presets 1–4 are tested for reading only. Listing and selective extraction decode solid data, up to 256 MiB of input and 256 MiB of expanded files. Do not estimate per-file packed sizes. Treat Java .jar as ZIP.

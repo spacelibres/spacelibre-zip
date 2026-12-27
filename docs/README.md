@@ -7,7 +7,7 @@
 | 文件 | 回答的问题 | 本次范围 |
 | --- | --- | --- |
 | [formats.tsv](formats.tsv) | 当前桌面应用能执行哪些操作 | 67 个基础格式、32 个组合，含归档、镜像、单文件流和编码。别名不重复计数 |
-| [codec-sources.tsv](codec-sources.tsv) | 实际使用了哪些压缩、容器和文件系统库 | 46 个 Rust crate，包含不同版本共 53 份源码包。列出项目地址、版本、许可证表达式和 SHA-256 |
+| [codec-sources.tsv](codec-sources.tsv) | 实际使用了哪些压缩、容器和文件系统库 | 47 个 Rust crate，包含不同版本共 54 份源码包。列出项目地址、版本、许可证表达式和 SHA-256 |
 | [github-candidates.tsv](github-candidates.tsv) | 有哪些仓库值得进一步筛选 | GitHub 搜索结果去重后 1,897 个候选，其中主语言为 Rust 的有 1,594 个 |
 
 应用可读写范围以[格式说明](../README.md#格式清单)和[代码注册表](../src/archive/formats.rs)为准。矩阵中的 test 表示可以尝试读完并执行该格式可用的校验。没有校验码的流无法保证发现所有错误。
@@ -97,6 +97,14 @@
 - 读取普通单卷，支持默认树、显式树和自定义字典。归档和单文件分别上限 256 MiB，目录压缩前后各 16 MiB，每流最多 65,536 块。仅处理 ASCII 短名及无标签记录。暂不支持 Turbo、加密、损坏保护、扩展模式、原生卷和同名多修订。数字分片需完整重组。
 - 运行 `cargo test --locked --release --lib external_archives` 对比四份独立样本 fast、normal、tight、stight 的 LICENSE。运行 `cargo test --locked --release --lib uc2` 和 `cargo test --locked --release --test uc2` 检查公开向量、独立 Rust 解码、空文件、选择提取、缺卷、校验失败、路径和边界。
 - 把环境变量 `UC2_REFERENCE` 设为 [klauspost/uc2 1.0.0](https://github.com/klauspost/uc2/releases/tag/v1.0.0) 可执行文件的绝对路径，运行 `cargo test --release --locked --test uc2 -- --ignored`。独立工具测试并提取本项目输出，本项目提取其四档输出，双向逐字节核对混合数据。参考工具仅供验证，未打包。尚未用原版 DOS UC.EXE 验收。
+
+### RPM
+
+[写入器](../src/archive/rpm_data.rs)基于 [rpm-rs 0.30.2](https://github.com/rpm-rs/rpm)，只启用 payload 与基于 Rust 的 Gzip 功能。遵循 [RPM v4 格式](https://rpm.org/docs/latest/manual/format_v4.html)。级别 0 存放普通 CPIO，1–9 用 Gzip。上限 8192 项，原文总量 64 MiB，相对路径最多 1024 个 UTF-8 字节。构建时内容驻留内存，生成结果上限 96 MiB。
+
+产物是无签名、无安装脚本的 noarch 数据包，版本 1-1，许可字段为 NOASSERTION，不推断用户文件许可。使用输入路径、类型、长度和内容计算 SHA-256，取前 128 位十六进制作为包名后缀。安装目录为 `/opt/spacelibre-data-<id>/`，普通文件权限 0644，目录 0755。读取本工具的数据包时核对元数据、头部与载荷摘要，确认路径前缀后再还原原始相对路径。其他 RPM 仍按 CPIO 中的相对安装路径提取，不运行脚本或验证发行方签名。源码包后缀保持只读。
+
+[互读检查](../tests/rpm.rs)在 Windows 使用 libarchive 3.8.9 的 tar.exe 交叉提取级别 0、1、6、9 的文件、空文件和目录。Linux CI 另用 rpm 查询包名、架构、文件列表和摘要。下载 [RPM 项目的 hello 样本](https://github.com/rpm-software-management/rpm/blob/b87011b8945fa7a323a48a3717598b1b28595357/tests/data/RPMS/hello-2.0-1.x86_64.rpm) 并将 `RPM_FIXTURE` 设为其绝对路径后运行 `cargo test --locked --release --test rpm -- --include-ignored`。测试先核对样本 SHA-256，再与 libarchive 提取的内容逐文件比对。没有安装、执行或重新分发样本。
 
 ### ACE
 

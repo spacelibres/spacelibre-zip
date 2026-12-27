@@ -1,6 +1,6 @@
 [package]
 name = "spacelibre-zip"
-version = "0.1.47"
+version = "0.1.48"
 default-run = "spacelibre-zip"
 edition = "2024"
 license = "MIT"
@@ -8,6 +8,7 @@ repository = "https://github.com/spacelibres/spacelibre-zip"
 description = "A multilingual native desktop archive manager"
 
 [dependencies]
+rpm = { version = "=0.30.2", default-features = false, features = ["payload", "gzip-compression"] }
 amiga-lzx = "=0.1.5"
 fatfs = { version = "=0.3.6", default-features = false, features = ["std", "alloc"] }
 stuffit = { version = "=0.4.2", default-features = false }

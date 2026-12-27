@@ -132,7 +132,7 @@ pub struct Create {
     inputs: Vec<String>,
     /// Relative logical output name with a canonical suffix, e.g. photos.zip.
     output: String,
-    /// ZIP, 7Z, RAR, ARC, ZOO, Amiga LZX, HA or TD0. 0 store, 1 fast, 6 normal, 9 best (TeleDisk 2.x LZHUF for TD0).
+    /// ZIP, 7Z, RAR, ARC, ZOO, Amiga LZX, HA, ACE, DMS, RPM or TD0. 0 store, 1 fast, 6 normal, 9 best (TeleDisk 2.x LZHUF for TD0).
     level: Option<i64>,
     /// Omit for one archive. Minimum 4096 bytes, 65536 for z01 and zip64.
     part_bytes: Option<u64>,
@@ -169,6 +169,13 @@ impl Workspace {
                 "name":f.label, "suffix":f.suffix, "create":f.writable(),
                 "single_file":f.single(), "levels":f.levels(), "split":modes
             });
+            if f.kind == Kind::Rpm {
+                row["profile"] = json!({"write_version":"4","write":["cpio","cpio.gz"],
+                    "arch":"noarch","signed":false,"scripts":false,"install_root":"/opt/spacelibre-data-<id>/",
+                    "data_license":"NOASSERTION","package_version":"1-1","max_write_entries":8192,
+                    "max_input_bytes":67108864,"max_write_path_bytes":1024,
+                    "read_only_suffixes":["srpm","src.rpm","nosrc.rpm"]});
+            }
             if f.kind == Kind::DosJar {
                 row["profile"] = json!({"read":"JAR32 1.02","verified_presets":[1,2,3,4],"write":[],
                     "solid":true,"max_input_bytes":256<<20,"max_output_bytes":256<<20,

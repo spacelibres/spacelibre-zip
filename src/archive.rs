@@ -25,6 +25,7 @@ mod macbinary;
 mod pack;
 mod pack_ice;
 mod pna;
+mod rpm_data;
 mod sit;
 mod sq;
 mod squeeze;

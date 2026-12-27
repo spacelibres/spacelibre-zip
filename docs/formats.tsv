@@ -23,7 +23,7 @@ UUEncode	uue	encoding	yes	yes	yes	yes	001
 XXEncode	xxe	encoding	yes	yes	yes	yes	001
 MacBinary	macbin	encoding	yes	yes	yes	yes	001
 BinHex 4.0	hqx	encoding	yes	yes	yes	yes	001
-RPM	rpm	package	yes	yes	yes	no	-
+RPM	rpm	package	yes	yes	yes	yes	001
 ARC	arc	archive	yes	yes	yes	yes	001
 ZOO	zoo	archive	yes	yes	yes	yes	001
 ACE	ace	archive	yes	yes	yes	yes	001

@@ -38,6 +38,7 @@ oxiarc-lzhuf	0.4.2	https://github.com/cool-japan/oxiarc	Apache-2.0	d3c6c90e86124
 ppmd-rust	1.6.0	https://github.com/hasenbanck/ppmd-rust	CC0-1.0 OR MIT-0	4edb17caef3dff99bf51ec861740f49c9f101414b977badc7799eaa8e3f5784c
 rars	0.12.4	https://github.com/bitplane/rars	Apache-2.0	f10c4922c8ceb429e2eed0b2f61672f673d53a42fdfeb07fd0e143777ee9a979
 rars	0.13.6	https://github.com/bitplane/rars	Apache-2.0	f627403b1b05b3ee9a75d1f8696efe2f1e71df82b220d5306fca174cb6b85682
+rpm	0.30.2	https://github.com/rpm-rs/rpm	Apache-2.0 OR MIT	be2e77d9761a6204fd002de1e80f8962c6a96b12e50d25864f5a4435cfc09f24
 rust-lzo1x	0.5.0	https://github.com/antimatter-studios/rust-lzo1x	MIT	3c3370b82fff528e845c5dda4cb6ffc50db9a0a7dd52fb95066df74d242ac75a
 ruzstd	0.9.1	https://github.com/KillingSpark/zstd-rs	MIT	69e4ce4a039f42bf25920b95667e4d789e98749ab11bbb8d2c2936f788421bb5
 salzweg	0.1.4	https://github.com/redwarp/lzw	MIT	29a9ec85db1460d952e6556b945c1f3e287ddb44b79d6d72171daac24d4950d2

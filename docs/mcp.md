@@ -43,6 +43,8 @@ SQZ 示例 `{"inputs":["data.bin","info.txt"],"output":"copy.sqz"}`。单层 ASC
 
 UC2 示例 `{"inputs":["DATA.BIN","INFO.TXT"],"output":"copy.uc2"}`。仅创建单层大写 ASCII 8.3 文件，单文件最多 64 MiB，固定 Ultra 方法 3，省略 level。归档上限 256 MiB。可以使用 part_bytes 生成数字分片。原生卷、长名标签、修订、Turbo 和损坏保护区不支持。
 
+RPM 数据包示例 `{"inputs":["docs"],"output":"data.rpm","level":6}`。查询 `{"suffix":"rpm"}`，0 写入普通 CPIO，1–9 用 Gzip。最多 8192 项、原文共 64 MiB，每条路径最多 1024 个 UTF-8 字节。无签名、无脚本、架构 noarch，版本 1-1，许可字段 NOASSERTION。安装目录为 `/opt/spacelibre-data-<id>/`。不支持写入源码包。提取不会调用安装程序。
+
 ACE 示例 `{"inputs":["docs"],"output":"files.ace","level":6}`。先查询 `{"suffix":"ace"}`。非固实 ACE 1.0 路径最多 255 个 ASCII 字节，归档上限 256 MiB。0 为存储。1–9 尝试 LZ77，文件超过 16 MiB 或压缩无收益时存储。不创建加密包或原生 ACE 分卷。
 
 查询 DOS JAR 使用 `{"suffix":"j"}`。JAR32 1.02 固实文件须整体解码，单文件压缩大小未知。`profile.verified_presets` 表示读取测试覆盖的四档预设。`create:false`，不能创建。Java .jar 请查询 zip。

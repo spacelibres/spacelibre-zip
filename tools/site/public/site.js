@@ -15,7 +15,7 @@ for(const [id,text] of Object.entries(languages)){
 function selectLanguage(preferences){
   locale=preferences.map(matchLanguage).find(id=>Object.hasOwn(languages,id))||"en";
   document.documentElement.lang=picker.value=locale;
-  document.documentElement.dir=["ar","fa","he"].includes(locale)?"rtl":"ltr";
+  document.documentElement.dir=["ar","fa","he","ur"].includes(locale)?"rtl":"ltr";
   const strings=languages[locale].split("|");
   document.querySelectorAll("[data-t]").forEach(el=>el.textContent=strings[el.dataset.t]);
   document.title="SpaceLibre ZIP · "+strings[6];
@@ -38,7 +38,7 @@ function render(){
   const v=release.version;
   const dir="/releases/v"+v+"/";
   $("#version").textContent="v"+v;
-  $(".date").textContent=new Date(release.published).toLocaleDateString(locale);
+  $(".date").textContent=new Date(release.published).toISOString().slice(0,10);
   $("#sha").href=dir+"SHA256SUMS.txt";
   $("#sig").href=dir+"SHA256SUMS.txt.sig";
   for(const [label,key,icon,arch,extension] of platforms){
@@ -76,6 +76,6 @@ async function refresh(){
     const item=await r.json();
     if(!/^\d+\.\d+\.\d+$/.test(item.version)||!Array.isArray(item.files)||item.files.length!==6||!item.files.every(x=>Number.isSafeInteger(x.size)&&x.size>0&&/^[0-9a-f]{64}$/.test(x.sha256)))return;
     release=item;render();
-  }finally{setTimeout(refresh,release?300000:20000)}
+  }catch{ /* Preserve the last complete index during an outage. */ }finally{setTimeout(refresh,release?300000:20000)}
 }
 refresh().catch(()=>{});

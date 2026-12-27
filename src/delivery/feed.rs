@@ -114,11 +114,17 @@ fn mirror(current: &str) -> io::Result<Option<Package>> {
     )?;
     Package::verified(&index.version, bytes, digest).map(Some)
 }
-fn fetch(current: &str) -> io::Result<Option<Package>> {
-    match github(current) {
-        Err(e) if e.kind() != io::ErrorKind::InvalidData => mirror(current),
+fn prefer_mirror<T>(
+    primary: io::Result<T>,
+    secondary: impl FnOnce() -> io::Result<T>,
+) -> io::Result<T> {
+    match primary {
+        Err(e) if e.kind() != io::ErrorKind::InvalidData => secondary(),
         other => other,
     }
+}
+fn fetch(current: &str) -> io::Result<Option<Package>> {
+    prefer_mirror(mirror(current), || github(current))
 }
 fn github(current: &str) -> io::Result<Option<Package>> {
     let metadata = get(
@@ -174,6 +180,18 @@ pub(super) fn update() -> io::Result<Option<Ready>> {
 mod tests {
     use super::*;
     #[test]
+    fn mirror_first_and_no_retry_on_failed_integrity() {
+        assert_eq!(
+            prefer_mirror(Ok(1), || panic!("unneeded fallback")).unwrap(),
+            1
+        );
+        assert_eq!(
+            prefer_mirror(Err(io::ErrorKind::TimedOut.into()), || Ok(2)).unwrap(),
+            2
+        );
+        assert!(prefer_mirror::<u32>(Err(invalid()), || panic!("must fail closed")).is_err());
+    }
+    #[test]
     fn stable_platform_only() {
         let mut r = Release {
             tag_name: "v0.1.100".into(),
@@ -210,7 +228,9 @@ mod tests {
     #[test]
     #[ignore = "live signed public release download"]
     fn download_current_release() {
-        let p = fetch("0.0.0").unwrap().unwrap();
+        let current = std::env::var("ZIP_UPGRADE_FROM").unwrap_or_else(|_| "0.0.0".into());
+        let p = fetch(&current).unwrap().unwrap();
+        assert!(version(&p.version).unwrap() > version(&current).unwrap());
         let d = tempfile::tempdir().unwrap();
         let ready = p.stage(d.path()).unwrap();
         assert!(ready.exe.is_file());

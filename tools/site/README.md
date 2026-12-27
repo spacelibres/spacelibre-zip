@@ -4,7 +4,7 @@ The static site and download origin are served by Caddy at https://zip.spacelibr
 
 ## Release flow
 
-The release tool signs the exact bytes of SHA256SUMS.txt with Ed25519. The raw 32-byte verification key is release.pub in the repository root. The mirror and desktop both compile in the key and validate the six canonical versioned names. Do not put signing material on the web server. The desktop uses the official mirror when the GitHub transport fails. A failed integrity check stops activation.
+The release tool signs the exact bytes of SHA256SUMS.txt with Ed25519. The raw 32-byte verification key is release.pub in the repository root. The mirror and desktop both compile in the key and validate the six canonical versioned names. Do not put signing material on the web server. The desktop checks the official mirror first and uses the fixed GitHub repository on transport failure. A failed integrity check stops activation.
 
 Deploy public/ and release.pub into /srv/spacelibre-zip. Build the receiver with cargo build --manifest-path tools/site/Cargo.toml --release --locked on Linux. Install the binary as /usr/local/libexec/zip-mirror. Use the dedicated zip-mirror system user, the supplied service unit and a root-only webhook credential under /etc/zip-mirror/webhook with no trailing newline. Include zip.caddy in the existing Caddy configuration after checking for domain conflicts. Validate the combined configuration before reload.
 

@@ -57,6 +57,7 @@ pub enum Kind {
     Xar,
     Pna,
     Sit,
+    Cpt,
     Zpaq,
 }
 
@@ -109,6 +110,7 @@ impl Format {
                 | Kind::D64
                 | Kind::Lynx
                 | Kind::AppleSingle
+                | Kind::Cpt
                 | Kind::MacBinary
                 | Kind::BinHex
                 | Kind::Atr
@@ -170,6 +172,7 @@ formats! {
     Xar "xar" "XAR",
     Pna "pna" "PNA",
     Sit "sit" "StuffIt",
+    Cpt "cpt" "Compact Pro",
     Zpaq "zpaq" "ZPAQ",
     Wim "wim" "WIM",
     Swm "swm" "SWM",

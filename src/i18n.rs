@@ -65,6 +65,7 @@ strings! {
     CbmDisk:"D64 无压缩。最多 144 个 .prg、.seq 或 .usr 文件，共 664 块。主名限 1–16 个大写字母、数字、连字符或内部空格。","D64 無壓縮。最多 144 個 .prg、.seq 或 .usr 檔案，共 664 區塊。主檔名限 1–16 個大寫字母、數字、連字號或內部空格。","Uncompressed D64, 664 blocks, up to 144 .prg, .seq or .usr files. Use 1–16 uppercase letters, digits, hyphens or internal spaces.","D64 は非圧縮、664 ブロックで .prg、.seq、.usr を最大 144 個格納。拡張子の前は英大文字・数字・ハイフン・途中の空白で 1～16 文字です。";
     DosName:"仅限 ASCII 8.3 文件名，每个文件最多 256 MiB","僅限 ASCII 8.3 檔名，每個檔案最多 256 MiB","ASCII 8.3 names only, up to 256 MiB per file","ASCII 8.3 形式のファイル名のみ、各ファイルは 256 MiB までです";
     MacForkHint:"选择一个数据文件，可另选同名非空 .rsrc 文件。","選擇一個資料檔，可另選同名非空 .rsrc 檔案。","Choose a file and optionally its matching nonempty .rsrc file.","データファイルと、必要に応じて同名の空でない .rsrc ファイルを選択します。";
+    CptHint:"Compact Pro 写入单层 RLE，每个文件最多 64 MiB，总计最多 256 MiB。名称限 31 个 Mac Roman 字节。","Compact Pro 寫入單層 RLE，每個檔案最多 64 MiB，合計最多 256 MiB。名稱限 31 個 Mac Roman 位元組。","Compact Pro writes flat RLE archives. Limit names to 31 Mac Roman bytes, each file to 64 MiB and the total to 256 MiB.","Compact Pro は階層なしの RLE で作成します。名前は Mac Roman 31 バイト、各ファイル 64 MiB、合計 256 MiB まで。";
     MacName:"文件名限 31 字节 Mac Roman","檔名限 31 位元組 Mac Roman","Names require Mac Roman, up to 31 bytes","名前は Mac Roman で 31 バイトまでです";
     SolidPna:"固实压缩","固實壓縮","Solid compression","ソリッド圧縮";
     Journal:"日志备份","日誌備份","Journal backup","履歴バックアップ";

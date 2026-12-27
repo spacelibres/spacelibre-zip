@@ -346,6 +346,12 @@ impl Workspace {
                     "max_fork_bytes":2147483647,"max_name_bytes":255,"name_encoding":"Mac Roman",
                     "compressed":false,"payload_checksum":false,"finder_metadata":false});
             }
+            if f.kind == Kind::Cpt {
+                row["profile"] = json!({"read":["rle8182","lzh+rle8182"],"write":["rle8182"],"flat":true,
+                    "max_write_name_bytes":31,"name_encoding":"Mac Roman","max_file_bytes":67108864,
+                    "max_archive_bytes":268435456,"max_entries":65535,"encrypted":false,
+                    "resource_fork_suffix":".rsrc","write_resource_fork":false});
+            }
             if f.kind == Kind::MacBinary {
                 row["profile"] = json!({"read":["I","II","III"],"write":"III","max_write_name_bytes":31,
                     "max_fork_bytes":2147483647,

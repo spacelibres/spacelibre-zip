@@ -160,6 +160,14 @@ pub(super) fn visit(mut file: File, mode: &mut Mode<'_>) -> Result<()> {
     Ok(())
 }
 
+pub(super) fn data_only(file: &mut File) -> Result<u64> {
+    let h = header(file)?;
+    if h.resource != 0 || h.data < 8 {
+        return Err(Error::Unsupported);
+    }
+    Ok(h.data)
+}
+
 pub(super) fn unwrap_sit(mut file: File, p: &Progress) -> Result<File> {
     let h = header(&mut file)?;
     if h.resource != 0 || h.data < 22 || !h.name.to_ascii_lowercase().ends_with(".sit") {

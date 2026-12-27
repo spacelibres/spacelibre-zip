@@ -100,6 +100,7 @@ pub(super) fn write(
         Kind::Ha => ha::write(out, entries, paths, level, false, p)?,
         Kind::Pna => pna::write(out, entries, paths, p, false)?,
         Kind::Sit => sit::write(out, entries, paths, p)?,
+        Kind::Cpt => cpt::write(out, entries, paths, p)?,
         Kind::MacBinary => macbinary::write(out, entries, paths, p)?,
         Kind::AppleSingle | Kind::AppleDouble => {
             apple::write(out, entries, paths, fmt.kind == Kind::AppleDouble, p)?

@@ -50,6 +50,8 @@ macOS 的 Universal 构建包含 Intel 和 Apple Silicon 两种架构。GitHub A
 
 ## 格式清单
 
+Compact Pro（`.cpt`）支持单卷 RLE 和 LZH 解压，包括仅含数据分支的 MacBinary 外层封装。目录和每个文件都校验 CRC32。资源分支另存为 `.rsrc`。可用 RLE 写入单层数据文件，文件名限 31 个 Mac Roman 字节。单文件上限 64 MiB，包体和原文合计分别限 256 MiB。暂不支持加密、原生多卷、LZH 写入或恢复 Finder 属性。
+
 BinHex 4.0（`.hqx`）使用 RLE90 和六位编码。读取时校验文件头、数据和资源分支的 CRC16，两分支合计上限 64 MiB。可写单个数据文件和显式选择的同名非空 `.rsrc`，名称限 31 个 Mac Roman 字节。解出的资源分支另存为 `.rsrc`。
 
 AppleSingle（`.applesingle`）可封装一个文件，例如 `Demo`，以及可选的同名资源分支 `Demo.rsrc`。AppleDouble（`.appledouble`）只封装一个显式选择的 `.rsrc` 文件。读取时也接受 `.as` 和带 AppleDouble 文件头的 `._*`。读 v1/v2，写 v2，名称限 255 个可无损往返的 Mac Roman 字节，每个分支小于 2 GiB。不自动打开相邻文件，不还原 Finder 属性。这两种封装都没有数据压缩和内容校验码。
@@ -64,11 +66,11 @@ ZPAQ 默认创建流式归档。勾选日志备份可新建快照，选择上次
 
 [逐项读写和分卷矩阵](docs/formats.tsv) · [开源库、候选项目与验证范围](docs/README.md) · [版本变更](CHANGELOG.md)
 
-可读取 69 种基础格式，另支持 32 种组合。合计 101 个浏览、测试、提取选项，其中 100 个可创建。基础格式包括归档、单文件压缩流、编码、软件包和镜像，数量不能直接用来比较独立压缩算法。每种格式的支持范围取决于具体版本、压缩方法和文件结构。
+可读取 70 种基础格式，另支持 32 种组合。合计 102 个浏览、测试、提取选项，其中 101 个可创建。基础格式包括归档、单文件压缩流、编码、软件包和镜像，数量不能直接用来比较独立压缩算法。每种格式的支持范围取决于具体版本、压缩方法和文件结构。
 
 | 类别 | 数量 | 格式 | 操作 |
 | --- | ---: | --- | --- |
-| 归档 | 21 | ZIP、7Z、RAR、TAR、CPIO、AR、CAB、LZH、ARJ、ARC、ZOO、XAR、PNA、StuffIt、ZPAQ、Amiga LZX、HA、UC2、SQZ、HYP、ACE | 读写 |
+| 归档 | 22 | ZIP、7Z、RAR、TAR、CPIO、AR、CAB、LZH、ARJ、ARC、ZOO、XAR、PNA、StuffIt、ZPAQ、Amiga LZX、HA、UC2、SQZ、HYP、ACE、Compact Pro | 读写 |
 | 系统与文件系统镜像 | 5 | WIM、SWM、ESD、SquashFS、CramFS | 读写 |
 | 光盘镜像 | 2 | ISO 9660、UDF | 读写 |
 | 编码与文件封装 | 6 | UUEncode、XXEncode、MacBinary、BinHex 4.0、AppleSingle、AppleDouble 资源分支 | 读写 |
@@ -129,6 +131,8 @@ cargo run --release --locked -- example.zip
 
 ## ZIP 性能
 
+[0.1.52 Windows 同机复测和逐轮数据](benchmarks/0.1.52.md)列出普通 ZIP 四组输入的耗时、体积和主进程工作集。测量范围限命令行入口。
+
 [0.1.16 Windows 同机测试与逐轮数据](benchmarks/0.1.16.md)覆盖 32 MiB 和 256 MiB 文本及混合样本。测试程序独立于桌面应用。
 
 - 普通 ZIP 使用最多 6 个工作线程，按输入顺序写入。仅并行缓冲 64 KiB 至 4 MiB 的未加密单文件，较大文件走流式路径。多文件解压共享归档句柄，独立解码并校验。
@@ -146,7 +150,7 @@ cargo run --release --locked -- example.zip
 
 ## English
 
-A native Rust desktop archive manager for Windows, macOS and Linux. Drop one archive to browse, test or extract it. Search by extension in the Formats dialog. There are 69 base formats including containers, codecs, encodings and disk images, plus 32 TAR/CPIO combinations. Of these 101 input profiles, 100 support creation. MacBinary III and BinHex 4.0 accept an explicit matching nonempty .rsrc file. AppleSingle stores a file and an optional matching .rsrc file. AppleDouble stores only an explicit .rsrc file. Neither compresses data or restores Finder attributes. RPM writes unsigned, script-free v4 noarch data packages under a dedicated /opt directory. Non-solid ACE 1.0 supports storage and LZ77 creation. DMS chooses a compression method for each OFS track. ADF writes 880 KiB OFS, HDF writes 4 MiB flat FFS. Lynx stores PRG, SEQ and USR files without compression. Re-extract Atari Pack-Ice files opened with versions before 0.1.43. Earlier output can have the correct size and incorrect contents. DOS ICE streams one LH1-compressed file up to 256 MiB without a stored name or checksum. Hyper writes ST and HP entries for flat ASCII 8.3 names. SQZ writes stored and method 1 members using flat ASCII 8.3 names. Methods 2–4 are read-only. UC2 writes Ultra method 3 for flat uppercase ASCII 8.3 files up to 64 MiB each. HA writes CPY, ASC and HSC for ASCII paths. Best compares HSC up to 4 MiB. Forced HSC accepts files up to 16 MiB each. Amiga LZX writes stored and compressed entries with Latin-1 paths up to 255 bytes. Merged streams are read-only. ATR stores up to 64 flat uppercase 8.3 files on an uncompressed DOS 2.0S, 2.5 or 2.0D data disk. D64 writes uncompressed 35-track Commodore images with PRG, SEQ and USR files. T64 stores up to 63 compatible PRG files without compression. Classic SQ writes one ASCII 8.3 file up to 256 MiB. The tested SQ2 layout is read-only. ZOO writes stored, LZD and LH5 members with the same file name and size constraints as ARC. ARC creation accepts flat ASCII 8.3 files up to 256 MiB each and selects from methods 2, 3, 4, 8 and 9 according to the chosen level. Aliases are excluded. ZIP, 7Z and RAR 5 support optional AES-256 content encryption. WIM, SWM, solid LZMS ESD, SquashFS and CramFS support both creation and extraction of files and directories. Enable **Split into parts** to choose a size in MiB. Keep all parts in one folder. Supported layouts include numbered byte slices with an optional checksum manifest, native ZIP and ZIP64 volumes (.z01 and .zip), and native RAR volumes. The UI supports English, Simplified Chinese, Traditional Chinese and Japanese. Run `cargo build --release --locked` with stable Rust. Choose Windows x64, macOS Universal or Linux x64 on the [latest release](https://github.com/spacelibres/spacelibre-zip/releases/latest) page.
+A native Rust desktop archive manager for Windows, macOS and Linux. Drop one archive to browse, test or extract it. Search by extension in the Formats dialog. There are 70 base formats including containers, codecs, encodings and disk images, plus 32 TAR/CPIO combinations. Of these 102 input profiles, 101 support creation. Compact Pro reads single-volume RLE and LZH, and writes flat RLE data files. MacBinary III and BinHex 4.0 accept an explicit matching nonempty .rsrc file. AppleSingle stores a file and an optional matching .rsrc file. AppleDouble stores only an explicit .rsrc file. Neither compresses data or restores Finder attributes. RPM writes unsigned, script-free v4 noarch data packages under a dedicated /opt directory. Non-solid ACE 1.0 supports storage and LZ77 creation. DMS chooses a compression method for each OFS track. ADF writes 880 KiB OFS, HDF writes 4 MiB flat FFS. Lynx stores PRG, SEQ and USR files without compression. Re-extract Atari Pack-Ice files opened with versions before 0.1.43. Earlier output can have the correct size and incorrect contents. DOS ICE streams one LH1-compressed file up to 256 MiB without a stored name or checksum. Hyper writes ST and HP entries for flat ASCII 8.3 names. SQZ writes stored and method 1 members using flat ASCII 8.3 names. Methods 2–4 are read-only. UC2 writes Ultra method 3 for flat uppercase ASCII 8.3 files up to 64 MiB each. HA writes CPY, ASC and HSC for ASCII paths. Best compares HSC up to 4 MiB. Forced HSC accepts files up to 16 MiB each. Amiga LZX writes stored and compressed entries with Latin-1 paths up to 255 bytes. Merged streams are read-only. ATR stores up to 64 flat uppercase 8.3 files on an uncompressed DOS 2.0S, 2.5 or 2.0D data disk. D64 writes uncompressed 35-track Commodore images with PRG, SEQ and USR files. T64 stores up to 63 compatible PRG files without compression. Classic SQ writes one ASCII 8.3 file up to 256 MiB. The tested SQ2 layout is read-only. ZOO writes stored, LZD and LH5 members with the same file name and size constraints as ARC. ARC creation accepts flat ASCII 8.3 files up to 256 MiB each and selects from methods 2, 3, 4, 8 and 9 according to the chosen level. Aliases are excluded. ZIP, 7Z and RAR 5 support optional AES-256 content encryption. WIM, SWM, solid LZMS ESD, SquashFS and CramFS support both creation and extraction of files and directories. Enable **Split into parts** to choose a size in MiB. Keep all parts in one folder. Supported layouts include numbered byte slices with an optional checksum manifest, native ZIP and ZIP64 volumes (.z01 and .zip), and native RAR volumes. The UI supports English, Simplified Chinese, Traditional Chinese and Japanese. Run `cargo build --release --locked` with stable Rust. Choose Windows x64, macOS Universal or Linux x64 on the [latest release](https://github.com/spacelibres/spacelibre-zip/releases/latest) page.
 
 Linux CI checks interoperability in both directions using independent archive and image tools. The app itself needs none of those utilities.
 

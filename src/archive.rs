@@ -8,6 +8,7 @@ pub use atr::AtrLayout;
 mod binhex;
 mod blocks;
 mod cbm;
+mod cpt;
 mod d64;
 mod dms;
 mod dos;

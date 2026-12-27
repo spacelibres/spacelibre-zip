@@ -6,7 +6,7 @@
 
 | 文件 | 回答的问题 | 本次范围 |
 | --- | --- | --- |
-| [formats.tsv](formats.tsv) | 当前桌面应用能执行哪些操作 | 69 个基础格式、32 个组合，含归档、镜像、单文件流和编码。别名不重复计数 |
+| [formats.tsv](formats.tsv) | 当前桌面应用能执行哪些操作 | 70 个基础格式、32 个组合，含归档、镜像、单文件流和编码。别名不重复计数 |
 | [codec-sources.tsv](codec-sources.tsv) | 实际使用了哪些压缩、容器和文件系统库 | 47 个 Rust crate，包含不同版本共 54 份源码包。列出项目地址、版本、许可证表达式和 SHA-256 |
 | [github-candidates.tsv](github-candidates.tsv) | 有哪些仓库值得进一步筛选 | GitHub 搜索结果去重后 1,897 个候选，其中主语言为 Rust 的有 1,594 个 |
 
@@ -97,6 +97,14 @@
 - 读取普通单卷，支持默认树、显式树和自定义字典。归档和单文件分别上限 256 MiB，目录压缩前后各 16 MiB，每流最多 65,536 块。仅处理 ASCII 短名及无标签记录。暂不支持 Turbo、加密、损坏保护、扩展模式、原生卷和同名多修订。数字分片需完整重组。
 - 运行 `cargo test --locked --release --lib external_archives` 对比四份独立样本 fast、normal、tight、stight 的 LICENSE。运行 `cargo test --locked --release --lib uc2` 和 `cargo test --locked --release --test uc2` 检查公开向量、独立 Rust 解码、空文件、选择提取、缺卷、校验失败、路径和边界。
 - 把环境变量 `UC2_REFERENCE` 设为 [klauspost/uc2 1.0.0](https://github.com/klauspost/uc2/releases/tag/v1.0.0) 可执行文件的绝对路径，运行 `cargo test --release --locked --test uc2 -- --ignored`。独立工具测试并提取本项目输出，本项目提取其四档输出，双向逐字节核对混合数据。参考工具仅供验证，未打包。尚未用原版 DOS UC.EXE 验收。
+
+### Compact Pro
+
+[Rust 读写器](../src/archive/cpt.rs)和[编解码器](../src/archive/cpt/codec.rs)参考 [compact-pro 0.2.0 的格式说明](https://docs.rs/crate/compact-pro/0.2.0)与外部样本。单卷目录按先序遍历，校验条目计数、子树边界、偏移、范围重叠和目录 CRC32。LZH 层使用规范 Huffman 表和 8192 字节历史窗口，解码结果再经过 RLE8182。每个文件将资源分支和数据分支依次计入同一个 CRC32，选择提取其一也会解码并验证两者。列表验证目录，内容验证在测试或提取时进行。
+
+写单层 Mac Roman 数据文件，每个名称最多 31 字节。RLE 对长重复串编码，对标记字节对转义。输入 `.rsrc` 作为普通文件。单个文件的两分支合计限 64 MiB，解码总量和归档各限 256 MiB，最多 65,535 条目录记录，展开路径累计限 8 MiB。支持数字分片。暂不写 LZH、目录或资源分支，不支持加密、原生多卷及自解压程序。只从带 `.cpt` 扩展名的文件打开，避免单字节标识误判。
+
+[互读测试](../tests/cpt.rs)从 [Sembiance 样本目录](https://sembiance.com/fileFormatSamples/archive/compactPro/)取[七份固定 SHA-256 的文件](../tests/compact-pro.sha256)，本地设置 `CPT_FIXTURES`。按 AppleSingle 一节重建参考程序并设置 `APPLE_REFERENCE`。运行 `cargo test --locked --release --test cpt -- --include-ignored --nocapture`。两份原始 CPT 和四份带 MacBinary 封装的样本与独立读取器 [newtua-mac 0.1.1](https://docs.rs/newtua-mac/0.1.1/) 比对名称、分支、目录与内容，共 187 项，801,916 字节。FRED.CPT 的 Icon 名称带回车，按不安全路径拒绝。反向比对本项目写出的 6 个文件，含空文件、连续转义、长重复串和全字节序列。尚未用原版 Compact Pro 验证。样本和参考库不随产品分发。
 
 ### 解压输出保护
 

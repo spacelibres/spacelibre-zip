@@ -248,6 +248,7 @@ fn every_writable_suffix_round_trips_over_stdio() {
             json!([0, 1, 1, 1, 2, 2, 3, 3, 4, 4]),
         ),
         ("applesingle", "optional_explicit_pair", json!(true)),
+        ("cpt", "write", json!(["rle8182"])),
         ("macbin", "optional_explicit_pair", json!(true)),
         ("hqx", "empty_resource_allowed", json!(false)),
         ("appledouble", "resource_only", json!(true)),

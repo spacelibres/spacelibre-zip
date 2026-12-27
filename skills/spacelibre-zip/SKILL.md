@@ -64,6 +64,8 @@ BinHex 4 (.hqx) accepts a file and optionally its matching nonempty .rsrc file. 
 
 For .applesingle creation pass a single file and optionally its exact name plus .rsrc as a second file. For .appledouble pass just one .rsrc file. Never infer a companion from the directory. Readers accept v1 and v2 forks, writers emit v2. Limit each fork to less than 2 GiB and the base name to 255 round-trippable Mac Roman bytes. Report resource forks as separate .rsrc files. These wrappers do not compress or checksum content, and Finder attributes are not restored.
 
+For Compact Pro (.cpt), omit level. Write flat data files with RLE8182, up to 31 Mac Roman bytes per name, 64 MiB per file, 256 MiB total input and 256 MiB archive. A .rsrc input is an ordinary file. Read single-volume RLE or LZH, including data-only MacBinary wrappers. Inspect for separate .rsrc entries. Selecting either fork verifies both. Reject encrypted and native multi-volume archives.
+
 For MacBinary creation use .macbin with one file and optionally its matching nonempty .rsrc file. Neither BinHex nor MacBinary distinguishes absent from empty resource forks. Use AppleSingle to preserve an explicit zero-length resource. A .sit.bin opens the wrapped SIT directly when the wrapper has no resource fork. Do not treat arbitrary .bin files as MacBinary. The header CRC does not cover the payload.
 
 For StuffIt, distinguish classic write methods from the read-only SIT5 methods reported by the profile. Classic creation requires Mac Roman names up to 31 bytes per component. Report extracted .rsrc sidecars separately. Creating a new SIT does not recombine them. Do not rename inputs silently or promise SITX support.

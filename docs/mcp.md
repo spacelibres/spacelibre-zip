@@ -45,6 +45,8 @@ SQZ 示例 `{"inputs":["data.bin","info.txt"],"output":"copy.sqz"}`。单层 ASC
 
 UC2 示例 `{"inputs":["DATA.BIN","INFO.TXT"],"output":"copy.uc2"}`。仅创建单层大写 ASCII 8.3 文件，单文件最多 64 MiB，固定 Ultra 方法 3，省略 level。归档上限 256 MiB。可以使用 part_bytes 生成数字分片。原生卷、长名标签、修订、Turbo 和损坏保护区不支持。
 
+Compact Pro 示例 `{"inputs":["Demo","Guide"],"output":"classic.cpt"}`。省略 `level`。写入单层文件，使用 RLE8182，`.rsrc` 输入作为普通文件。名称限 31 个 Mac Roman 字节，文件最多 65,535 个，单文件上限 64 MiB，原文合计和归档分别限 256 MiB。支持数字分片。读单卷 RLE 和 LZH，选择一个分支时会同时验证同一文件的另一个分支。
+
 MacBinary III 和 BinHex 4.0 示例 `{"inputs":["Guide","Guide.rsrc"],"output":"pair.macbin"}`，也可输出 `pair.hqx`。名称限 31 个 Mac Roman 字节。可交换顺序。可仅传一个数据文件，不自动寻找资源分支。两种格式均无法区分空资源分支与缺失分支，显式传入空资源文件会返回 `mac_fork_pair`。需要保留空分支时可选 AppleSingle。
 
 AppleSingle 示例 `{"inputs":["Demo","Demo.rsrc"],"output":"pair.applesingle"}`。第二个文件可省略，两个文件可交换顺序。AppleDouble 示例 `{"inputs":["Demo.rsrc"],"output":"fork.appledouble"}`，只接受单个资源分支。不会自动寻找或合并相邻文件。写入 v2，每个分支小于 2 GiB，名称限 255 个可往返 Mac Roman 字节。两者均不压缩、不恢复 Finder 属性，测试只验证结构和可读性。

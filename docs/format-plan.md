@@ -35,13 +35,18 @@
 | 0.1.46 Amiga DMS | [五种方法和两种容量的 xDMS 互读](../tests/dms.rs)，[四份外部样本整盘或磁道核对](README.md#amiga-dms) | HEAVY1、HEAVY2 仅解码。未写入附件、加密或稀疏轨道 |
 | 0.1.47 ACE | [非固实 ACE 1.0 存储、LZ77 和独立提取](../tests/ace.rs)，两份外部样本互读 | 旧代码页、固实压缩、原生分卷及更多 ACE 2.0 方法待验收 |
 | 0.1.48 RPM | [v4 数据包、CPIO/Gzip、元数据和 libarchive 互读](../tests/rpm.rs) | 源码包只读，未提供签名和安装脚本 |
+| 0.1.49 AppleSingle、AppleDouble | [v1/v2 分支读取、v2 写入及独立读取器验证](../tests/apple.rs) | AppleDouble 仅资源分支，Finder 属性与扩展属性未还原，不自动配对相邻文件 |
+
+## Windows 稳定性跟踪
+
+0.1.49 首轮 `cargo test --release --locked --test dos_boundaries -- --ignored` 的 `uc2_sizes` 在 `unpack` 返回系统错误 5。使用相同二进制和样本重新执行通过，尚未定位具体的文件操作。此前 D88 和 KOERPER.PI9 也出现过间歇性拒绝访问。下轮优先区分新建文件、写入和最终目录重命名的错误来源，模拟文件占用并验证取消、已有目标保护和临时目录清理。保留首次失败记录，不能把重跑通过视为修复。
 
 ## 待办顺序
 
 1. 已完成 ZPAQ 快照列表和按版本恢复。新增、删除、重命名、修改、无变化和空目录逐版对比。截断事务拒绝恢复，源归档保持不变。
 2. 已完成 D88、普通 TD0、TeleDisk 2.x 高级 TD0、CQM、CPCEMU DSK/EDSK 的 FAT12 子集。TeleDisk 1.x LZW 尚缺独立样本，单独收集。CP/M 写入需先确定 8.3 文件名、程序头、记录填充和精确长度的处理。继续第 3 步未完成项并推进第 4 步。
 3. 缩小只读差距。已交付 ARC、ZOO 常用方法和经典 SQ。T64 已支持普通 PRG 写入。D64 已支持 35 磁道数据盘。ATR 已支持三种 DOS 2 数据盘。Amiga LZX 已支持模式 0、2 分文件写入。HA 已实现 CPY、ASC、HSC 读写和解码配额。DOS JAR 目前只读。UC2 已支持单层短文件名与 Ultra 方法 3 写入。SQZ 已支持方法 0、1 写入。Hyper 已支持 ST、HP 读写。DOS ICE 已支持 LH1 流式读写。Atari Pack-Ice 已修复反向引用并支持 ICE! 写入。Lynx 已支持 PRG、SEQ、USR 存储。ADF、HDF 支持两种无压缩数据盘写入。DMS 已支持五种编码写入。ACE 已支持非固实方法 0、1。RPM 已支持 v4 无脚本数据包。继续收集 DOS JAR 原版互读证据，缺少原版验证时先推进经典 Mac 格式。每项说明哪些方法压缩、哪些仅存储。软件包须单独验证目录结构与元数据。
-4. 扩大经典 Mac 兼容性。收集 Compact Pro、AppleSingle、AppleDouble、MacZip、StuffIt 变体的外部样本。覆盖重复名称、空分支、目录、中文和不可编码名称，不能静默丢失资源分支。
+4. 已交付 AppleSingle 和 AppleDouble 资源分支。接下来收集 Compact Pro、MacZip、StuffIt 变体的外部样本。覆盖重复名称、空分支、目录、中文和不可编码名称，不能静默丢失资源分支。
 5. 补主流归档及镜像的变体。按用户文件和独立样本优先处理编码、分卷互读、大目录、固实选择性提取、损坏诊断、内存上限及取消响应。按相同硬件和数据集记录性能，保留不占优势的结果。
 6. 扩充候选池。复查[公开代码候选清单](github-candidates.tsv)，另查标准、博物馆样本库和原始工具。按容器版本、编码方法、分卷方式归类。新发现的独立格式继续入队，别名和组合单列。缺少规格、授权或样本时记录具体缺口，推进其他有证据的项目。
 

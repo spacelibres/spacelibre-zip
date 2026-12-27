@@ -101,6 +101,9 @@ pub(super) fn write(
         Kind::Pna => pna::write(out, entries, paths, p, false)?,
         Kind::Sit => sit::write(out, entries, paths, p)?,
         Kind::MacBinary => macbinary::write(out, &entries[0], &paths[0], p)?,
+        Kind::AppleSingle | Kind::AppleDouble => {
+            apple::write(out, entries, paths, fmt.kind == Kind::AppleDouble, p)?
+        }
         Kind::BinHex => binhex::write(out, &entries[0], &paths[0], p)?,
         Kind::Fat | Kind::Msa | Kind::Imd | Kind::D88 | Kind::Td0 | Kind::Cqm | Kind::Edsk => {
             floppy::write(out, fmt, entries, paths, level, p)?

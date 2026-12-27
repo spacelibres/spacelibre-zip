@@ -131,6 +131,9 @@ pub(super) fn visit(
         Kind::Pna => pna::visit(file, p, mode)?,
         Kind::Sit => sit::visit(file, p, mode)?,
         Kind::MacBinary => macbinary::visit(file, mode)?,
+        Kind::AppleSingle | Kind::AppleDouble => {
+            apple::visit(file, path, fmt.kind == Kind::AppleDouble, p, mode)?
+        }
         Kind::BinHex => binhex::visit(file, p, mode)?,
         Kind::Sq => sq::visit(file, p, mode)?,
         Kind::T64 => t64::visit(file, p, mode)?,

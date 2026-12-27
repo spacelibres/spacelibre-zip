@@ -175,6 +175,8 @@ fn round_trip(payload: &[u8]) {
     let prg = [&[1, 8, 0][..], &payload[..payload.len().min(60000)]].concat();
     fs::write(&program, &prg).unwrap();
     let seq = root.path().join("DEMO.seq");
+    let resource = root.path().join("note.rsrc");
+    fs::write(&resource, payload).unwrap();
     fs::write(&seq, payload).unwrap();
     let atari = root.path().join("ATARI.BIN");
     fs::write(&atari, payload).unwrap();
@@ -187,6 +189,8 @@ fn round_trip(payload: &[u8]) {
             let (name, input, payload) =
                 if f.kind == Kind::T64 || (f.kind == Kind::PackIce && payload.is_empty()) {
                     ("DEMO.prg", &program, prg.as_slice())
+                } else if f.kind == Kind::AppleDouble {
+                    ("note.rsrc", &resource, payload)
                 } else if matches!(f.kind, Kind::D64 | Kind::Lynx) {
                     ("DEMO.seq", &seq, payload)
                 } else if matches!(f.kind, Kind::Atr | Kind::Uc2) {
@@ -227,11 +231,11 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 98);
-    assert_eq!(FORMATS.len(), 99);
+    assert_eq!(count, 100);
+    assert_eq!(FORMATS.len(), 101);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
-        67
+        69
     );
 }
 
@@ -1048,6 +1052,10 @@ fn every_writer_can_split() {
     for f in FORMATS.iter().filter(|f| f.writable()) {
         let input = if matches!(f.kind, Kind::Atr | Kind::Uc2) {
             let path = dir.path().join("SOURCE.BIN");
+            fs::write(&path, &data).unwrap();
+            path
+        } else if f.kind == Kind::AppleDouble {
+            let path = dir.path().join("SOURCE.rsrc");
             fs::write(&path, &data).unwrap();
             path
         } else {

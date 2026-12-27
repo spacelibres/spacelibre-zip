@@ -277,6 +277,9 @@ impl Draft {
         if fmt.kind == Kind::Rpm {
             ui.label(t(RpmData));
         }
+        if matches!(fmt.kind, Kind::AppleSingle | Kind::AppleDouble) {
+            ui.label(t(AppleForkHint));
+        }
         if fmt.kind == Kind::Ace {
             ui.label(t(AceHint));
         }

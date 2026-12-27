@@ -6,7 +6,7 @@
 
 | 文件 | 回答的问题 | 本次范围 |
 | --- | --- | --- |
-| [formats.tsv](formats.tsv) | 当前桌面应用能执行哪些操作 | 67 个基础格式、32 个组合，含归档、镜像、单文件流和编码。别名不重复计数 |
+| [formats.tsv](formats.tsv) | 当前桌面应用能执行哪些操作 | 69 个基础格式、32 个组合，含归档、镜像、单文件流和编码。别名不重复计数 |
 | [codec-sources.tsv](codec-sources.tsv) | 实际使用了哪些压缩、容器和文件系统库 | 47 个 Rust crate，包含不同版本共 54 份源码包。列出项目地址、版本、许可证表达式和 SHA-256 |
 | [github-candidates.tsv](github-candidates.tsv) | 有哪些仓库值得进一步筛选 | GitHub 搜索结果去重后 1,897 个候选，其中主语言为 Rust 的有 1,594 个 |
 
@@ -97,6 +97,12 @@
 - 读取普通单卷，支持默认树、显式树和自定义字典。归档和单文件分别上限 256 MiB，目录压缩前后各 16 MiB，每流最多 65,536 块。仅处理 ASCII 短名及无标签记录。暂不支持 Turbo、加密、损坏保护、扩展模式、原生卷和同名多修订。数字分片需完整重组。
 - 运行 `cargo test --locked --release --lib external_archives` 对比四份独立样本 fast、normal、tight、stight 的 LICENSE。运行 `cargo test --locked --release --lib uc2` 和 `cargo test --locked --release --test uc2` 检查公开向量、独立 Rust 解码、空文件、选择提取、缺卷、校验失败、路径和边界。
 - 把环境变量 `UC2_REFERENCE` 设为 [klauspost/uc2 1.0.0](https://github.com/klauspost/uc2/releases/tag/v1.0.0) 可执行文件的绝对路径，运行 `cargo test --release --locked --test uc2 -- --ignored`。独立工具测试并提取本项目输出，本项目提取其四档输出，双向逐字节核对混合数据。参考工具仅供验证，未打包。尚未用原版 DOS UC.EXE 验收。
+
+### AppleSingle 和 AppleDouble
+
+[原生 Rust 实现](../src/archive/apple.rs)参照 [RFC 1740](https://www.rfc-editor.org/rfc/rfc1740) 的文件头及条目表。读取 v1/v2，写入大端 v2。AppleSingle 存储数据分支及可选的同名 .rsrc，AppleDouble 只存储显式传入的 .rsrc。只导出编号 1、2 的分支，使用编号 3 的真实名称。无名称时 AppleDouble 可从 `._` 文件名推导名称，不打开相邻文件。优先读取合法 UTF-8，否则按 Mac Roman 解码。写入要求名称能以 Mac Roman 无损往返，最多 255 字节。单分支上限 2,147,483,647 字节，写入总长不超过 32 位无符号整数上限。无分支的纯元数据文件暂不支持。忽略 Finder 信息、日期及扩展属性，不提供内容校验或压缩。
+
+[回归和互读](../tests/apple.rs)覆盖空分支、单独提取、反序传参、小端头、重复编号、越界、重叠、截断和路径安全。取 [CiderPress II 测试集](https://github.com/fadden/CiderPress2/tree/cabba3ab4cbf22c2c8fafcbb2de2e4877b7795cd/TestData) 中 as 目录的 MacIP.RES.as、hello__.as、gshk.hfs.as 和 adf 目录的 ._GSHK、._gshk.docs、._Release.Notes 放在同一个临时目录。设置 `APPLE_FIXTURES` 指向该目录。用 `cargo build --locked --release --manifest-path tests/apple_oracle/Cargo.toml --target-dir target/apple-ref` 单独构建[参考程序](../tests/apple_oracle)，将 `APPLE_REFERENCE` 设为其可执行文件的绝对路径，执行 `cargo test --locked --release --test apple -- --include-ignored`。独立读取器 newtua-mac 0.1.1 逐分支比对 5 个外部 v2 样本和本项目写出的 9 个文件（三种布局，分支长度分别为 0、1、65,537 字节）。读取器不支持 v1，对 gshk.hfs.as 单独核对原文件的资源分支区间 [314, 914) 和数据分支区间 [914, 943)。参考程序仅用于测试，不随应用分发。
 
 ### RPM
 

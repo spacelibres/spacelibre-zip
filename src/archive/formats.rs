@@ -34,6 +34,8 @@ pub enum Kind {
     Uue,
     Xxe,
     MacBinary,
+    AppleSingle,
+    AppleDouble,
     BinHex,
     Stream,
     Ace,
@@ -92,6 +94,7 @@ impl Format {
                 | Kind::Uue
                 | Kind::Xxe
                 | Kind::MacBinary
+                | Kind::AppleDouble
                 | Kind::BinHex
                 | Kind::Sq
                 | Kind::Ice
@@ -107,6 +110,7 @@ impl Format {
                 | Kind::T64
                 | Kind::D64
                 | Kind::Lynx
+                | Kind::AppleSingle
                 | Kind::Atr
                 | Kind::Uc2
                 | Kind::Sqz
@@ -177,6 +181,8 @@ formats! {
     Uue "uue" "UUEncode",
     Xxe "xxe" "XXEncode",
     MacBinary "macbin" "MacBinary",
+    AppleSingle "applesingle" "AppleSingle",
+    AppleDouble "appledouble" "AppleDouble",
     BinHex "hqx" "BinHex 4.0",
     Rpm "rpm" "RPM",
     Arc "arc" "ARC",
@@ -227,6 +233,7 @@ formats! {
 // Related file types open as their underlying container. They are not signing,
 // installation or document authoring formats and never inflate the format count.
 const ALIASES: &[(&str, &[&str])] = &[
+    ("applesingle", &["as"]),
     ("tar.lzo", &["tzo"]),
     ("tar.bz3", &["tbz3"]),
     ("lzo", &["lzop"]),
@@ -390,6 +397,18 @@ pub fn stem(path: &Path) -> String {
 /// Only read the initial header. Do not try to execute self-extracting archives.
 pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<Format> {
     use std::io::{Read, Seek};
+    if path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .is_some_and(|s| s.starts_with("._"))
+    {
+        let mut id = [0; 4];
+        let n = file.read(&mut id)?;
+        file.rewind()?;
+        if n == 4 && matches!(id, [0, 5, 22, 7] | [7, 22, 5, 0]) {
+            return format(Path::new("entry.appledouble")).ok_or(super::Error::Unsupported);
+        }
+    }
     if let Some(fmt) = format(path) {
         if fmt.kind == Kind::Ice {
             let mut id = [0; 4];
@@ -415,6 +434,10 @@ pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<For
     let sigs: &[(&[u8], &str)] = &[
         (b"PK\x03\x04", "zip"),
         (b"DMS!", "dms"),
+        (&[0, 5, 22, 0], "applesingle"),
+        (&[0, 22, 5, 0], "applesingle"),
+        (&[0, 5, 22, 7], "appledouble"),
+        (&[7, 22, 5, 0], "appledouble"),
         (b"PK\x05\x06", "zip"),
         (b"7z\xbc\xaf\x27\x1c", "7z"),
         (b"Rar!\x1a\x07", "rar"),

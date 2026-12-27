@@ -48,6 +48,7 @@ impl From<Error> for Failure {
             Error::D64Name(_) => "d64_cbm_name",
             Error::LynxName(_) => "lynx_cbm_name",
             Error::AmigaName(_) => "amiga_name",
+            Error::AppleFork => "apple_fork_pair",
             Error::AceName(_) => "ace_name",
             Error::AtrName(_) => "atr_dos_name",
             Error::HaName(_) => "ha_ascii_name",
@@ -313,6 +314,12 @@ impl Workspace {
             if f.kind == Kind::BinHex {
                 row["profile"] = json!({"version":"4.0","max_write_name_bytes":31,"name_encoding":"Mac Roman",
                     "max_combined_fork_bytes":67108864,"resource_fork_suffix":".rsrc","crc16":["header","data","resource"]});
+            }
+            if matches!(f.kind, Kind::AppleSingle | Kind::AppleDouble) {
+                row["profile"] = json!({"write_version":2,"resource_only":f.kind==Kind::AppleDouble,
+                    "optional_explicit_pair":f.kind==Kind::AppleSingle,"resource_fork_suffix":".rsrc",
+                    "max_fork_bytes":2147483647,"max_name_bytes":255,"name_encoding":"Mac Roman",
+                    "compressed":false,"payload_checksum":false,"finder_metadata":false});
             }
             if f.kind == Kind::MacBinary {
                 row["profile"] = json!({"read":["I","II","III"],"write":"III","max_write_name_bytes":31,

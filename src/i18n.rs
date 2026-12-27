@@ -57,6 +57,7 @@ strings! {
     AtrAuto:"自动选最小盘","自動選最小磁碟","Smallest fit","最小サイズを自動選択";
     AtrHint:"ATR 无压缩数据盘，最多 64 个单层文件。8.3 文件名只用大写英文字母、数字和下划线。","ATR 無壓縮資料磁碟，最多 64 個單層檔案。8.3 檔名限大寫英文字母、數字和底線。","Uncompressed ATR data disk. Up to 64 files, no folders. Use 8.3 names with uppercase ASCII letters, digits and underscores.","非圧縮の ATR データディスク。最大 64 ファイル、フォルダー不可。8.3 形式の名前には半角英大文字、数字、下線のみ使用できます。";
     RpmData:"RPM v4 数据包，无签名和安装脚本。安装路径位于 /opt 下的独立目录。最多 8192 项、原文共 64 MiB，路径最多 1024 字节。","RPM v4 資料套件，無簽章及安裝指令碼。安裝路徑位於 /opt 下的獨立目錄。最多 8192 項、原文共 64 MiB，路徑最多 1024 位元組。","Unsigned RPM v4 data package under a dedicated /opt directory, without scripts. Up to 8192 entries, 64 MiB of input and 1024 bytes per path.","RPM v4 データパッケージ。署名とスクリプトはなく、/opt 配下の専用ディレクトリを使用。最大 8192 項目、入力合計 64 MiB、パスは 1024 バイトまで。";
+    AppleForkHint:"AppleSingle 接受一个数据文件，可另选同名 .rsrc。AppleDouble 仅接受一个 .rsrc。主名限 1–255 个 Mac Roman 字节。","AppleSingle 接受一個資料檔，可另選同名 .rsrc。AppleDouble 僅接受一個 .rsrc。主檔名限 1–255 個 Mac Roman 位元組。","AppleSingle takes a file and optionally its matching .rsrc. AppleDouble takes one .rsrc only. Use 1–255 Mac Roman bytes for the base name.","AppleSingle はファイルと任意の同名 .rsrc、AppleDouble は .rsrc 1 個のみ。名前は Mac Roman で 1～255 バイト。";
     AceHint:"ACE 1.0 非固实归档。路径限 255 个 ASCII 字节，归档最多 256 MiB。超过 16 MiB 的文件仅存储。","ACE 1.0 非固實封存。路徑限 255 個 ASCII 位元組，封存最多 256 MiB。超過 16 MiB 的檔案僅儲存。","ACE 1.0, non-solid. Up to 255 ASCII bytes per path and 256 MiB per archive. Files above 16 MiB are stored.","ACE 1.0 非ソリッド。パスは ASCII で最大 255 バイト、書庫は最大 256 MiB。16 MiB を超えるファイルは無圧縮です。";
     DmsDisk:"DMS 按容量选择 880 或 1760 KiB OFS 数据盘。每级名称最多 30 个 Latin-1 字节。逐磁道选择较小的编码，最高使用 DEEP。","DMS 依容量選擇 880 或 1760 KiB OFS 資料盤。每層名稱最多 30 個 Latin-1 位元組。逐磁軌選用較小的編碼，最高使用 DEEP。","DMS chooses 880 or 1760 KiB OFS by capacity. Use up to 30 Latin-1 bytes per name. Tracks use the smallest candidate up to DEEP.","DMS は容量に応じて 880 または 1760 KiB の OFS を選択。各階層の名前は Latin-1 で最大 30 バイト。トラックごとに DEEP までの候補から最小の方式を選びます。";
     AmigaDisk:"ADF 写入 880 KiB OFS，HDF 写入 4 MiB 无分区 FFS。名称最多 30 个 Latin-1 字节。无压缩，不可引导。","ADF 寫入 880 KiB OFS，HDF 寫入 4 MiB 無分割區 FFS。名稱最多 30 個 Latin-1 位元組。無壓縮，不可開機。","ADF writes 880 KiB OFS, HDF writes 4 MiB flat FFS. Names up to 30 Latin-1 bytes. Uncompressed data disks without boot code.","ADF は 880 KiB の OFS、HDF は 4 MiB の非分割 FFS で作成。名前は Latin-1 で最大 30 バイト。非圧縮のデータ用で起動不可。";
@@ -158,6 +159,7 @@ impl Lang {
             Error::D64Name(s) => format!("{} · {s}", self.t(CbmDisk)),
             Error::LynxName(s) => format!("{} · {s}", self.t(CbmLynx)),
             Error::AmigaName(s) => format!("{} · {s}", self.t(AmigaDisk)),
+            Error::AppleFork => self.t(AppleForkHint).into(),
             Error::AceName(s) => format!("{} · {s}", self.t(AceHint)),
             Error::AtrName(s) => format!("{} · {s}", self.t(AtrHint)),
             Error::Uc2Name(s) => format!("{} · {s}", self.t(Uc2Hint)),

@@ -226,6 +226,8 @@ fn every_writable_suffix_round_trips_over_stdio() {
             "max_method_by_level",
             json!([0, 1, 1, 1, 2, 2, 3, 3, 4, 4]),
         ),
+        ("applesingle", "optional_explicit_pair", json!(true)),
+        ("appledouble", "resource_only", json!(true)),
         ("rpm", "write", json!(["cpio", "cpio.gz"])),
         ("rpm", "scripts", json!(false)),
         ("ace", "write", json!(["store", "lz77"])),
@@ -398,6 +400,9 @@ fn every_writable_suffix_round_trips_over_stdio() {
         assert_eq!(row["create"], fmt.writable());
         let (input, expected) = if matches!(fmt.suffix, "atr" | "uc2") {
             ("ATARI.BIN", data.as_slice())
+        } else if fmt.kind == spacelibre_zip::archive::Kind::AppleDouble {
+            fs::write(root.join("note.rsrc"), data).unwrap();
+            ("note.rsrc", data.as_slice())
         } else if matches!(fmt.suffix, "t64" | "d64" | "lnx") {
             ("DEMO.prg", program.as_slice())
         } else {

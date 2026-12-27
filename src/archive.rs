@@ -1,5 +1,6 @@
 mod ace;
 mod amiga;
+mod apple;
 mod arc;
 mod armor;
 mod atr;
@@ -79,6 +80,7 @@ pub enum Error {
     LynxName(String),
     AmigaName(String),
     AceName(String),
+    AppleFork,
     AtrName(String),
     HaName(String),
     PrgAddress(String),

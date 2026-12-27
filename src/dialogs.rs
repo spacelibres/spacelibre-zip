@@ -274,6 +274,9 @@ impl Draft {
         if matches!(fmt.kind, Kind::Sit | Kind::MacBinary | Kind::BinHex) {
             ui.label(t(MacName));
         }
+        if matches!(fmt.kind, Kind::Adf | Kind::Hdf) {
+            ui.label(t(AmigaDisk));
+        }
         if fmt.kind == Kind::Lynx {
             ui.label(t(CbmLynx));
         }

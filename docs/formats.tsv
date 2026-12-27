@@ -39,8 +39,8 @@ Pack-Ice	pi9	stream	yes	yes	yes	yes	001
 D64	d64	image	yes	yes	yes	yes	001
 T64	t64	image	yes	yes	yes	yes	001
 Lynx	lnx	archive	yes	yes	yes	yes	001
-ADF	adf	legacy	yes	yes	yes	no	-
-HDF	hdf	legacy	yes	yes	yes	no	-
+ADF	adf	image	yes	yes	yes	yes	001
+HDF	hdf	image	yes	yes	yes	yes	001
 DMS	dms	legacy	yes	yes	yes	no	-
 FAT12	img	image	yes	yes	yes	yes	001
 Atari MSA	msa	image	yes	yes	yes	yes	001

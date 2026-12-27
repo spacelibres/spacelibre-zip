@@ -227,7 +227,7 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 93);
+    assert_eq!(count, 95);
     assert_eq!(FORMATS.len(), 99);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
@@ -312,6 +312,9 @@ fn external_archives() {
     let files = [
         "ace/license1.ace",
         "amiga/ffs.adf",
+        "amiga/ofs.adf",
+        "amiga/blocks.hdf",
+        "amiga/partitions.hdf",
         "amiga/flat.hdf",
         "arc/store.arc",
         "arc/cpm.arc",
@@ -579,7 +582,10 @@ fn nested_and_encrypted_archives() {
         let password = if f.password() { "sample" } else { "" };
         let run = || -> Result<()> {
             let path = root.path().join(format!("test.{}", f.suffix));
-            let (input, name) = if matches!(f.kind, Kind::Arj | Kind::Sit | Kind::Lzx | Kind::Ha) {
+            let (input, name) = if matches!(
+                f.kind,
+                Kind::Arj | Kind::Sit | Kind::Lzx | Kind::Ha | Kind::Adf | Kind::Hdf
+            ) {
                 assert!(matches!(
                     create(
                         std::slice::from_ref(&input),

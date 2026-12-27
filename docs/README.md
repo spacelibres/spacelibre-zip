@@ -136,6 +136,18 @@
 
 `cargo test --release --locked --lib external_archives` 提取 unarc-rs 0.8.1 测试目录中的三个 [atari-tools 835d5a6](https://github.com/jhallen/atari-tools/tree/835d5a6) 镜像，再按原目录顺序重建。DOS 2.0D 和 2.5 全盘逐字节相等。DOS 2.0S 对照时只清零原盘已删除的 GONE.TXT 目录记录和第 96 扇区。运行 `cargo test --release --locked --test atr`，用独立读取器核对满盘和 64 项目录，覆盖空文件、盘型切换、分片、选择提取及损坏清理。仅含空文件时，unarc-rs 0.8.1 可能无法识别文件系统，这一情形仅验证本项目回读。
 
+### DMS 互读待验收
+
+[unarc-rs 的 DMS 样本](https://github.com/mkrueger/unarc-rs/tree/51c06b434995940b64b1b5e2f6b97d5f1b19680d/tests/dms)中，modes.dms 的读取已进入本项目回归。单独尝试用 [Ancient 2.3.0](https://github.com/temisu/ancient/releases/tag/v2.3.0) 的 d 命令建立独立基准时，modes.dms 原文校验失败，hd.dms 解码失败。它可解出 ndos.dms，并对 partial.dms 补零到整盘。不能据此判断混合模式或高密度样本损坏。下一步用 xDMS 1.3.2 复核，部分盘按磁道核对，另验完整 OFS 盘。此项尚未通过写入验收。
+
+### Amiga ADF 和 HDF
+
+[写入器](../src/archive/amiga.rs)依据 [ADFlib 文件系统说明](https://adflib.github.io/FAQ/adf_info.html)构造无压缩、无启动程序的 AmigaDOS 数据盘。ADF 为 DD 880 KiB、DOS0 OFS，每个 512 字节块最多存 488 字节。HDF 为 4 MiB 平面 DOS1 FFS，每块存 512 字节，使用三页分配位图。支持目录，每级限 1–30 个 Latin-1 字节，文件头和扩展块分别容纳 72 个数据块指针。未保留时间戳、权限、注释和链接。不写 RDB、目录缓存、非 512 字节块或可引导镜像。
+
+[独立验收](../tests/amiga.rs)使用 [amitools 0.8.1](https://github.com/cnvogelg/amitools)。将 xdftool 和 xdfscan 加入 PATH，运行 `cargo test --locked --release --test amiga -- --include-ignored`。两种自写镜像均通过 xdfscan，由 xdftool 提取目录中文件，分别比对 700,001 和 3,000,001 字节。同时用 xdftool 创建同规格镜像，回读文件、空目录及空文件。另测试 81 个同目录文件、跨 72 项指针表、缺卷、路径穿越、容量和损坏。读取回归包含[五份外部镜像](https://github.com/mkrueger/unarc-rs/tree/51c06b434995940b64b1b5e2f6b97d5f1b19680d/tests/amiga)，包括 RDB 分区和 1024 字节文件系统块。未在真机验证。
+
+OFS 数据块有校验和，FFS 文件内容无校验和。平面 HDF 没有独立记录总扇区数。测试中，4 MiB 镜像末尾少一个未用扇区时，根块位置和文件内容均未变，仍可解出。非整扇区截断及导致根块位置变化的截断会被拒绝。存档时请另存可信的整盘散列值核对完整性。
+
 ### Lynx
 
 [原生 Rust 读写](../src/archive/lynx.rs)按 254 字节分块，无压缩、加密或校验码。写入含一行 BASIC 提示，程序数据不作转换。每个文件最多 65,535 块，最多 4096 个文件。主名唯一，限 1–16 个大写英文字母、数字、连字符和内部空格，扩展名为小写 .prg、.seq、.usr。读取目录上限 1 MiB。可以读取带或不带 BASIC 头的归档，REL 提取记录数据，不保留侧扇区或记录长度。兼容末项未声明长度且目录余下为空的文件。拒绝实际数据短于声明长度的文件。

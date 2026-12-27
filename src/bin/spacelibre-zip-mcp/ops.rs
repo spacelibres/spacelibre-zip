@@ -47,6 +47,7 @@ impl From<Error> for Failure {
             Error::PrgName(_) => "t64_prg_name",
             Error::D64Name(_) => "d64_cbm_name",
             Error::LynxName(_) => "lynx_cbm_name",
+            Error::AmigaName(_) => "amiga_name",
             Error::AtrName(_) => "atr_dos_name",
             Error::HaName(_) => "ha_ascii_name",
             Error::PrgAddress(_) => "t64_prg_address",
@@ -228,6 +229,15 @@ impl Workspace {
                         "dos25":{"blocks":1010,"data_bytes_per_block":125,"image_bytes":133136},
                         "dos20d":{"blocks":707,"data_bytes_per_block":253,"image_bytes":183952}},
                     "compressed":false,"encrypted":false,"checksum":false,"bootable":false});
+            }
+            if matches!(f.kind, Kind::Adf | Kind::Hdf) {
+                let ofs = f.kind == Kind::Adf;
+                row["profile"] = json!({"write_filesystem":if ofs {"OFS"} else {"FFS"},
+                    "write_names":"1-30 Latin-1 bytes per component",
+                    "write_image_bytes":if ofs {901120} else {4194304},
+                    "block_size":512,"data_bytes_per_block":if ofs {488} else {512},
+                    "write_partitioned":false,"bootable":false,"compressed":false,
+                    "encrypted":false,"metadata_checksum":true,"data_checksum":ofs});
             }
             if f.kind == Kind::Lynx {
                 row["profile"] = json!({"flat_files_only":true,"write":["prg","seq","usr"],

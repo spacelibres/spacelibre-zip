@@ -31,12 +31,13 @@
 | 0.1.42 DOS ICE | [LH1 流式压缩、独立提取与边界](../tests/ice.rs)和 [TD0 共用编解码器回归](../tests/floppy.rs) | 原版 DOS 工具互读及更多存量样本。格式本身无校验码 |
 | 0.1.43 Atari Pack-Ice | [字节流写入、字流及位平面读取测试](../tests/pack_ice.rs)和 [Ancient 交叉验证](README.md#atari-pack-ice) | 早期版本真实样本、更多图片变体及原版编码器互读 |
 | 0.1.44 Lynx | [cbmconvert 双向交换、分块与路径测试](../tests/lynx.rs)，支持 PRG、SEQ、USR 无压缩写入 | REL、DEL 仅读取。未验证真机 |
+| 0.1.45 Amiga ADF、HDF | [OFS DD、平面 FFS 双向互读与损坏测试](../tests/amiga.rs) | 不写 RDB 分区、启动代码、DOS2–5 和非 512 字节块。尚未验证真机 |
 
 ## 待办顺序
 
 1. 已完成 ZPAQ 快照列表和按版本恢复。新增、删除、重命名、修改、无变化和空目录逐版对比。截断事务拒绝恢复，源归档保持不变。
-2. 已完成 D88、普通 TD0、TeleDisk 2.x 高级 TD0、CQM、CPCEMU DSK/EDSK 的 FAT12 子集。TeleDisk 1.x LZW 尚缺独立样本，单独收集。CP/M 写入需先确定 8.3 文件名、程序头、记录填充和精确长度的处理。下一项按第 3 步核查 ADF。
-3. 缩小只读差距。已交付 ARC、ZOO 常用方法和经典 SQ。T64 已支持普通 PRG 写入。D64 已支持 35 磁道数据盘。ATR 已支持三种 DOS 2 数据盘。Amiga LZX 已支持模式 0、2 分文件写入。HA 已实现 CPY、ASC、HSC 读写和解码配额。DOS JAR 目前只读。UC2 已支持单层短文件名与 Ultra 方法 3 写入。SQZ 已支持方法 0、1 写入。Hyper 已支持 ST、HP 读写。DOS ICE 已支持 LH1 流式读写。Atari Pack-Ice 已修复反向引用并支持 ICE! 写入。Lynx 已支持 PRG、SEQ、USR 存储。接着核查 ADF、HDF、DMS、ACE 和 RPM。每项说明哪些方法压缩、哪些仅存储。软件包须单独验证目录结构与元数据。
+2. 已完成 D88、普通 TD0、TeleDisk 2.x 高级 TD0、CQM、CPCEMU DSK/EDSK 的 FAT12 子集。TeleDisk 1.x LZW 尚缺独立样本，单独收集。CP/M 写入需先确定 8.3 文件名、程序头、记录填充和精确长度的处理。下一项按第 3 步核查 DMS。
+3. 缩小只读差距。已交付 ARC、ZOO 常用方法和经典 SQ。T64 已支持普通 PRG 写入。D64 已支持 35 磁道数据盘。ATR 已支持三种 DOS 2 数据盘。Amiga LZX 已支持模式 0、2 分文件写入。HA 已实现 CPY、ASC、HSC 读写和解码配额。DOS JAR 目前只读。UC2 已支持单层短文件名与 Ultra 方法 3 写入。SQZ 已支持方法 0、1 写入。Hyper 已支持 ST、HP 读写。DOS ICE 已支持 LH1 流式读写。Atari Pack-Ice 已修复反向引用并支持 ICE! 写入。Lynx 已支持 PRG、SEQ、USR 存储。ADF、HDF 支持两种无压缩数据盘写入。接着核查 DMS、ACE 和 RPM。每项说明哪些方法压缩、哪些仅存储。软件包须单独验证目录结构与元数据。
 4. 扩大经典 Mac 兼容性。收集 Compact Pro、AppleSingle、AppleDouble、MacZip、StuffIt 变体的外部样本。覆盖重复名称、空分支、目录、中文和不可编码名称，不能静默丢失资源分支。
 5. 补主流归档及镜像的变体。按用户文件和独立样本优先处理编码、分卷互读、大目录、固实选择性提取、损坏诊断、内存上限及取消响应。按相同硬件和数据集记录性能，保留不占优势的结果。
 6. 扩充候选池。复查[公开代码候选清单](github-candidates.tsv)，另查标准、博物馆样本库和原始工具。按容器版本、编码方法、分卷方式归类。新发现的独立格式继续入队，别名和组合单列。缺少规格、授权或样本时记录具体缺口，推进其他有证据的项目。

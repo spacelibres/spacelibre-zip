@@ -40,6 +40,7 @@ impl From<Error> for Failure {
             Error::ArcName(_) => "arc_ascii_8_3",
             Error::ZooName(_) => "zoo_ascii_8_3",
             Error::Uc2Name(_) => "uc2_uppercase_8_3",
+            Error::SqzName(_) => "sqz_ascii_8_3",
             Error::SqName(_) => "sq_ascii_8_3",
             Error::PrgName(_) => "t64_prg_name",
             Error::D64Name(_) => "d64_cbm_name",
@@ -175,6 +176,12 @@ impl Workspace {
                     "max_archive_bytes":256<<20,"max_read_file_bytes":256<<20,
                     "checksum":"UC2 XOR-16","encrypted":false,"damage_protection":false,
                     "native_volumes":false,"revisions":false});
+            }
+            if f.kind == Kind::Sqz {
+                row["profile"] = json!({"read":[0,1,2,3,4],"write":[0,1],
+                    "write_names":"ASCII 8.3","flat_write":true,"max_archive_bytes":256<<20,
+                    "max_read_file_bytes":256<<20,"max_compress_bytes":16<<20,
+                    "checksum":["header sum","CRC-32"],"encrypted":false});
             }
             if f.kind == Kind::Ha {
                 row["profile"] = json!({"read":[0,1,2,14],"write":[0,1,2,14],"write_names":"ASCII",

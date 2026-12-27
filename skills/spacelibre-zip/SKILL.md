@@ -17,6 +17,8 @@ Use the user's language. Discover the five archive tools on the configured local
 
 ## Format limits
 
+For SQZ (HLSQZ 1), query `archive_formats` with `{"suffix":"sqz"}`. Write flat ASCII 8.3 files without level or encryption. Method 1 is selected only if it saves space on members up to 16 MiB. Larger files are stored. Methods 2–4 are read-only. Archive limit is 256 MiB.
+
 For UC2, query `archive_formats` with `{"suffix":"uc2"}`. Create flat uppercase ASCII 8.3 files only, up to 64 MiB each and 256 MiB per archive. Avoid names starting with -, ~ or U$~. Use Ultra method 3 by omitting level. Numbered slices work. Native volumes, long-name tags, revisions, Turbo and damage protection are unsupported.
 
 For DOS JAR (.j), query `archive_formats` with `{"suffix":"j"}`. JAR32 1.02 presets 1–4 are tested for reading only. Listing and selective extraction decode solid data, up to 256 MiB of input and 256 MiB of expanded files. Do not estimate per-file packed sizes. Treat Java .jar as ZIP.

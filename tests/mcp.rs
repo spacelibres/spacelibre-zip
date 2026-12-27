@@ -223,6 +223,8 @@ fn every_writable_suffix_round_trips_over_stdio() {
         ("atr", "default_layout", json!("auto")),
         ("lzx", "write", json!([0, 2])),
         ("uc2", "write", json!([3])),
+        ("sqz", "read", json!([0, 1, 2, 3, 4])),
+        ("sqz", "write", json!([0, 1])),
         (".J", "verified_presets", json!([1, 2, 3, 4])),
         ("j", "write", json!([])),
         ("ha", "write", json!([0, 1, 2, 14])),

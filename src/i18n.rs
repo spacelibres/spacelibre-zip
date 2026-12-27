@@ -81,6 +81,7 @@ strings! {
     Formats:"支持的格式","支援的格式","Formats","対応形式";
     Single:"此格式仅支持单个文件","此格式僅支援單一檔案","One regular file only","単一ファイル専用";
     Latin:"仅支持 Latin-1 文件名，中文请选 ZIP 或 7Z","僅支援 Latin-1 檔名，中文請選 ZIP 或 7Z","Latin-1 names only. Use ZIP or 7Z for Unicode.","Latin-1 の名前のみ対応。日本語には ZIP か 7Z を選択してください";
+    SqzHint:"SQZ 限单层 ASCII 8.3 文件名。超过 16 MiB 或压缩后不变小的文件原样存储。","SQZ 限單層 ASCII 8.3 檔名。超過 16 MiB 或壓縮後未變小的檔案原樣儲存。","SQZ requires flat ASCII 8.3 file names. Files over 16 MiB or without compression savings are stored.","SQZ には階層のない ASCII 8.3 形式のファイル名を使用します。16 MiB を超える場合や縮小しない場合は無圧縮で保存します。";
     Uc2Hint:"UC2 只打包单层文件，使用大写 ASCII 8.3 名称，每个文件最多 64 MiB。","UC2 僅封裝單層檔案，使用大寫 ASCII 8.3 名稱，每個檔案最多 64 MiB。","UC2 requires flat files with uppercase ASCII 8.3 names, up to 64 MiB each.","UC2 では階層のない大文字 ASCII 8.3 形式のファイル名を使用します。1 ファイル最大 64 MiB。";
     DosJarHint:"DOS JAR 1.02（.j）只读，固实解码上限 256 MiB。Java .jar 使用 ZIP。","DOS JAR 1.02（.j）唯讀，固實解碼上限 256 MiB。Java .jar 使用 ZIP。","DOS JAR 1.02 (.j) is read-only with a 256 MiB solid decode limit. Java .jar uses ZIP.","DOS JAR 1.02（.j）は読み取り専用。ソリッド展開の上限は 256 MiB です。Java .jar は ZIP です。";
     ForceHsc:"强制用 HSC 压缩非空文件","強制以 HSC 壓縮非空檔案","Force HSC for nonempty files","空でないファイルに HSC を指定";
@@ -148,6 +149,7 @@ impl Lang {
             Error::D64Name(s) => format!("{} · {s}", self.t(CbmDisk)),
             Error::AtrName(s) => format!("{} · {s}", self.t(AtrHint)),
             Error::Uc2Name(s) => format!("{} · {s}", self.t(Uc2Hint)),
+            Error::SqzName(s) => format!("{} · {s}", self.t(SqzHint)),
             Error::HaName(s) => format!("{} · {s}", self.t(HaHint)),
             Error::PrgName(s) => format!("{} · {s}", self.t(Tape)),
             Error::PrgAddress(s) => format!("{} · {s}", self.t(PrgRange)),

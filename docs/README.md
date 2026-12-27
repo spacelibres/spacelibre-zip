@@ -55,6 +55,17 @@
 
 运行 `cargo test --release --locked --test t64` 使用 unarc-rs 0.8.1 提取并核对每个字节。运行 `cargo test --release --locked --lib external_archives` 交叉比对该依赖的 `test.t64` 和 `c3c6.t64`，两者数据排列顺序不同。Linux 通过 `cargo test --release --locked --test interoperability t64_programs -- --ignored` 调用 [cbmconvert](https://manpages.debian.org/testing/cbmconvert/cbmconvert.1.en.html) 的 `-N -t` 模式核对 PRG。
 
+### SQZ
+
+[HLSQZ 1 容器](../src/archive/sqz.rs)使用小端 DOS 时间格式。[方法 1 编码器](../src/archive/sqz/method.rs)使用 32 KiB 窗口，最多 16,383 个符号一块，编码 3–130 字节匹配。写入单层 ASCII 8.3 文件。65 字节至 16 MiB 的文件仅在压缩后更小时使用方法 1，其余原样存储。大文件流式写入。归档和展开的单文件各限 256 MiB。
+
+读取方法 0、1、2、3、4。检查文件头加和、名称、尺寸与结束记录，提取和测试时校验 CRC-32。跳过注释，不验证注释内容。拒绝密码块、未知方法和不支持的附加记录。[方法 1 解码器](../src/archive/sqz/decode.rs)逐块检查符号数和输出长度，每个文件最多 65,536 块。方法 2–4 使用 Rust 依赖 unarc-rs 解码。压缩文件会缓冲单个成员。
+
+- [格式笔记](https://github.com/mkrueger/unarc-rs/blob/51c06b434995940b64b1b5e2f6b97d5f1b19680d/doc/sqz.md)和[独立样本](https://github.com/mkrueger/unarc-rs/tree/51c06b434995940b64b1b5e2f6b97d5f1b19680d/tests/sqz)。运行 `cargo test --locked --release --lib external_archives` 核对方法 1–4 的 LICENSE。两份存储样本含父目录路径。运行 `cargo test --locked --release --lib sqz_external_store_and_crc` 确认原件拒绝提取，在临时副本中只替换文件名和头校验再验证原始载荷。
+- 运行 `cargo test --release --locked --test sqz`，用 unarc-rs 0.8.1 的 SqzArchive 独立读取本项目输出，逐字节核对空文件、多块、长重复、混合与随机数据，覆盖路径、取消、缺卷和损坏。仍需用原版 SQZ.EXE 核对写入。方法 2–4 未开放写入。
+
+运行 `cargo test --locked --release --test dos_boundaries -- --include-ignored --nocapture` 可复查 [SQZ 与 UC2 的 116 文件边界样本](../tests/dos_boundaries.rs)，需先设置下节的 `UC2_REFERENCE`。每种格式均由本项目和独立读取器解出后逐字节检查。样本覆盖 29 种长度的全零、伪随机、周期和混合内容。
+
 ### UltraCompressor II
 
 [UC2 容器](../src/archive/uc2.rs)与 [Ultra 编解码器](../src/archive/uc2/ultra.rs)依据[公开格式笔记](https://github.com/klauspost/uc2/blob/53622f89ada1cf0d4a69f91b653bdd44ec5b0f92/docs/format.md)实现。用 Rust 依赖 unarc-rs 的内置字典解码固定的内存测试流，取回并核对 49,152 字节的标准字典。外部归档由本项目解码。目录和文件都检查原格式的 16 位异或校验。它只能发现部分损坏。

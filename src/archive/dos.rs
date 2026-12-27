@@ -1,7 +1,19 @@
-//! Common constraints and byte encodings for DOS ARC and ZOO writers.
+//! Shared constraints and byte encodings for DOS archives.
 use super::*;
 
 pub(super) const LIMIT: u64 = 256 << 20;
+
+pub(super) struct Checked<R> {
+    pub(super) source: R,
+    pub(super) hash: crc32fast::Hasher,
+}
+impl<R: Read> Read for Checked<R> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let n = self.source.read(buf)?;
+        self.hash.update(&buf[..n]);
+        Ok(n)
+    }
+}
 
 pub(super) fn check(e: &Entry, invalid: fn(String) -> Error) -> Result<()> {
     if e.dir || e.name.contains('/') {

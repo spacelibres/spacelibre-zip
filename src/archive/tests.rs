@@ -224,7 +224,7 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 88);
+    assert_eq!(count, 89);
     assert_eq!(FORMATS.len(), 99);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
@@ -249,6 +249,36 @@ fn unarc_fixtures() -> PathBuf {
         .expect(
             "set UNARC_FIXTURES to unarc-rs 0.8.1 tests directory when using a vendored registry",
         )
+}
+
+#[test]
+fn sqz_external_store_and_crc() -> Result<()> {
+    let fixtures = unarc_fixtures();
+    let temp = tempfile::tempdir()?;
+    let p = Progress::default();
+    for name in ["store.sqz", "wrongcrc.sqz"] {
+        let sample = fixtures.join("sqz").join(name);
+        // Both upstream stored archives contain a parent traversal. Check
+        // rejection first, then isolate payload validation under a safe name.
+        assert!(matches!(inspect(&sample, "", &p), Err(Error::Unsafe(_))));
+        let mut bytes = fs::read(sample)?;
+        assert_eq!(&bytes[28..38], b"..\\LICENSE");
+        bytes[28..38].copy_from_slice(b"SAMPLE.TXT");
+        bytes[9] = bytes[10..38].iter().copied().fold(0u8, u8::wrapping_add);
+        let path = temp.path().join(name);
+        fs::write(&path, bytes)?;
+        let cat = inspect(&path, "", &p)?;
+        let result = unpack(&path, &cat, "", &Default::default(), Some(temp.path()), &p);
+        if name == "store.sqz" {
+            assert_eq!(
+                fs::read(result?.unwrap().join("SAMPLE.TXT"))?,
+                fs::read(fixtures.parent().unwrap().join("LICENSE"))?
+            );
+        } else {
+            assert!(result.is_err());
+        }
+    }
+    Ok(())
 }
 
 /// The fixtures ship with the pinned dependency. No network or external archiver needed.
@@ -283,6 +313,9 @@ fn external_archives() {
         "qqq/license.sq",
         "qqq/license.sq2",
         "sqz/license_m1.sqz",
+        "sqz/license_m2.sqz",
+        "sqz/license_m3.sqz",
+        "sqz/license_m4.sqz",
         "t64/test.t64",
         "t64/c3c6.t64",
         "uc2/normal.uc2",
@@ -330,7 +363,7 @@ fn external_archives() {
             for e in cat.entries.iter().filter(|e| !e.dir) {
                 assert_eq!(fs::metadata(dest.join(&e.name))?.len(), e.size);
             }
-            if file.starts_with("uc2/") {
+            if file.starts_with("uc2/") || file.starts_with("sqz/") {
                 assert_eq!(
                     fs::read(dest.join("LICENSE"))?,
                     fs::read(fixtures.parent().unwrap().join("LICENSE"))?

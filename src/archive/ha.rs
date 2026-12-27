@@ -1,5 +1,5 @@
 //! HA v2 headers. CPY, ASC, HSC and directory entries.
-use super::{extended::Mode, *};
+use super::{dos::Checked, extended::Mode, *};
 use std::io::{BufRead, Seek};
 mod asc;
 mod coding;
@@ -8,18 +8,6 @@ mod hsc;
 const LIMIT: u64 = 256 << 20;
 const ENCODE_LIMIT: u64 = 16 << 20;
 const COMPARE_LIMIT: u64 = 4 << 20;
-
-struct Checked<R> {
-    source: R,
-    hash: crc32fast::Hasher,
-}
-impl<R: Read> Read for Checked<R> {
-    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
-        let n = self.source.read(buf)?;
-        self.hash.update(&buf[..n]);
-        Ok(n)
-    }
-}
 
 pub(super) fn write(
     out: &mut File,

@@ -20,6 +20,7 @@ mod pna;
 mod sit;
 mod sq;
 mod squeeze;
+mod sqz;
 mod t64;
 mod uc2;
 mod volumes;
@@ -61,6 +62,7 @@ pub enum Error {
     ZooName(String),
     Uc2Name(String),
     SqName(String),
+    SqzName(String),
     PrgName(String),
     D64Name(String),
     AtrName(String),

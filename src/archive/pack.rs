@@ -85,6 +85,7 @@ pub(super) fn write(
         Kind::Arc => arc::write(out, entries, paths, level, p)?,
         Kind::Zoo => zoo::write(out, entries, paths, level, p)?,
         Kind::Uc2 => uc2::write(out, entries, paths, p)?,
+        Kind::Sqz => sqz::write(out, entries, paths, p)?,
         Kind::Sq => sq::write(out, &entries[0], &paths[0], p)?,
         Kind::T64 => t64::write(out, entries, paths, p)?,
         Kind::D64 => d64::write(out, entries, paths, p)?,

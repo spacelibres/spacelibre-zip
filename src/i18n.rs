@@ -1,20 +1,64 @@
 use crate::archive::Error;
 use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Copy, PartialEq, Serialize, Deserialize)]
-pub enum Lang {
-    Hans,
-    Hant,
-    En,
-    Ja,
+// Each added catalog is an exhaustive match. A missing key fails the build.
+macro_rules! languages {
+    ($arg:ident; $($lang:ident => $code:literal),*) => {
+        #[derive(Debug,Clone,Copy,PartialEq,Serialize,Deserialize)]
+        pub enum Lang { Hans,Hant,En,Ja,$($lang,)* }
+        impl Lang {
+            pub const ALL: &'static [Self] = &[Self::Hans,Self::Hant,Self::En,Self::Ja,$(Self::$lang,)*];
+            pub fn code(self)->&'static str {
+                match self { Self::Hans=>"zh-CN",Self::Hant=>"zh-TW",Self::En=>"en", Self::Ja=>"ja", $(Self::$lang=>$code,)* }
+            }
+            fn catalog(self, $arg: Key)->Option<&'static str>{
+                Some(match self {
+                    Self::Hans|Self::Hant|Self::En|Self::Ja=>return None,
+                    $(Self::$lang=>include!(concat!("locales/", $code, ".rs")),)*
+                })
+            }
+        }
+    }
 }
-
+languages! { key;
+    Ko => "ko",
+    Es => "es",
+    Pt => "pt",
+    Fr => "fr",
+    De => "de",
+    It => "it",
+    Ru => "ru",
+    Uk => "uk",
+    Ar => "ar",
+    Hi => "hi",
+    Tr => "tr",
+    Id => "id",
+    Vi => "vi",
+    Th => "th",
+    Nl => "nl",
+    Pl => "pl",
+    Fa => "fa",
+    He => "he",
+    Sv => "sv",
+    Ms => "ms",
+    Bn => "bn",
+    Ur => "ur",
+    El => "el",
+    Ro => "ro",
+    Cs => "cs",
+    Fi => "fi",
+    Da => "da",
+    Hu => "hu"
+}
 macro_rules! strings {
     ($($key:ident: $cn:literal,$tw:literal,$en:literal,$ja:literal;)*) => {
-        #[derive(Clone,Copy)]
+        #[derive(Debug,Clone,Copy)]
         pub enum Key { $($key,)* }
+        #[cfg(test)]
+        impl Key { pub const ALL: &[Key] = &[$(Self::$key,)*]; }
         impl Lang {
             pub fn t(self, key: Key) -> &'static str {
+                if let Some(value)=self.catalog(key) {return value;}
                 match key { $(Key::$key => [$cn,$tw,$en,$ja][self as usize],)* }
             }
         }
@@ -87,7 +131,7 @@ strings! {
     Standard:"标准","標準","Normal","標準";
     Best:"极限","最高","Best","最高";
     AdvancedTd:"高级 LZHUF","進階 LZHUF","Advanced LZHUF","高度な LZHUF";
-    DiskLayout:"720 KiB FAT12 镜像","720 KiB FAT12 映像檔","720 KiB FAT12 image","720 KiB FAT12 イメージ";
+    DiskLayout:"磁盘布局","磁碟配置","Disk layout","ディスク構成";
     Encrypt:"设置密码","設定密碼","Set password","パスワードを設定";
     Password:"输入密码","輸入密碼","Enter password","パスワードを入力";
     Confirm:"再次输入密码","再次輸入密碼","Confirm password","パスワードを再入力";
@@ -139,23 +183,47 @@ strings! {
     Changed:"文件已更改或大小不匹配","檔案已變更或大小不符","File changed or size mismatch","ファイルが変更されたかサイズが一致しません";
     Exists:"文件已存在，请换一个名称","檔案已存在，請使用其他名稱","File already exists. Choose another name.","同名のファイルがあります。別の名前を指定してください";
 }
+impl Lang {
+    pub fn rtl(self) -> bool {
+        matches!(self, Self::Ar | Self::He | Self::Ur | Self::Fa)
+    }
+    pub fn from_tag(tag: &str) -> Option<Self> {
+        let normalized = tag
+            .split(['.', '@'])
+            .next()?
+            .trim()
+            .replace('_', "-")
+            .to_ascii_lowercase();
+        let mut parts = normalized.split('-');
+        let primary = match parts.next()? {
+            "zh" => {
+                let mut traditional = false;
+                for part in parts {
+                    match part {
+                        "hant" => return Some(Self::Hant),
+                        "hans" => return Some(Self::Hans),
+                        "hk" | "mo" | "tw" => traditional = true,
+                        p if p.len() == 1 => break,
+                        _ => {}
+                    }
+                }
+                return Some(if traditional { Self::Hant } else { Self::Hans });
+            }
+            "iw" => "he",
+            "in" => "id",
+            other => other,
+        };
+        Self::ALL
+            .iter()
+            .copied()
+            .find(|lang| lang.code() == primary)
+    }
+}
 impl Default for Lang {
     fn default() -> Self {
-        let s = sys_locale::get_locale()
-            .unwrap_or_default()
-            .replace('_', "-")
-            .to_lowercase();
-        if s.starts_with("ja") {
-            Self::Ja
-        } else if s.starts_with("zh") {
-            if ["hant", "tw", "hk", "mo"].iter().any(|k| s.contains(k)) {
-                Self::Hant
-            } else {
-                Self::Hans
-            }
-        } else {
-            Self::En
-        }
+        sys_locale::get_locales()
+            .find_map(|s| Self::from_tag(&s))
+            .unwrap_or(Self::En)
     }
 }
 impl Lang {
@@ -206,5 +274,45 @@ impl Lang {
             }
             Error::Other(s) => format!("{} · {s}", self.t(Failed)),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn desktop_languages_match_website() {
+        let web = include_str!("../tools/site/public/languages.js");
+        let mut codes: Vec<_> = web
+            .lines()
+            .filter_map(|s| s.strip_prefix('\'')?.split_once("':").map(|p| p.0))
+            .collect();
+        codes.sort_unstable();
+        let mut desktop: Vec<_> = Lang::ALL.iter().map(|l| l.code()).collect();
+        desktop.sort_unstable();
+        assert_eq!(desktop, codes);
+        assert_eq!(Lang::ALL.len(), 32);
+        for &lang in Lang::ALL {
+            assert_eq!(Lang::from_tag(lang.code()), Some(lang));
+            assert_eq!(
+                serde_json::from_str::<Lang>(&serde_json::to_string(&lang).unwrap()).unwrap(),
+                lang
+            );
+            for &key in Key::ALL {
+                assert!(!lang.t(key).trim().is_empty(), "{lang:?} {key:?}");
+            }
+        }
+        for (tag, expected) in [
+            ("zh_HK.UTF-8", Lang::Hant),
+            ("zh-Hans-TW", Lang::Hans),
+            ("ZH-hant", Lang::Hant),
+            ("pt_BR", Lang::Pt),
+            ("iw-IL", Lang::He),
+            ("in-ID", Lang::Id),
+            ("ur-PK", Lang::Ur),
+        ] {
+            assert_eq!(Lang::from_tag(tag), Some(expected));
+        }
+        assert_eq!(Lang::from_tag("unknown"), None);
     }
 }

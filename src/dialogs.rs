@@ -173,7 +173,7 @@ impl Draft {
         let t = |k| lang.t(k);
         ui.set_width(540.);
         heading(ui, t(Create));
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.button(t(Files)).clicked()
                 && let Some(paths) = rfd::FileDialog::new().pick_files()
             {
@@ -376,7 +376,7 @@ impl Draft {
             }
         }
         if fmt.levels() && !(fmt.kind == Kind::Ha && self.ha_hsc) {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label(t(Level));
                 let last = if fmt.kind == Kind::Td0 {
                     AdvancedTd
@@ -388,7 +388,7 @@ impl Draft {
                 }
             });
         }
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             let swm = fmt.kind == Kind::Swm;
             if fmt.kind == Kind::Zpaq && self.journal {
                 if self.previous.is_some() && ui.button(t(ClearBase)).clicked() {
@@ -488,9 +488,9 @@ impl Draft {
     }
 }
 #[test]
-fn compact_pro_controls_fit_small_window() {
+fn localized_controls_fit_small_window() {
     let ctx = Context::default();
-    crate::vi::fonts(&ctx);
+    crate::vi::fonts(&ctx, Lang::En);
     let screen = Rect::from_min_size(Pos2::ZERO, vec2(780., 560.));
     let mut draft = Draft {
         format: FORMATS.iter().position(|f| f.kind == Kind::Cpt).unwrap(),
@@ -501,24 +501,40 @@ fn compact_pro_controls_fit_small_window() {
     };
     for c in crate::vi::themes() {
         c.style(&ctx);
-        for lang in [Lang::Hans, Lang::Hant, Lang::En, Lang::Ja] {
-            let mut area = Rect::NOTHING;
-            // Let egui settle the modal size after each change of language.
-            for _ in 0..3 {
-                let _ = ctx.run_ui(
-                    RawInput {
-                        screen_rect: Some(screen),
-                        ..Default::default()
-                    },
-                    |ui| {
-                        area = dialog("create", c)
-                            .show(ui.ctx(), |ui| draft.form(ui, c, lang))
-                            .response
-                            .rect;
-                    },
+        for &lang in Lang::ALL {
+            for kind in [
+                Kind::Cpt,
+                Kind::Zip,
+                Kind::Pna,
+                Kind::Zpaq,
+                Kind::Atr,
+                Kind::Swm,
+            ] {
+                draft.format = FORMATS.iter().position(|f| f.kind == kind).unwrap();
+                draft.encrypt = kind == Kind::Zip;
+                draft.journal = kind == Kind::Zpaq;
+                draft.previous = draft.journal.then(|| "base.zpaq".into());
+                let mut area = Rect::NOTHING;
+                // Let egui settle the modal size after each change of language.
+                for _ in 0..3 {
+                    let _ = ctx.run_ui(
+                        RawInput {
+                            screen_rect: Some(screen),
+                            ..Default::default()
+                        },
+                        |ui| {
+                            area = dialog("create", c)
+                                .show(ui.ctx(), |ui| draft.form(ui, c, lang))
+                                .response
+                                .rect;
+                        },
+                    );
+                }
+                assert!(
+                    area.is_positive() && screen.contains_rect(area),
+                    "{lang:?} {kind:?}: {area:?}"
                 );
             }
-            assert!(area.is_positive() && screen.contains_rect(area), "{area:?}");
         }
     }
 }

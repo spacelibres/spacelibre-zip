@@ -1,5 +1,11 @@
 # 版本记录
 
+## 0.1.57
+
+- 桌面应用从 4 种界面语言扩展至与官网相同的 32 种。首次打开根据系统首选语言匹配，已保存的选择会保留。点击右上角的语言名称即可切换。
+- 安装确认、右键压缩命令、进度、错误和格式提示使用桌面语言。随应用附带 Noto 字体，调整长按钮与阿拉伯语、希伯来语、波斯语和乌尔都语的首页阅读顺序。系统对话框仍由操作系统本地化。
+- Desktop and setup now support the same 32 languages as the download site. Select your language in the upper right. The desktop remembers it across launches and updates.
+
 ## 0.1.56
 
 - 自动更新优先从 [官网](https://zip.spacelibre.cn/) 获取已签名版本。官网网络不可用时转到 GitHub，签名或内容校验失败立即停止。

@@ -102,9 +102,10 @@ impl Package {
         let mut remaining = 512u64 << 20;
         let mut files = vec![];
         // No paths from the ZIP directory are ever joined to the install path.
-        let guide = zip
-            .file_names()
-            .any(|s| s.is_ok_and(|name| name == "docs/install.md"));
+        let extra = ["docs/install.md", "CJK-OFL.txt", "OFL.txt"]
+            .into_iter()
+            .filter(|&file| zip.file_names().any(|s| s.is_ok_and(|name| name == file)))
+            .collect::<Vec<_>>();
         for name in [
             DESKTOP,
             &server,
@@ -120,7 +121,7 @@ impl Package {
             "skills/spacelibre-zip/agents/openai.yaml",
         ]
         .into_iter()
-        .chain(guide.then_some("docs/install.md"))
+        .chain(extra)
         {
             let mut file = zip.by_name(name)?;
             let size = file.size();
@@ -247,6 +248,9 @@ pub fn install(lang: Lang) -> io::Result<bool> {
         package.stage(&root()?)?.launch(lang, None)?;
     }
     Ok(true)
+}
+pub fn localize_shortcut(lang: Lang) -> io::Result<()> {
+    shell::register(&std::env::current_exe()?, lang)
 }
 pub fn installed() -> bool {
     let (Ok(base), Ok(exe)) = (root(), std::env::current_exe()) else {

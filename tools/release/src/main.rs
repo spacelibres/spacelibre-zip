@@ -102,6 +102,19 @@ fn validate_archive(bytes: &[u8], sha: &str, exe: &str) {
             .lines()
             .any(|l| l == format!("version = \"{}\"", version.trim()))
     );
+    if self::version(version.trim()).unwrap() >= [0, 1, 57] {
+        for name in ["OFL.txt", "CJK-OFL.txt"] {
+            let mut text = String::new();
+            zip.by_name(name)
+                .unwrap()
+                .read_to_string(&mut text)
+                .unwrap();
+            assert_eq!(
+                text.replace("\r\n", "\n"),
+                source(sha, &format!("assets/fonts/{name}")).replace("\r\n", "\n")
+            );
+        }
+    }
     for name in zip.file_names() {
         let name = name.unwrap();
         assert!(

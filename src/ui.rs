@@ -94,6 +94,14 @@ pub fn icon(ui: &Ui, center: Pos2, i: Icon, color: Color32) {
         }
     }
 }
+fn fit(ui: &Ui, s: &str, size: f32, width: f32) -> FontId {
+    let measured = ui
+        .painter()
+        .layout_no_wrap(s.into(), bold(size), Color32::WHITE)
+        .size()
+        .x;
+    bold((size * (width / measured).min(1.)).max(11.))
+}
 pub fn action(ui: &mut Ui, c: Palette, r: Rect, i: Icon, s: &str, primary: bool) -> bool {
     let resp = ui
         .interact(r, ui.scope_id().with(("action", s)), Sense::click())
@@ -122,9 +130,14 @@ pub fn action(ui: &mut Ui, c: Palette, r: Rect, i: Icon, s: &str, primary: bool)
         ),
         StrokeKind::Inside,
     );
-    let font = bold(if r.height() > 43. { 16. } else { 14. });
+    let font = fit(
+        ui,
+        s,
+        if r.height() > 43. { 16. } else { 14. },
+        r.width() - 42.,
+    );
     let text = ui.painter().layout_no_wrap(s.into(), font.clone(), fg);
-    let x = r.center().x - (text.size().x + 30.) / 2.;
+    let x = (r.center().x - (text.size().x + 30.) / 2.).max(r.left() + 5.);
     icon(ui, pos2(x + 10., r.center().y), i, fg);
     label(
         ui,
@@ -133,7 +146,7 @@ pub fn action(ui: &mut Ui, c: Palette, r: Rect, i: Icon, s: &str, primary: bool)
         font,
         fg,
     );
-    resp.clicked()
+    resp.on_hover_text(s).clicked()
 }
 impl App {
     pub fn screen(&mut self, ui: &mut Ui) {
@@ -176,10 +189,11 @@ impl App {
         );
         let prev = (self.settings.theme, self.settings.lang);
         ComboBox::from_id_salt("language")
-            .width(118.)
+            .width(134.)
+            .height(340.)
             .selected_text(self.t(Language))
             .show_ui(&mut h, |ui| {
-                for lang in [Lang::Hans, Lang::Hant, Lang::En, Lang::Ja] {
+                for &lang in Lang::ALL {
                     ui.selectable_value(&mut self.settings.lang, lang, lang.t(Language));
                 }
             });
@@ -200,6 +214,15 @@ impl App {
         }
         if prev != (self.settings.theme, self.settings.lang) {
             self.settings.save();
+            if prev.1 != self.settings.lang
+                && crate::delivery::installed()
+                && let Err(e) = crate::delivery::localize_shortcut(self.settings.lang)
+            {
+                self.error = Some(e.into());
+            }
+            if prev.1 != self.settings.lang && (prev.1.rtl() || self.settings.lang.rtl()) {
+                crate::vi::fonts(ui.ctx(), self.settings.lang);
+            }
             let next = self.c();
             next.style(ui.ctx());
             self.art = Art::new(ui.ctx(), next);
@@ -315,24 +338,43 @@ impl App {
         let height = (r.height() * 0.58).clamp(230., 326.);
         let hero = area(r.left(), r.top(), r.width(), height);
         p.rect_filled(hero, 16, c.card);
+        let rtl = self.settings.lang.rtl();
+        let edge = if r.width() > 830. { 48. } else { 32. };
+        let align = |offset: f32| {
+            if rtl {
+                r.right() - offset
+            } else {
+                r.left() + offset
+            }
+        };
         let w = (height * 510. / 320.).min(r.width() * 0.5);
         image(
             ui,
             &self.art.illustration,
             Rect::from_center_size(
-                pos2(r.right() - w / 2. - 12., hero.center().y),
+                pos2(align(r.width() - w / 2. - 12.), hero.center().y),
                 vec2(w, w * 320. / 510.),
             ),
         );
-        let x = r.left() + if r.width() > 830. { 48. } else { 32. };
         let cy = hero.center().y;
         let narrow = r.width() < 850.;
         let width = r.width() * 0.52 - 34.;
-        label(
+        let title = fit(
             ui,
-            area(x, cy - 94., width, 60.),
             self.t(Title),
-            bold(if narrow { 35. } else { 42. }),
+            if narrow { 35. } else { 42. },
+            width - 3.,
+        );
+        let anchor = if rtl {
+            Align2::RIGHT_CENTER
+        } else {
+            Align2::LEFT_CENTER
+        };
+        p.text(
+            pos2(align(edge), cy - 64.),
+            anchor,
+            self.t(Title),
+            title,
             c.ink,
         );
         let hint = p.layout(
@@ -341,36 +383,29 @@ impl App {
             c.muted,
             width,
         );
+        let x = align(edge) - if rtl { hint.size().x } else { 0. };
         p.galley(pos2(x, cy - 24.), hint, c.muted);
         let bw = if narrow { 148. } else { 168. };
-        if action(
-            ui,
-            c,
-            area(x, cy + 40., bw, 48.),
-            Icon::Folder,
-            self.t(Open),
-            true,
-        ) {
+        let button = |i: f32| {
+            Rect::from_center_size(
+                pos2(align(edge + bw / 2. + i * (bw + 14.)), cy + 64.),
+                vec2(bw, 48.),
+            )
+        };
+        if action(ui, c, button(0.), Icon::Folder, self.t(Open), true) {
             self.open()
         }
-        if action(
-            ui,
-            c,
-            area(x + bw + 14., cy + 40., bw, 48.),
-            Icon::Plus,
-            self.t(Create),
-            false,
-        ) {
+        if action(ui, c, button(1.), Icon::Plus, self.t(Create), false) {
             self.draft = Some(Draft {
                 level: 2,
                 ..Default::default()
             })
         }
         let top = hero.bottom() + 4.;
-        icon(ui, pos2(r.left() + 11., top + 30.), Icon::Clock, c.button());
-        label(
-            ui,
-            area(r.left() + 32., top, 300., 60.),
+        icon(ui, pos2(align(11.), top + 30.), Icon::Clock, c.button());
+        p.text(
+            pos2(align(32.), top + 30.),
+            anchor,
             self.t(Recent),
             bold(19.),
             c.ink,
@@ -378,7 +413,12 @@ impl App {
         if !self.settings.recent.is_empty()
             && ui
                 .place(
-                    area(r.right() - 130., top + 12., 130., 36.),
+                    area(
+                        if rtl { r.left() } else { r.right() - 205. },
+                        top + 12.,
+                        205.,
+                        36.,
+                    ),
                     Button::new(self.t(Clear)).frame(false),
                 )
                 .clicked()

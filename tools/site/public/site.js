@@ -19,11 +19,14 @@ function selectLanguage(preferences){
   const strings=languages[locale].split("|");
   document.querySelectorAll("[data-t]").forEach(el=>el.textContent=strings[el.dataset.t]);
   document.title="SpaceLibre ZIP · "+strings[6];
-  document.querySelector('[data-t="14"]').append(" — 简体中文 / 繁體中文 / English / 日本語");
   render();
 }
 function render(){
   const t=languages[locale].split("|");
+  const desktop=release && /^0\.1\.(55|56)$/.test(release.version)
+    ? ["zh-CN","zh-TW","en","ja"] : Object.keys(languages);
+  document.querySelector('[data-t="14"]').textContent=t[14]+" · "+desktop.length+" · "+
+    desktop.map(id=>languages[id].split("|")[0]).join(" / ");
   const ua=navigator.userAgent;
   const os=/Android|iPad|iPhone|CrOS/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?"":/Windows/.test(ua)?"Windows":/Mac/.test(ua)?"macOS":/Linux/.test(ua)?"Linux":"";
   $("#primary span").textContent=t[6];

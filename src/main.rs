@@ -49,12 +49,16 @@ impl Settings {
             .unwrap_or_default();
         #[cfg(feature = "preview")]
         if config().is_none() {
-            s.lang = match std::env::var("ZIP_LANG").as_deref() {
-                Ok("en") => Lang::En,
-                Ok("ja") => Lang::Ja,
-                Ok("tw") => Lang::Hant,
-                _ => Lang::Hans,
-            };
+            s.lang = std::env::var("ZIP_LANG")
+                .ok()
+                .and_then(|s| {
+                    if s == "tw" {
+                        Some(Lang::Hant)
+                    } else {
+                        Lang::from_tag(&s)
+                    }
+                })
+                .unwrap_or(Lang::Hans);
             s.theme = std::env::var("ZIP_THEME")
                 .ok()
                 .and_then(|x| x.parse().ok())
@@ -153,7 +157,7 @@ fn bytes(n: u64) -> String {
 }
 impl App {
     fn new(ctx: &Context, settings: Settings) -> Self {
-        vi::fonts(ctx);
+        vi::fonts(ctx, settings.lang);
         let colors = vi::themes();
         let c = colors[settings.theme];
         c.style(ctx);

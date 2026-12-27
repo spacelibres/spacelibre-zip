@@ -77,7 +77,7 @@ jobs:
         run: |
           tr -d '\r' < Cargo.toml | sed -n 's/^version = "\(.*\)"$/\1/p' | head -1 > target/release/VERSION
           test -s target/release/VERSION
-          cp LZMS-NOTICE.md LGPL-2.1.txt LICENSE target/release/
+          cp assets/fonts/*OFL.txt LZMS-NOTICE.md LGPL-2.1.txt LICENSE target/release/
           mkdir -p target/release/skills target/release/docs
           cp -R skills/spacelibre-zip target/release/skills/
           cp docs/install.md docs/mcp.md docs/README.md docs/formats.tsv target/release/docs/
@@ -95,6 +95,7 @@ jobs:
             target/release/README.md
             target/release/VERSION
             target/release/LICENSE
+            target/release/*OFL.txt
             target/release/LZMS-NOTICE.md
             target/release/LGPL-2.1.txt
           if-no-files-found: error

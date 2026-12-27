@@ -172,7 +172,7 @@ impl Art {
 pub fn bold(size: f32) -> FontId {
     FontId::new(size, FontFamily::Name("bold".into()))
 }
-pub fn fonts(ctx: &Context) {
+pub fn fonts(ctx: &Context, lang: crate::Lang) {
     let mut fonts = FontDefinitions::default();
     let normal = FontFamily::Proportional;
     let strong = bold(12.).family;
@@ -250,7 +250,91 @@ pub fn fonts(ctx: &Context) {
         }
         fonts.families.get_mut(&mono).unwrap().push("cjk".into());
     }
+    let families = [normal, strong, mono];
+    add_fallbacks(&mut fonts, &families);
+    // Keep spaces and letters together in one shaping run even without OS fonts.
+    if lang.rtl() && !cfg!(windows) {
+        let face = if lang == crate::Lang::He {
+            "NotoSansHebrew-Regular.ttf"
+        } else {
+            "NotoSansArabic-Regular.ttf"
+        };
+        for family in &families[..2] {
+            let list = fonts.families.get_mut(family).unwrap();
+            list.retain(|entry| entry != face);
+            list.insert(0, face.into());
+        }
+    }
     ctx.set_fonts(fonts);
+}
+
+fn add_fallbacks(fonts: &mut FontDefinitions, families: &[FontFamily]) {
+    let faces: &[(&str, &'static [u8])] = &[
+        (
+            "NotoSans-Regular.ttf",
+            include_bytes!("../assets/fonts/NotoSans-Regular.ttf"),
+        ),
+        (
+            "NotoSansArabic-Regular.ttf",
+            include_bytes!("../assets/fonts/NotoSansArabic-Regular.ttf"),
+        ),
+        (
+            "NotoSansBengali-Regular.ttf",
+            include_bytes!("../assets/fonts/NotoSansBengali-Regular.ttf"),
+        ),
+        (
+            "NotoSansDevanagari-Regular.ttf",
+            include_bytes!("../assets/fonts/NotoSansDevanagari-Regular.ttf"),
+        ),
+        (
+            "NotoSansHebrew-Regular.ttf",
+            include_bytes!("../assets/fonts/NotoSansHebrew-Regular.ttf"),
+        ),
+        (
+            "NotoSansThai-Regular.ttf",
+            include_bytes!("../assets/fonts/NotoSansThai-Regular.ttf"),
+        ),
+        (
+            "NotoSansCJKsc-Regular.otf",
+            include_bytes!("../assets/fonts/NotoSansCJKsc-Regular.otf"),
+        ),
+    ];
+    for &(name, bytes) in faces {
+        fonts
+            .font_data
+            .insert(name.into(), Arc::new(FontData::from_static(bytes)));
+        for family in families {
+            fonts.families.get_mut(family).unwrap().push(name.into());
+        }
+    }
+}
+
+#[test]
+fn bundled_fonts_cover_translations() {
+    use crate::i18n::{Key, Lang};
+    let ctx = Context::default();
+    let mut fonts = FontDefinitions::default();
+    add_fallbacks(&mut fonts, &[FontFamily::Proportional]);
+    ctx.set_fonts(fonts);
+    let _ =
+        ctx.run_ui(Default::default(), |ui| {
+            ui.fonts_mut(|fonts| {
+                let mut missing = std::collections::BTreeSet::new();
+                let font = FontId::proportional(16.);
+                for &lang in Lang::ALL {
+                    for &key in Key::ALL {
+                        for c in lang.t(key).chars().filter(|c| {
+                            !c.is_whitespace() && !matches!(*c, '\u{200c}' | '\u{200d}')
+                        }) {
+                            if !fonts.has_glyph(&font, c) {
+                                missing.insert(c);
+                            }
+                        }
+                    }
+                }
+                assert!(missing.is_empty(), "{missing:?}");
+            });
+        });
 }
 
 #[cfg(test)]

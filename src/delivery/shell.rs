@@ -63,7 +63,18 @@ mod win {
         shortcut(&exe, &link).unwrap();
         assert!(link.metadata().unwrap().len() > 76);
         let test = CURRENT_USER.create(&key).unwrap();
-        verb(&test, &exe, "Compress").unwrap();
+        for &lang in Lang::ALL {
+            let label = lang.t(Key::QuickZip);
+            verb(&test, &exe, label).unwrap();
+            for class in ["*", "Directory"] {
+                let value = test
+                    .open(format!(r"{class}\shell\SpaceLibreZIP.Compress"))
+                    .unwrap()
+                    .get_string("")
+                    .unwrap();
+                assert_eq!(value, label);
+            }
+        }
         for class in ["*", "Directory"] {
             let value = test
                 .open(format!(r"{class}\shell\SpaceLibreZIP.Compress\command"))

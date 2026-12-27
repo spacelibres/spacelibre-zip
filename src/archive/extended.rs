@@ -153,7 +153,8 @@ pub(super) fn visit(
             cpio_entries(source(file, payload)?, p, mode)?;
         }
 
-        Kind::Legacy | Kind::Adf | Kind::Hdf => legacy(file, path, password, p, mode)?,
+        Kind::Adf | Kind::Hdf => legacy(file, path, password, p, mode)?,
+        Kind::Ace => ace::visit(file, path, password, p, mode)?,
         Kind::Dms => dms::visit(file, path, password, p, mode)?,
         Kind::Fat | Kind::Msa | Kind::Imd | Kind::D88 | Kind::Td0 | Kind::Cqm | Kind::Edsk => {
             if let Some(disk) = floppy::decode(file, fmt.kind, p, mode)? {

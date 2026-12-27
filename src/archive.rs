@@ -1,3 +1,4 @@
+mod ace;
 mod amiga;
 mod arc;
 mod armor;
@@ -76,6 +77,7 @@ pub enum Error {
     D64Name(String),
     LynxName(String),
     AmigaName(String),
+    AceName(String),
     AtrName(String),
     HaName(String),
     PrgAddress(String),

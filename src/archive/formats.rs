@@ -36,7 +36,7 @@ pub enum Kind {
     MacBinary,
     BinHex,
     Stream,
-    Legacy,
+    Ace,
     DosJar,
     Uc2,
     Sqz,
@@ -82,7 +82,7 @@ impl Format {
         self
     }
     pub fn writable(self) -> bool {
-        !matches!(self.kind, Kind::Legacy | Kind::Rpm | Kind::DosJar)
+        !matches!(self.kind, Kind::Rpm | Kind::DosJar)
     }
     pub fn single(self) -> bool {
         matches!(
@@ -123,6 +123,7 @@ impl Format {
                 | Kind::Rar
                 | Kind::Td0
                 | Kind::Dms
+                | Kind::Ace
                 | Kind::Arc
                 | Kind::Zoo
                 | Kind::Lzx
@@ -178,7 +179,7 @@ formats! {
     Rpm "rpm" "RPM",
     Arc "arc" "ARC",
     Zoo "zoo" "ZOO",
-    Legacy "ace" "ACE",
+    Ace "ace" "ACE",
     Lzx "lzx" "Amiga LZX",
     Ha "ha" "HA",
     DosJar "j" "DOS JAR",
@@ -393,6 +394,9 @@ pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<For
     let n = file.read(&mut buf)?;
     file.rewind()?;
     let header = &buf[..n];
+    if header.get(7..14) == Some(b"**ACE**") {
+        return format(Path::new("input.ace")).ok_or(super::Error::Unsupported);
+    }
     let sigs: &[(&[u8], &str)] = &[
         (b"PK\x03\x04", "zip"),
         (b"DMS!", "dms"),

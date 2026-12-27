@@ -48,6 +48,7 @@ impl From<Error> for Failure {
             Error::D64Name(_) => "d64_cbm_name",
             Error::LynxName(_) => "lynx_cbm_name",
             Error::AmigaName(_) => "amiga_name",
+            Error::AceName(_) => "ace_name",
             Error::AtrName(_) => "atr_dos_name",
             Error::HaName(_) => "ha_ascii_name",
             Error::PrgAddress(_) => "t64_prg_address",
@@ -229,6 +230,12 @@ impl Workspace {
                         "dos25":{"blocks":1010,"data_bytes_per_block":125,"image_bytes":133136},
                         "dos20d":{"blocks":707,"data_bytes_per_block":253,"image_bytes":183952}},
                     "compressed":false,"encrypted":false,"checksum":false,"bootable":false});
+            }
+            if f.kind == Kind::Ace {
+                row["profile"] = json!({"write_version":"1.0","write":["store","lz77"],"solid_write":false,
+                    "write_names":"ASCII","max_write_path_bytes":255,"dictionary_bytes":4096,
+                    "max_compress_bytes":16777216,"max_archive_bytes":268435456,"write_encrypted":false,
+                    "crc32":true,"store_if_larger":true});
             }
             if f.kind == Kind::Dms {
                 row["profile"] = json!({"write_filesystem":"OFS","write_names":"1-30 Latin-1 bytes per component",

@@ -98,6 +98,15 @@
 - 运行 `cargo test --locked --release --lib external_archives` 对比四份独立样本 fast、normal、tight、stight 的 LICENSE。运行 `cargo test --locked --release --lib uc2` 和 `cargo test --locked --release --test uc2` 检查公开向量、独立 Rust 解码、空文件、选择提取、缺卷、校验失败、路径和边界。
 - 把环境变量 `UC2_REFERENCE` 设为 [klauspost/uc2 1.0.0](https://github.com/klauspost/uc2/releases/tag/v1.0.0) 可执行文件的绝对路径，运行 `cargo test --release --locked --test uc2 -- --ignored`。独立工具测试并提取本项目输出，本项目提取其四档输出，双向逐字节核对混合数据。参考工具仅供验证，未打包。尚未用原版 DOS UC.EXE 验收。
 
+### ACE
+
+[原生 Rust 写入器](../src/archive/ace.rs)创建非固实、32 位 ACE 1.0 归档。方法 0 存储，方法 1 使用 [LZ77 和分块 Huffman 编码](../src/archive/ace/encode.rs)。字典 4096 字节，每块原文最多 32,767 字节。按 ACE 的等长码排序规则生成码表。级别 1–3、4–7、8–9 分别搜索最多 4、32、128 个匹配候选。级别 0、原文不足 64 字节、超过 16 MiB 或无压缩收益时存储。按文件记录 CRC32，头部使用低 16 位校验。
+
+允许目录和空文件，写入路径最多 255 个 ASCII 字节，归档最多 256 MiB。不写固实流、原生分卷、加密、恢复记录或 ACE 2.0 方法。读取前先验证头长度、名称范围、校验和和数据边界。旧代码页、固实和原生多卷仍需独立样本复核。
+
+[互读测试](../tests/ace.rs)使用 [acefile 0.6.14](https://pypi.org/project/acefile/0.6.14/) 的 acefile-unace 解压，二进制可由 PATH 或 `ACEFILE_BIN` 指定。运行 `cargo test --locked --release --test ace -- --include-ignored`。在级别 0、1、6、9 下每档创建 26 个文件并核对目录和内容。涵盖等长码、32,767 字节块边界、字典边界和不可压缩数据。反向读取[两份外部样本](https://github.com/mkrueger/unarc-rs/tree/51c06b434995940b64b1b5e2f6b97d5f1b19680d/tests/ace) license1.ace、license2.ace，均与 acefile 提取的 LICENSE 一致，SHA-256 为 `c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4`。未使用原版 WinACE 验证。
+
+
 ### DOS JAR
 
 `.j` 对应 DOS JAR 1.02。无已知后缀的输入按魔数、版本与头校验识别。Java `.jar` 仍走 ZIP。读入和解码文件合计各限 256 MiB，目录解码上限 16 MiB，检查每个包的首尾及目录位，拒绝流越界和归档尾部多余数据。底层 unarc-rs 会在列出或选取条目时解码整个固实归档，校验文件记录和目录记录。内存占用还包括压缩数据和中间缓冲区。

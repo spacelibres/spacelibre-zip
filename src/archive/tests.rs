@@ -227,7 +227,7 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 96);
+    assert_eq!(count, 97);
     assert_eq!(FORMATS.len(), 99);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
@@ -311,6 +311,7 @@ fn external_archives() {
     let fixtures = unarc_fixtures();
     let files = [
         "ace/license1.ace",
+        "ace/license2.ace",
         "amiga/ffs.adf",
         "amiga/ofs.adf",
         "amiga/blocks.hdf",
@@ -402,6 +403,12 @@ fn external_archives() {
                 assert_eq!(fs::read(dest.join("A"))?, b"a\r\n");
                 assert_eq!(fs::read(dest.join("B"))?, b"aaaaaaaaaaaa\r\n");
                 assert_eq!(fs::read(dest.join("C"))?, b"aa\r\n");
+            }
+            if file.starts_with("ace/") {
+                assert_eq!(
+                    fs::read(dest.join("LICENSE"))?,
+                    fs::read(fixtures.join("../LICENSE"))?
+                );
             }
             if file.starts_with("dms/") {
                 // xDMS 1.3.2, command u. Partial tracks are concatenated
@@ -625,7 +632,14 @@ fn nested_and_encrypted_archives() {
             let path = root.path().join(format!("test.{}", f.suffix));
             let (input, name) = if matches!(
                 f.kind,
-                Kind::Arj | Kind::Sit | Kind::Lzx | Kind::Ha | Kind::Adf | Kind::Hdf | Kind::Dms
+                Kind::Arj
+                    | Kind::Sit
+                    | Kind::Lzx
+                    | Kind::Ha
+                    | Kind::Adf
+                    | Kind::Hdf
+                    | Kind::Dms
+                    | Kind::Ace
             ) {
                 assert!(matches!(
                     create(
@@ -635,7 +649,10 @@ fn nested_and_encrypted_archives() {
                         "",
                         &Progress::default()
                     ),
-                    Err(Error::LatinOnly(_) | Error::MacName(_) | Error::HaName(_))
+                    Err(Error::LatinOnly(_)
+                        | Error::MacName(_)
+                        | Error::HaName(_)
+                        | Error::AceName(_))
                 ));
                 assert!(!path.exists());
                 (latin.clone(), "files/file.bin")

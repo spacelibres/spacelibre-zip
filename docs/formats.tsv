@@ -26,7 +26,7 @@ BinHex 4.0	hqx	encoding	yes	yes	yes	yes	001
 RPM	rpm	package	yes	yes	yes	no	-
 ARC	arc	archive	yes	yes	yes	yes	001
 ZOO	zoo	archive	yes	yes	yes	yes	001
-ACE	ace	legacy	yes	yes	yes	no	-
+ACE	ace	archive	yes	yes	yes	yes	001
 Amiga LZX	lzx	archive	yes	yes	yes	yes	001
 HA	ha	archive	yes	yes	yes	yes	001
 DOS JAR	j	legacy	yes	yes	yes	no	-

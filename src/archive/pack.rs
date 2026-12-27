@@ -93,6 +93,7 @@ pub(super) fn write(
         Kind::T64 => t64::write(out, entries, paths, p)?,
         Kind::D64 => d64::write(out, entries, paths, p)?,
         Kind::Lynx => lynx::write(out, entries, paths, p)?,
+        Kind::Ace => ace::write(out, entries, paths, level, p)?,
         Kind::Adf | Kind::Hdf | Kind::Dms => amiga::write(out, entries, paths, fmt.kind, level, p)?,
         Kind::Lzx => lzx::write(out, entries, paths, level, p)?,
         Kind::Ha => ha::write(out, entries, paths, level, false, p)?,

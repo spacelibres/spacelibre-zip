@@ -226,6 +226,8 @@ fn every_writable_suffix_round_trips_over_stdio() {
             "max_method_by_level",
             json!([0, 1, 1, 1, 2, 2, 3, 3, 4, 4]),
         ),
+        ("ace", "write", json!(["store", "lz77"])),
+        ("ace", "max_write_path_bytes", json!(255)),
         ("dms", "write_tracks", json!(80)),
         ("adf", "write_filesystem", json!("OFS")),
         ("hdf", "write_image_bytes", json!(4194304)),

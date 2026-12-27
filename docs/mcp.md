@@ -43,6 +43,8 @@ SQZ 示例 `{"inputs":["data.bin","info.txt"],"output":"copy.sqz"}`。单层 ASC
 
 UC2 示例 `{"inputs":["DATA.BIN","INFO.TXT"],"output":"copy.uc2"}`。仅创建单层大写 ASCII 8.3 文件，单文件最多 64 MiB，固定 Ultra 方法 3，省略 level。归档上限 256 MiB。可以使用 part_bytes 生成数字分片。原生卷、长名标签、修订、Turbo 和损坏保护区不支持。
 
+ACE 示例 `{"inputs":["docs"],"output":"files.ace","level":6}`。先查询 `{"suffix":"ace"}`。非固实 ACE 1.0 路径最多 255 个 ASCII 字节，归档上限 256 MiB。0 为存储。1–9 尝试 LZ77，文件超过 16 MiB 或压缩无收益时存储。不创建加密包或原生 ACE 分卷。
+
 查询 DOS JAR 使用 `{"suffix":"j"}`。JAR32 1.02 固实文件须整体解码，单文件压缩大小未知。`profile.verified_presets` 表示读取测试覆盖的四档预设。`create:false`，不能创建。Java .jar 请查询 zip。
 
 HA 可用 `{"inputs":["docs","data.bin"],"output":"sample.ha","level":6}`。最多 65,535 个条目，完整路径最多 255 个 ASCII 字节。级别 0 存储，1、6、9 尝试 ASC。文件超过 16 MiB 时仅存储，最大 256 MiB。级别 9 还会对 4 字节至 4 MiB 的文件尝试 HSC，并保留较短的结果。使用 `{"inputs":["docs"],"output":"model.ha","ha_hsc":true}` 可强制对非空文件采用 HSC，单文件最多 16 MiB。此时不能传 `level`，超限报错，允许数字分片。

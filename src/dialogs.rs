@@ -274,6 +274,9 @@ impl Draft {
         if matches!(fmt.kind, Kind::Sit | Kind::MacBinary | Kind::BinHex) {
             ui.label(t(MacName));
         }
+        if fmt.kind == Kind::Ace {
+            ui.label(t(AceHint));
+        }
         if fmt.kind == Kind::Dms {
             ui.label(t(DmsDisk));
         }

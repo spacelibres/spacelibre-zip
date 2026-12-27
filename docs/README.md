@@ -136,9 +136,16 @@
 
 `cargo test --release --locked --lib external_archives` 提取 unarc-rs 0.8.1 测试目录中的三个 [atari-tools 835d5a6](https://github.com/jhallen/atari-tools/tree/835d5a6) 镜像，再按原目录顺序重建。DOS 2.0D 和 2.5 全盘逐字节相等。DOS 2.0S 对照时只清零原盘已删除的 GONE.TXT 目录记录和第 96 扇区。运行 `cargo test --release --locked --test atr`，用独立读取器核对满盘和 64 项目录，覆盖空文件、盘型切换、分片、选择提取及损坏清理。仅含空文件时，unarc-rs 0.8.1 可能无法识别文件系统，这一情形仅验证本项目回读。
 
-### DMS 互读待验收
+### Amiga DMS
 
-[unarc-rs 的 DMS 样本](https://github.com/mkrueger/unarc-rs/tree/51c06b434995940b64b1b5e2f6b97d5f1b19680d/tests/dms)中，modes.dms 的读取已进入本项目回归。单独尝试用 [Ancient 2.3.0](https://github.com/temisu/ancient/releases/tag/v2.3.0) 的 d 命令建立独立基准时，modes.dms 原文校验失败，hd.dms 解码失败。它可解出 ndos.dms，并对 partial.dms 补零到整盘。不能据此判断混合模式或高密度样本损坏。下一步用 xDMS 1.3.2 复核，部分盘按磁道核对，另验完整 OFS 盘。此项尚未通过写入验收。
+[unarc-rs 的 DMS 样本](https://github.com/mkrueger/unarc-rs/tree/51c06b434995940b64b1b5e2f6b97d5f1b19680d/tests/dms)中，modes.dms 的读取已进入本项目回归。单独尝试用 [Ancient 2.3.0](https://github.com/temisu/ancient/releases/tag/v2.3.0) 的 d 命令建立独立基准时，modes.dms 原文校验失败，hd.dms 解码失败。它可解出 ndos.dms，并对 partial.dms 补零到整盘。不能据此判断混合模式或高密度样本损坏。随后用 xDMS 1.3.2 复核，四份均成功。
+
+[Rust 写入器](../src/archive/dms.rs)将普通文件和目录制作成 OFS 双密度或高密度数据盘，再编码 80 条磁道。每轨保存原文和、载荷 CRC16 和磁道头 CRC16，磁道间清空字典。级别 0 存储，1–3 增加 SIMPLE 游程编码，4–5 增加 QUICK，6–7 增加 MEDIUM，8–9 增加 DEEP 自适应 Huffman。每轨选候选中的最短结果。HEAVY1、HEAVY2 只读。暂不支持将已有 ADF 原样封装、稀疏磁道写入、附件写入、加密写入或 FMS。无可读文件系统的完整盘提取为 .adf，部分盘按顺序提取 .tracks。
+
+[独立参考工具源包](https://deb.debian.org/debian/pool/main/x/xdms/xdms_1.3.2.orig.tar.gz) SHA-256 为 `40d3a9dee3eea5ef7b8bc4015458a6d4fe7214dacd1c4e53bc12654e37dc5c8f`。本机用 MSVC 构建 public domain 的 xDMS 1.3.2，Windows 适配使用 io.h，禁用需要 mkstemp 的 z、x 命令。只运行 u 命令，解码逻辑不变。可设置 `XDMS_BIN` 或从 PATH 使用 xdms，执行 `cargo test --locked --release --test dms -- --include-ignored`。[双向证据](../tests/dms.rs)覆盖 10 个自写文件，两种容量和级别 0、1、4、6、9，实际出现全部五种方法。xDMS 还原的磁盘与 Rust 读取结果逐字节一致，并核对目录中文件和空文件。普通测试还覆盖未知方法、校验损坏、伪造路径、缺卷、取消与容量超限。
+
+[固定回归](../src/archive/tests.rs)以 xDMS 还原数据的 SHA-256 核对 modes、hd、ndos 和 partial。前两份另经 xdfscan 0.8.1 验证文件系统。partial 为磁道 0、1 和 40，共 33,792 字节，按原顺序核对，不将零填充视为恢复出的内容。
+
 
 ### Amiga ADF 和 HDF
 

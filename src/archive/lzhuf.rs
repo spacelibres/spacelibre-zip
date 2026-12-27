@@ -15,12 +15,12 @@ struct Node {
     // Index of first sibling, or LEAF + literal/length.
     child: usize,
 }
-struct Model {
+pub(super) struct Model {
     nodes: Vec<Node>,
     up: Vec<usize>,
 }
 impl Model {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let mut model = Self {
             nodes: (0..SYMBOLS)
                 .map(|s| Node {
@@ -79,7 +79,7 @@ impl Model {
             slot = self.up[last];
         }
     }
-    fn write(&mut self, symbol: usize, dst: &mut Bits) {
+    pub(super) fn write(&mut self, symbol: usize, dst: &mut Bits) {
         let mut path = 0u64;
         let mut slot = self.up[LEAF + symbol];
         let mut depth = 0;
@@ -106,12 +106,12 @@ const GROUPS: [(usize, usize, usize); 6] = [
     (48, 240, 8),
 ];
 #[derive(Default)]
-struct Bits {
-    data: Vec<u8>,
+pub(super) struct Bits {
+    pub(super) data: Vec<u8>,
     used: usize,
 }
 impl Bits {
-    fn put(&mut self, value: usize, width: usize) {
+    pub(super) fn put(&mut self, value: usize, width: usize) {
         for i in (0..width).rev() {
             if self.used == 0 {
                 self.data.push(0);
@@ -120,11 +120,14 @@ impl Bits {
             self.used = (self.used + 1) % 8;
         }
     }
-    fn distance(&mut self, distance: usize) {
-        let n = distance - 1;
-        let high = n >> 6;
+    pub(super) fn prefix(&mut self, high: usize) {
+        debug_assert!(high < 64);
         let (start, code, width) = GROUPS.iter().rev().copied().find(|g| high >= g.0).unwrap();
         self.put(code + high - start, width);
+    }
+    fn distance(&mut self, distance: usize) {
+        let n = distance - 1;
+        self.prefix(n >> 6);
         self.put(n & 63, 6);
     }
 }

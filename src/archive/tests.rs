@@ -227,7 +227,7 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 95);
+    assert_eq!(count, 96);
     assert_eq!(FORMATS.len(), 99);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
@@ -326,6 +326,9 @@ fn external_archives() {
         "atr/dos25.atr",
         "d64/test.d64",
         "dms/modes.dms",
+        "dms/hd.dms",
+        "dms/partial.dms",
+        "dms/ndos.dms",
         "fat/pc360.img",
         "ha/asc.ha",
         "ha/copy.ha",
@@ -399,6 +402,44 @@ fn external_archives() {
                 assert_eq!(fs::read(dest.join("A"))?, b"a\r\n");
                 assert_eq!(fs::read(dest.join("B"))?, b"aaaaaaaaaaaa\r\n");
                 assert_eq!(fs::read(dest.join("C"))?, b"aa\r\n");
+            }
+            if file.starts_with("dms/") {
+                // xDMS 1.3.2, command u. Partial tracks are concatenated
+                // in archive order, with no synthetic padding between them.
+                use sha2::{Digest, Sha256};
+                use std::fmt::Write as _;
+                let expected = match file {
+                    "dms/modes.dms" => {
+                        "db85e8deec00b162ef03e824407136d6fb12ee3142cec82940597084f8c6b866"
+                    }
+                    "dms/hd.dms" => {
+                        "f046d0edb300153f36de8546666edbfc8cb9985043162fb3c7a470fcbc44baaf"
+                    }
+                    "dms/ndos.dms" => {
+                        "3e058128dbe1c259a25c2f0612b6009bf3f0f355d51038fa28f74b42b9f108dd"
+                    }
+                    "dms/partial.dms" => {
+                        "660588e98c568a68ed36c1b70358790d2a105a1272e60cb6f7433b5d1ec0d36a"
+                    }
+                    _ => unreachable!(),
+                };
+                let archive = unarc_rs::dms::DmsArchive::open(File::open(&path)?, None).unwrap();
+                let mut digest = String::new();
+                for byte in Sha256::digest(archive.image()) {
+                    write!(digest, "{byte:02x}").unwrap();
+                }
+                assert_eq!(digest, expected, "{file}");
+                if file == "dms/partial.dms" || file == "dms/ndos.dms" {
+                    let suffix = if file == "dms/partial.dms" {
+                        "tracks"
+                    } else {
+                        "adf"
+                    };
+                    assert!(
+                        fs::read(dest.join(format!("{}.{suffix}", stem(&path))))?
+                            == archive.image()
+                    );
+                }
             }
             if file.starts_with("pi9/") {
                 // Full raw outputs from Ancient 2.3.0. Size alone misses a
@@ -584,7 +625,7 @@ fn nested_and_encrypted_archives() {
             let path = root.path().join(format!("test.{}", f.suffix));
             let (input, name) = if matches!(
                 f.kind,
-                Kind::Arj | Kind::Sit | Kind::Lzx | Kind::Ha | Kind::Adf | Kind::Hdf
+                Kind::Arj | Kind::Sit | Kind::Lzx | Kind::Ha | Kind::Adf | Kind::Hdf | Kind::Dms
             ) {
                 assert!(matches!(
                     create(

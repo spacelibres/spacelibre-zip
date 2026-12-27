@@ -221,6 +221,12 @@ fn every_writable_suffix_round_trips_over_stdio() {
         ("d64", "write_data_blocks", json!(664)),
         ("lnx", "write", json!(["prg", "seq", "usr"])),
         ("lnx", "compressed", json!(false)),
+        (
+            "dms",
+            "max_method_by_level",
+            json!([0, 1, 1, 1, 2, 2, 3, 3, 4, 4]),
+        ),
+        ("dms", "write_tracks", json!(80)),
         ("adf", "write_filesystem", json!("OFS")),
         ("hdf", "write_image_bytes", json!(4194304)),
         ("atr", "write_layouts", json!(["dos20s", "dos25", "dos20d"])),

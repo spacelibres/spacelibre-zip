@@ -51,6 +51,8 @@ Amiga LZX 可用 `{"inputs":["docs","readme.txt"],"output":"work.lzx","level":6}
 
 ATR 先查询 `archive_formats` 的 `{"suffix":"atr"}`。示例 `{"inputs":["DEMO.BIN","FILE_ID.DIZ"],"output":"disk.atr","atr_layout":"dos25"}`。省略 `atr_layout` 或使用 `auto` 时按 `dos20s`、`dos25`、`dos20d` 的顺序选择最小可用盘型。指定盘型后不会升档。按 `profile.layouts` 的每块净容量分别对文件大小向上取整，每个文件至少一块。最多 64 个单层文件，大写 ASCII 8.3 名称允许数字和下划线。无压缩、无内容校验，不传级别。仅支持数字分片。
 
+DMS 示例 `{"inputs":["demo"],"output":"demo.dms","level":9}`。先查询 `{"suffix":"dms"}`。从普通目录和文件创建 OFS 数据盘，自动选用双密度或高密度。不将输入的 ADF 当作待压缩的原始盘。`profile.max_method_by_level` 按 0–9 列出可尝试的最高方法，实际逐轨选择体积更小的结果。没有加密写入。部分磁道提取为 `.tracks`，不补零。
+
 Amiga 数据盘先查询 `{"suffix":"adf"}` 或 `{"suffix":"hdf"}`。示例 `{"inputs":["demo"],"output":"demo.adf"}`。OFS 软盘 880 KiB，FFS 无分区硬盘 4 MiB。每级名称限 30 个 Latin-1 字节。文件内容容量还要扣除目录、文件头、扩展块和分配表。不要设置密码或级别。FFS 数据块没有校验码。
 
 Lynx 先查询 `{"suffix":"lnx"}`。例如 `{"inputs":["DEMO.prg","DATA.seq"],"output":"files.lnx"}`。文件名规则与 D64 相同，最多 4096 个文件，每个最多 65,535 个 254 字节块。无压缩级别或密码。REL 和 DEL 仅供读取。

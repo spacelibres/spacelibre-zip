@@ -230,6 +230,13 @@ impl Workspace {
                         "dos20d":{"blocks":707,"data_bytes_per_block":253,"image_bytes":183952}},
                     "compressed":false,"encrypted":false,"checksum":false,"bootable":false});
             }
+            if f.kind == Kind::Dms {
+                row["profile"] = json!({"write_filesystem":"OFS","write_names":"1-30 Latin-1 bytes per component",
+                    "write_image_bytes":[901120,1802240],"write_tracks":80,"data_bytes_per_block":488,
+                    "write":["NOCOMP","SIMPLE","QUICK","MEDIUM","DEEP"],"read_only_methods":["HEAVY1","HEAVY2"],
+                    "max_method_by_level":[0,1,1,1,2,2,3,3,4,4],"smallest_per_track":true,
+                    "bootable":false,"write_encrypted":false,"track_crc16":true});
+            }
             if matches!(f.kind, Kind::Adf | Kind::Hdf) {
                 let ofs = f.kind == Kind::Adf;
                 row["profile"] = json!({"write_filesystem":if ofs {"OFS"} else {"FFS"},

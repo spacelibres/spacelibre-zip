@@ -1,5 +1,10 @@
 # 版本记录
 
+## 0.1.46
+
+- 新增原生 Rust DMS 写入，按容量创建 OFS 双密度或高密度数据盘，逐轨比较 NOCOMP、SIMPLE、QUICK、MEDIUM 和 DEEP。读取时提前报告损坏的磁道，支持无后缀探测。
+- xDMS 1.3.2 互读 10 个自写文件，固定四份外部样本的原始磁道散列。保持 HEAVY1、HEAVY2 只读。同步四语界面、MCP、Skill 和 Linux 互读测试。
+
 ## 0.1.45
 
 - 原生 Rust 写入标准双密度 OFS ADF 和 4 MiB 无分区 FFS HDF 数据盘，支持多级目录、同桶文件名、跨扩展块和多页空闲块位图。与 amitools 0.8.1 双向逐字节核对。

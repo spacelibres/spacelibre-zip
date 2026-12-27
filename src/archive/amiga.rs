@@ -33,8 +33,7 @@ struct Disk {
 }
 
 impl Disk {
-    fn new(ofs: bool) -> Self {
-        let count: usize = if ofs { 1760 } else { 8192 };
+    fn new(ofs: bool, count: usize) -> Self {
         let root = count / 2;
         let maps = (count - 2).div_ceil(BITS);
         let mut blocks = vec![[0; 512]; count];
@@ -69,7 +68,7 @@ impl Disk {
         self.cursor += 1;
         Ok(self.cursor - 1)
     }
-    fn finish(mut self, out: &mut File, p: &Progress) -> Result<()> {
+    fn finish(mut self) -> Vec<Block> {
         // Allocations are sequential except for the root and bitmap pages.
         for block in self.cursor..self.blocks.len() {
             if (self.root..=self.root + self.maps).contains(&block) {
@@ -85,11 +84,7 @@ impl Disk {
             checksum(&mut self.blocks[self.root + i], 0);
         }
         checksum(&mut self.blocks[self.root], 5);
-        for chunk in self.blocks.chunks(128) {
-            p.check()?;
-            out.write_all(chunk.as_flattened())?;
-        }
-        Ok(())
+        self.blocks
     }
     fn header(&mut self, parent: usize, name: &[u8], dir: bool) -> Result<usize> {
         let id = self.allocate()?;
@@ -162,10 +157,30 @@ pub(super) fn write(
     out: &mut File,
     entries: &[Entry],
     paths: &[PathBuf],
-    ofs: bool,
+    kind: Kind,
+    level: i64,
     p: &Progress,
 ) -> Result<()> {
-    let mut disk = Disk::new(ofs);
+    // Both floppy sizes need two boot blocks, a root and one bitmap.
+    // Each directory needs a header, each file a header and an additional
+    // pointer block for every 72 data blocks after the first group.
+    let blocks = match kind {
+        Kind::Hdf => 8192,
+        Kind::Adf => 1760,
+        Kind::Dms => {
+            let needed = entries.iter().fold(4u64, |sum, e| {
+                let n = e.size.div_ceil(488);
+                sum + n + n.div_ceil(72).max(1)
+            });
+            match needed {
+                ..=1760 => 1760,
+                1761..=3520 => 3520,
+                _ => return Err(Error::Limit),
+            }
+        }
+        _ => return Err(Error::Unsupported),
+    };
+    let mut disk = Disk::new(kind != Kind::Hdf, blocks);
     let mut dirs = HashMap::from([("", disk.root)]);
     let mut names = HashSet::new();
     for (e, path) in entries.iter().zip(paths) {
@@ -189,5 +204,13 @@ pub(super) fn write(
             disk.file(id, e, path, p)?;
         }
     }
-    disk.finish(out, p)
+    let image = disk.finish();
+    if kind == Kind::Dms {
+        return dms::write(out, image.as_flattened(), level, p);
+    }
+    for chunk in image.chunks(128) {
+        p.check()?;
+        out.write_all(chunk.as_flattened())?;
+    }
+    Ok(())
 }

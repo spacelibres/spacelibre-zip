@@ -41,7 +41,7 @@ T64	t64	image	yes	yes	yes	yes	001
 Lynx	lnx	archive	yes	yes	yes	yes	001
 ADF	adf	image	yes	yes	yes	yes	001
 HDF	hdf	image	yes	yes	yes	yes	001
-DMS	dms	legacy	yes	yes	yes	no	-
+DMS	dms	image	yes	yes	yes	yes	001
 FAT12	img	image	yes	yes	yes	yes	001
 Atari MSA	msa	image	yes	yes	yes	yes	001
 ImageDisk IMD	imd	image	yes	yes	yes	yes	001

@@ -12,6 +12,7 @@ fn main() {
                 | Kind::T64
                 | Kind::D64
                 | Kind::Adf
+                | Kind::Dms
                 | Kind::Hdf
                 | Kind::Atr
                 | Kind::Fat

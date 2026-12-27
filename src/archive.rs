@@ -7,6 +7,7 @@ mod binhex;
 mod blocks;
 mod cbm;
 mod d64;
+mod dms;
 mod dos;
 mod dos_jar;
 mod extended;

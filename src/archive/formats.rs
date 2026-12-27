@@ -19,6 +19,7 @@ pub enum Kind {
     D64,
     Lynx,
     Adf,
+    Dms,
     Hdf,
     Atr,
     Lzx,
@@ -121,6 +122,7 @@ impl Format {
                 | Kind::Seven
                 | Kind::Rar
                 | Kind::Td0
+                | Kind::Dms
                 | Kind::Arc
                 | Kind::Zoo
                 | Kind::Lzx
@@ -191,7 +193,7 @@ formats! {
     Lynx "lnx" "Lynx",
     Adf "adf" "ADF",
     Hdf "hdf" "HDF",
-    Legacy "dms" "DMS",
+    Dms "dms" "DMS",
     Fat "img" "FAT12",
     Msa "msa" "Atari MSA",
     Imd "imd" "ImageDisk IMD",
@@ -393,6 +395,7 @@ pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<For
     let header = &buf[..n];
     let sigs: &[(&[u8], &str)] = &[
         (b"PK\x03\x04", "zip"),
+        (b"DMS!", "dms"),
         (b"PK\x05\x06", "zip"),
         (b"7z\xbc\xaf\x27\x1c", "7z"),
         (b"Rar!\x1a\x07", "rar"),

@@ -1,0 +1,253 @@
+//! Loopback webhook receiver. Payloads can request a refresh only. The public
+//! repository and the pinned signing key are independent of webhook input.
+#[path = "../../../src/delivery/channel.rs"]
+mod channel;
+use hmac::{Hmac, KeyInit, Mac};
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use std::{
+    env, fs,
+    io::{Read, Write},
+    os::unix::fs::symlink,
+    path::Path,
+    sync::{Arc, mpsc},
+    time::Duration,
+};
+use tiny_http::{Method, Response, Server};
+const API: &str = "https://api.github.com/repos/spacelibres/spacelibre-zip/releases";
+const MAX: u64 = 192 << 20;
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
+fn authenticate(key: &[u8], body: &[u8], header: &str) -> bool {
+    let Some(hex) = header.strip_prefix("sha256=") else {
+        return false;
+    };
+    if hex.len() != 64 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return false;
+    }
+    let tag: [u8; 32] =
+        std::array::from_fn(|i| u8::from_str_radix(&hex[i * 2..i * 2 + 2], 16).unwrap());
+    let mut mac = Hmac::<Sha256>::new_from_slice(key).unwrap();
+    mac.update(body);
+    mac.verify_slice(&tag).is_ok()
+}
+fn accept(kind: &str, body: &[u8]) -> bool {
+    let Ok(data) = serde_json::from_slice::<Value>(body) else {
+        return false;
+    };
+    data["repository"]["full_name"] == "spacelibres/spacelibre-zip"
+        && (kind == "ping"
+            || kind == "release"
+                && matches!(
+                    data["action"].as_str(),
+                    Some("published" | "released" | "edited")
+                ))
+}
+fn request(client: &ureq::Agent, path: &str, binary: bool) -> Result<impl Read + use<>> {
+    let accept = if binary {
+        "application/octet-stream"
+    } else {
+        "application/vnd.github+json"
+    };
+    let response = client
+        .get(&format!("{API}/{path}"))
+        .header("Accept", accept)
+        .call()?;
+    if response.status() != 200 {
+        return Err("Unexpected status".into());
+    }
+    Ok(response.into_body().into_reader())
+}
+fn get(
+    client: &ureq::Agent,
+    assets: &[Value],
+    name: &str,
+    dir: &Path,
+    expected: Option<&str>,
+) -> Result<(String, u64)> {
+    let entry = assets
+        .iter()
+        .find(|a| a["name"] == name && a["state"] == "uploaded")
+        .ok_or("missing asset")?;
+    let size = entry["size"].as_u64().ok_or("no size")?;
+    let id = entry["id"].as_u64().ok_or("no asset id")?;
+    let max = if expected.is_none() { 8192 } else { MAX };
+    if size == 0 || size > max {
+        return Err("asset size".into());
+    }
+    let mut file = fs::File::create_new(dir.join(name))?;
+    let mut input = request(client, &format!("assets/{id}"), true)?.take(size + 1);
+    let mut hash = Sha256::new();
+    let mut n = 0u64;
+    let mut buf = [0; 65536];
+    loop {
+        let got = input.read(&mut buf)?;
+        if got == 0 {
+            break;
+        }
+        n += got as u64;
+        hash.update(&buf[..got]);
+        file.write_all(&buf[..got])?;
+    }
+    let mut hex = String::with_capacity(64);
+    for b in hash.finalize() {
+        use std::fmt::Write;
+        write!(hex, "{b:02x}")?;
+    }
+    if n != size || entry["digest"] != format!("sha256:{hex}") || expected.is_some_and(|s| s != hex)
+    {
+        return Err("digest/size mismatch".into());
+    }
+    file.sync_all()?;
+    Ok((hex, size))
+}
+fn sync(base: &Path) -> Result<()> {
+    let tls = ureq::tls::TlsConfig::builder()
+        .unversioned_rustls_crypto_provider(Arc::new(rustls_rustcrypto::provider()))
+        .build();
+    let client: ureq::Agent = ureq::Agent::config_builder()
+        .tls_config(tls)
+        .user_agent("SpaceLibre-ZIP-mirror/1")
+        .https_only(true)
+        .timeout_connect(Some(Duration::from_secs(15)))
+        .timeout_global(Some(Duration::from_secs(300)))
+        .build()
+        .into();
+    let data: Value = serde_json::from_reader(request(&client, "latest", false)?.take(2 << 20))?;
+    let version = data["tag_name"]
+        .as_str()
+        .and_then(|n| n.strip_prefix('v'))
+        .ok_or("no tag")?;
+    let new = channel::number(version)?;
+    if data["draft"] != false || data["prerelease"] != false || new < [0, 1, 55] {
+        return Err("not a signed stable release".into());
+    }
+    let public = base.join("releases");
+    fs::create_dir_all(&public)?;
+    let latest = public.join("latest");
+    if let Ok(link) = fs::read_link(&latest) {
+        let old = link
+            .to_str()
+            .and_then(|s| s.strip_prefix('v'))
+            .ok_or("invalid link")?;
+        if channel::number(old)? >= new {
+            return Ok(());
+        }
+    }
+    let assets = data["assets"].as_array().ok_or("no files")?;
+    let tmp = tempfile::Builder::new()
+        .prefix("incoming-")
+        .tempdir_in(base)?;
+    let dir = tmp.path();
+    for name in ["SHA256SUMS.txt", "SHA256SUMS.txt.sig"] {
+        get(&client, assets, name, dir, None)?;
+    }
+    let signed = channel::verified(
+        &fs::read(dir.join("SHA256SUMS.txt"))?,
+        &fs::read(dir.join("SHA256SUMS.txt.sig"))?,
+    )?;
+    if signed.version != version {
+        return Err("signed version mismatch".into());
+    }
+    let mut files = vec![];
+    for (name, digest) in signed.files {
+        let (hash, size) = get(&client, assets, &name, dir, Some(&digest))?;
+        files.push(json!({"name":name,"size":size,"sha256":hash}));
+    }
+    let meta = json!({"version":version,"published":data["published_at"],"files":files});
+    fs::write(dir.join("index.json"), serde_json::to_vec(&meta)?)?;
+    use std::os::unix::fs::PermissionsExt;
+    fs::set_permissions(dir, fs::Permissions::from_mode(0o755))?;
+    let tag = format!("v{version}");
+    let destination = public.join(&tag);
+    if destination.try_exists()? {
+        return Err("version already exists, refusing replacement".into());
+    }
+    fs::rename(dir, destination)?;
+    let pending = base.join("latest-next");
+    if pending.is_symlink() {
+        fs::remove_file(&pending)?;
+    }
+    symlink(&tag, &pending)?;
+    fs::rename(pending, latest)?;
+    println!("published {tag} after signature and six digest checks");
+    Ok(())
+}
+fn main() -> Result<()> {
+    let root = env::var_os("STATE_DIRECTORY").ok_or("missing state directory")?;
+    let key = fs::read(
+        Path::new(&env::var_os("CREDENTIALS_DIRECTORY").ok_or("missing credentials")?)
+            .join("webhook"),
+    )?;
+    if key.len() < 32 {
+        return Err("invalid key".into());
+    }
+    let server = Server::http("127.0.0.1:18766")?;
+    let (tx, rx) = mpsc::sync_channel(1);
+    std::thread::spawn(move || {
+        loop {
+            let result = sync(Path::new(&root));
+            let wait = if let Err(e) = result {
+                eprintln!("mirror refresh failed: {e}");
+                90
+            } else {
+                900
+            };
+            let _ = rx.recv_timeout(Duration::from_secs(wait));
+        }
+    });
+    for mut req in server.incoming_requests() {
+        if req.method() != &Method::Post || req.url() != "/hooks/github" {
+            let _ = req.respond(Response::empty(404));
+            continue;
+        }
+        let mut body = vec![];
+        if req
+            .as_reader()
+            .take(1024 * 1024 + 1)
+            .read_to_end(&mut body)
+            .is_err()
+            || body.len() > 1024 * 1024
+        {
+            let _ = req.respond(Response::empty(413));
+            continue;
+        }
+        let header = |name: &'static str| {
+            req.headers()
+                .iter()
+                .find(|h| h.field.equiv(name))
+                .map(|h| h.value.as_str())
+                .unwrap_or("")
+        };
+        let kind = header("X-GitHub-Event");
+        let code = if !authenticate(&key, &body, header("X-Hub-Signature-256")) {
+            403
+        } else if !accept(kind, &body) {
+            400
+        } else {
+            println!("authenticated {kind}");
+            let _ = tx.try_send(());
+            202
+        };
+        let _ = req.respond(Response::empty(code));
+    }
+    Ok(())
+}
+#[test]
+fn reject_forged_or_unrelated() {
+    let msg = br#"{"action":"published","repository":{"full_name":"spacelibres/spacelibre-zip"}}"#;
+    let mut mac = Hmac::<Sha256>::new_from_slice(b"fixture").unwrap();
+    mac.update(msg);
+    let mut tag = "sha256=".to_owned();
+    for b in mac.finalize().into_bytes() {
+        use std::fmt::Write;
+        write!(tag, "{b:02x}").unwrap()
+    }
+    assert!(authenticate(b"fixture", msg, &tag) && accept("release", msg));
+    assert!(!authenticate(b"fixture", b"changed", &tag));
+    assert!(!authenticate(b"fixture", msg, "sha256=00"));
+    assert!(!accept("push", msg));
+    assert!(!accept(
+        "release",
+        br#"{"action":"published","repository":{"full_name":"elsewhere"}}"#
+    ));
+}

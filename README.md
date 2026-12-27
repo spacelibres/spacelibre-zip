@@ -10,13 +10,13 @@
 
 ## 下载 · Downloads
 
-**[下载最新版 / Latest release](https://github.com/spacelibres/spacelibre-zip/releases/latest)**　[所有版本 / All versions](https://github.com/spacelibres/spacelibre-zip/releases)
+**[官网下载 / Official downloads](https://zip.spacelibre.cn/)** · **[GitHub 最新版 / Latest release](https://github.com/spacelibres/spacelibre-zip/releases/latest)**　[所有版本 / All versions](https://github.com/spacelibres/spacelibre-zip/releases)
 
 推荐安装版，选择同一版本页的 **Setup**。Windows x64 运行 `.exe`，Linux x64 为 `.run` 添加执行权限后运行，macOS 通用版解压 `.app.zip` 后打开。确认一次即可安装并启动，支持右键直接压缩和空闲时自动更新重启。详见[安装、更新与移除](docs/install.md)。
 
 Choose **Setup** for offline installation, context menu compression and automatic restart after updates. The portable ZIP runs without installation or automatic updates.
 
-如需便携版，选择与系统匹配的便携包。解压到新目录后运行桌面程序。每个包都包含 MCP 和 Skill。GitHub 自动生成的 Source code 是开发源码。
+如需便携版，选择与系统匹配的便携包。解压到新目录后运行桌面程序。每个包都包含 MCP 和 Skill。安装包和便携包不含源码。开发源码独立放在 GitHub 的 Source code 入口。
 
 | 系统 | 下载文件中的标识 | 启动文件 |
 | --- | --- | --- |

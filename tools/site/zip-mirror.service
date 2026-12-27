@@ -1,0 +1,28 @@
+[Unit]
+Description=SpaceLibre ZIP signed GitHub release mirror
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=zip-mirror
+Group=zip-mirror
+ExecStart=/usr/local/libexec/zip-mirror
+LoadCredential=webhook:/etc/zip-mirror/webhook
+StateDirectory=zip-mirror
+StateDirectoryMode=0755
+Restart=on-failure
+RestartSec=10
+UMask=0022
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+MemoryMax=256M
+[Install]
+WantedBy=multi-user.target

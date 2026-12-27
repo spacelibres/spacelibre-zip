@@ -1,6 +1,6 @@
 [package]
 name = "spacelibre-zip"
-version = "0.1.54"
+version = "0.1.55"
 default-run = "spacelibre-zip"
 edition = "2024"
 license = "MIT"
@@ -8,6 +8,7 @@ repository = "https://github.com/spacelibres/spacelibre-zip"
 description = "A multilingual native desktop archive manager"
 
 [dependencies]
+ed25519-dalek = "=3.0.0"
 ureq = { version = "3.6.1", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
 rustls-rustcrypto = "=0.1.0-pre.0"
 rpm = { version = "=0.30.2", default-features = false, features = ["payload", "gzip-compression"] }

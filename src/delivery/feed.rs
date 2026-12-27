@@ -89,7 +89,38 @@ fn get(url: &str, limit: u64, accept: &str) -> io::Result<Vec<u8>> {
         .read_to_vec()
         .map_err(io::Error::other)
 }
+const MIRROR: &str = "https://zip.spacelibre.cn/releases";
+fn mirror(current: &str) -> io::Result<Option<Package>> {
+    let sums = get(
+        &format!("{MIRROR}/latest/SHA256SUMS.txt"),
+        8192,
+        "application/octet-stream",
+    )?;
+    let sig = get(
+        &format!("{MIRROR}/latest/SHA256SUMS.txt.sig"),
+        64,
+        "application/octet-stream",
+    )?;
+    let index = channel::verified(&sums, &sig)?;
+    if version(&index.version)? <= version(current)? {
+        return Ok(None);
+    }
+    let name = format!("spacelibre-zip-{PLATFORM}-{}.zip", index.version);
+    let digest = index.files.get(&name).ok_or_else(invalid)?;
+    let bytes = get(
+        &format!("{MIRROR}/v{}/{name}", index.version),
+        LIMIT,
+        "application/octet-stream",
+    )?;
+    Package::verified(&index.version, bytes, digest).map(Some)
+}
 fn fetch(current: &str) -> io::Result<Option<Package>> {
+    match github(current) {
+        Err(e) if e.kind() != io::ErrorKind::InvalidData => mirror(current),
+        other => other,
+    }
+}
+fn github(current: &str) -> io::Result<Option<Package>> {
     let metadata = get(
         &format!("{API}/latest"),
         2 << 20,
@@ -102,6 +133,24 @@ fn fetch(current: &str) -> io::Result<Option<Package>> {
     let Some((version, asset)) = release.select(current)? else {
         return Ok(None);
     };
+    let small = |name: &str| -> io::Result<Vec<u8>> {
+        let entry = release
+            .assets
+            .iter()
+            .find(|x| x.name == name && x.state == "uploaded" && x.size <= 8192)
+            .ok_or_else(invalid)?;
+        get(
+            &format!("{API}/assets/{}", entry.id),
+            8192,
+            "application/octet-stream",
+        )
+    };
+    let index = channel::verified(&small("SHA256SUMS.txt")?, &small("SHA256SUMS.txt.sig")?)?;
+    if index.version != version
+        || index.files.get(&asset.name).map(String::as_str) != Some(asset.sha()?)
+    {
+        return Err(invalid());
+    }
     let bytes = get(
         &format!("{API}/assets/{}", asset.id),
         asset.size,
@@ -153,6 +202,13 @@ mod tests {
     }
     #[test]
     #[ignore = "live public release download, never installs or executes"]
+    fn download_from_website() {
+        let p = mirror("0.0.0").unwrap().unwrap();
+        let d = tempfile::tempdir().unwrap();
+        assert!(p.stage(d.path()).unwrap().exe.is_file());
+    }
+    #[test]
+    #[ignore = "live signed public release download"]
     fn download_current_release() {
         let p = fetch("0.0.0").unwrap().unwrap();
         let d = tempfile::tempdir().unwrap();

@@ -4307,7 +4307,7 @@ dependencies = [
 
 [[package]]
 name = "spacelibre-zip"
-version = "0.1.54"
+version = "0.1.55"
 dependencies = [
  "amiga-lzx",
  "ar",
@@ -4325,6 +4325,7 @@ dependencies = [
  "dirs",
  "disk-core",
  "dsk-floppy",
+ "ed25519-dalek",
  "eframe",
  "encoding_rs",
  "fatfs",

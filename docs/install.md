@@ -1,6 +1,6 @@
 # 快捷安装与自动更新
 
-从 [GitHub Releases](https://github.com/spacelibres/spacelibre-zip/releases/latest) 的同一版本页下载一个 Setup 文件，用该页的 SHA256SUMS.txt 核对文件后运行。安装包已含程序和依赖，无需先下载便携版。确认后安装到当前用户，建立应用入口并自动启动。Windows 未做发行商签名，macOS 采用临时签名，未经公证。遵守设备的安全策略。
+从 [官网](https://zip.spacelibre.cn/) 或 [GitHub Releases](https://github.com/spacelibres/spacelibre-zip/releases/latest) 的同一版本页下载一个 Setup 文件，用该页的 SHA256SUMS.txt 核对文件后运行。安装包已含程序和依赖，无需先下载便携版。确认后安装到当前用户，建立应用入口并自动启动。Windows 未做发行商签名，macOS 采用临时签名，未经公证。遵守设备的安全策略。
 
 | 系统 | 安装步骤 | 快捷压缩入口 |
 | --- | --- | --- |
@@ -14,7 +14,7 @@
 
 安装版启动时和运行期间每六小时在后台检查 GitHub Latest。点击窗口右下角版本号可切换自动更新。应用退出期间不检查，未安装系统服务、开机启动项或计划任务。便携版不自动更新，不注册右键菜单。旧版便携用户需先运行一次新版 Setup。
 
-更新器经 HTTPS 从固定仓库读取正式发行记录，只下载版本更高、平台匹配的便携 ZIP。校验 GitHub 提供的文件长度、SHA-256、包内源码版本和必要文件。依赖 GitHub 仓库及 HTTPS 的可信性，未提供独立发行商签名。安装目录按版本并存。压缩、解压、草稿和密码窗口等结束后再切换，启动新版并关闭旧窗口。普通归档会尝试重新打开，密码不会传给新进程。若下载或校验失败，当前程序继续运行。若系统无法创建新进程，会尝试恢复旧版入口。应用启动后的崩溃不属于该回退范围。
+更新器经 HTTPS 从固定仓库读取正式发行记录，只下载版本更高、平台匹配的便携 ZIP。网络异常时改从官网获取。两条路径都要求内置 Ed25519 公钥验证清单签名，再核对文件 SHA-256、包内 VERSION 和必要文件。验证失败停止切换。签名不能替代 Windows 代码签名或 Apple 公证。安装目录按版本并存。压缩、解压、草稿和密码窗口等结束后再切换，启动新版并关闭旧窗口。普通归档会尝试重新打开，密码不会传给新进程。若下载或校验失败，当前程序继续运行。若系统无法创建新进程，会尝试恢复旧版入口。应用启动后的崩溃不属于该回退范围。
 
 桌面更新不会修改已注册的外部 MCP 服务、工作目录和权限。安装包附带对应版本的 MCP 和 Skill，注册方式见 [MCP 文档](mcp.md)。
 
@@ -29,6 +29,6 @@
 
 ## Verification
 
-The release tool builds each offline installer from the matching verified portable ZIP. Windows and Linux use an executable with an appended payload, SHA-256, length and trailer. macOS keeps the signed universal executable intact and stores the payload in the bundle resources. The desktop reader stages a fixed file list in a fresh directory and checks the source version before activation.
+The release tool builds each offline installer from the matching verified portable ZIP. Windows and Linux use an executable with an appended payload, SHA-256, length and trailer. macOS keeps the signed universal executable intact and stores the payload in the bundle resources. The desktop reader stages a fixed file list in a fresh directory and checks the VERSION marker before activation.
 
-Run `cargo test --release --locked --bin spacelibre-zip delivery` for local checks. The ignored `download_current_release` check downloads a public archive into a temporary directory. For `offline_installer`, set SETUP_PACKAGE to the matching .exe, .run or extracted macOS Resources/package.bin and SETUP_PORTABLE to the corresponding portable ZIP. Run `cargo test --release --locked --bin spacelibre-zip offline_installer -- --ignored`. These checks do not register the application on the host.
+Run `cargo test --release --locked --bin spacelibre-zip delivery` for local checks. The ignored `download_from_website` and `download_current_release` checks download a public archive into a temporary directory. For `offline_installer`, set SETUP_PACKAGE to the matching .exe, .run or extracted macOS Resources/package.bin and SETUP_PORTABLE to the corresponding portable ZIP. Run `cargo test --release --locked --bin spacelibre-zip offline_installer -- --ignored`. These checks do not register the application on the host.

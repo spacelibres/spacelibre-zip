@@ -73,7 +73,7 @@ fn validate_archive(bytes: &[u8], sha: &str, exe: &str) {
         "LICENSE",
         "LZMS-NOTICE.md",
         "LGPL-2.1.txt",
-        "ms-compress-0.2.1.crate",
+        "VERSION",
         "skills/spacelibre-zip/SKILL.md",
         "docs/install.md",
         "docs/mcp.md",
@@ -92,22 +92,24 @@ fn validate_archive(bytes: &[u8], sha: &str, exe: &str) {
             );
         }
     }
-    let mut embedded = vec![];
-    zip.by_name("source.zip")
+    let mut version = String::new();
+    zip.by_name("VERSION")
         .unwrap()
-        .read_to_end(&mut embedded)
+        .read_to_string(&mut version)
         .unwrap();
-    let mut tree = ZipArchive::new(Cursor::new(embedded)).unwrap();
-    for file in ["Cargo.toml", "Cargo.lock", "CHANGELOG.md"] {
-        let mut actual = String::new();
-        tree.by_name(file)
-            .unwrap()
-            .read_to_string(&mut actual)
-            .unwrap();
-        assert_eq!(
-            actual.replace("\r\n", "\n"),
-            source(sha, file).replace("\r\n", "\n"),
-            "{file}"
+    assert!(
+        source(sha, "Cargo.toml")
+            .lines()
+            .any(|l| l == format!("version = \"{}\"", version.trim()))
+    );
+    for name in zip.file_names() {
+        let name = name.unwrap();
+        assert!(
+            !name.ends_with(".crate")
+                && !name.ends_with(".rs")
+                && !name.ends_with(".zip")
+                && !name.starts_with("src/"),
+            "source in distribution"
         );
     }
 }
@@ -251,9 +253,25 @@ fn main() {
         files.push((name, hash));
     }
     let checks = "SHA256SUMS.txt";
+    if args.len() == 2 {
+        use ed25519_dalek::{Signer, SigningKey};
+        let secret = env::var("ZIP_CHANNEL_ED25519").expect("missing signing material");
+        assert!(secret.len() == 64 && secret.bytes().all(|x| x.is_ascii_hexdigit()));
+        let key = SigningKey::from_bytes(&std::array::from_fn(|i| {
+            u8::from_str_radix(&secret[i * 2..i * 2 + 2], 16).unwrap()
+        }));
+        assert_eq!(
+            key.verifying_key().as_bytes(),
+            include_bytes!("../../../release.pub")
+        );
+        let sig = key.sign(sums.as_bytes()).to_bytes();
+        let name = "SHA256SUMS.txt.sig";
+        fs::write(dir.join(name), sig).unwrap();
+        files.push((name.into(), checksum(&sig)));
+    }
     files.push((checks.to_string(), checksum(sums.as_bytes())));
     fs::write(dir.join(checks), sums).unwrap();
-    notes.push_str(&format!("\n安装版 · Windows 运行 .exe，Linux 给 .run 添加执行权限后运行，macOS 解压 .app.zip 后打开 SpaceLibre ZIP Setup。确认后安装到当前用户，添加右键压缩，启动应用。空闲时自动更新并重启，点击版本号可关闭。Windows 11 可在“显示更多选项”里找到压缩。\n\nSetup installs for the current user with automatic updates and restart when idle. Run the .exe on Windows, make the .run executable on Linux, or unpack .app.zip on macOS. Windows setup is unsigned. [安装与更新说明](https://github.com/{REPO}/blob/{tag}/docs/install.md)\n\n便携版 · 下载对应系统的便携 ZIP，解压到新目录后启动上表中的文件。每个包均含桌面版、MCP、Skill 和源码。GitHub 自动生成的 Source code 仅供开发者使用。\n\nExtract the ZIP for your platform. On macOS and Linux, if needed, run `chmod +x spacelibre-zip spacelibre-zip-mcp` in the extracted folder. macOS uses ad hoc signing, without notarization. No Windows ARM64 or Linux ARM64 binaries in this release.\n\n[SHA-256 校验清单]({url}/{checks}) · [构建记录](https://github.com/{REPO}/actions/runs/{run_id}) · [支持范围](https://github.com/{REPO}/blob/{tag}/docs/README.md) · [提交](https://github.com/{REPO}/commit/{sha})\n"));
+    notes.push_str(&format!("\n安装版 · Windows 运行 .exe，Linux 给 .run 添加执行权限后运行，macOS 解压 .app.zip 后打开 SpaceLibre ZIP Setup。确认后安装到当前用户，添加右键压缩，启动应用。空闲时自动更新并重启，点击版本号可关闭。Windows 11 可在“显示更多选项”里找到压缩。\n\nSetup installs for the current user with automatic updates and restart when idle. Run the .exe on Windows, make the .run executable on Linux, or unpack .app.zip on macOS. Windows setup is unsigned. [安装与更新说明](https://github.com/{REPO}/blob/{tag}/docs/install.md)\n\n便携版 · 下载对应系统的便携 ZIP，解压到新目录后启动上表中的文件。每个包均含桌面版、MCP、Skill 和许可说明，不含源码。源码独立提供，见下方 Source code。\n\nExtract the ZIP for your platform. On macOS and Linux, if needed, run `chmod +x spacelibre-zip spacelibre-zip-mcp` in the extracted folder. macOS uses ad hoc signing, without notarization. No Windows ARM64 or Linux ARM64 binaries in this release.\n\n[官网独立下载](https://zip.spacelibre.cn/) · [SHA-256 校验清单]({url}/{checks}) · [Ed25519 签名]({url}/{checks}.sig) · [构建记录](https://github.com/{REPO}/actions/runs/{run_id}) · [支持范围](https://github.com/{REPO}/blob/{tag}/docs/README.md) · [提交](https://github.com/{REPO}/commit/{sha})\n"));
     let preview = dir.join("notes.md");
     fs::write(&preview, &notes).unwrap();
     println!("{tag} {sha} validated {} assets", files.len());

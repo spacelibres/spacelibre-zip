@@ -1,5 +1,7 @@
 //! User-local offline installation and side-by-side updates. No replacement of
 //! running executables and no elevated service, scheduled job or login item.
+mod channel;
+use channel::number as version;
 mod feed;
 mod quick;
 mod setup;
@@ -31,21 +33,6 @@ const BIN_DIR: &str = "SpaceLibre ZIP.app/Contents/MacOS";
 const BIN_DIR: &str = "bin";
 fn invalid() -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, "SpaceLibre ZIP package")
-}
-fn version(s: &str) -> io::Result<[u32; 3]> {
-    let mut result = [0; 3];
-    let mut parts = s.split('.');
-    for n in &mut result {
-        let p = parts.next().ok_or_else(invalid)?;
-        *n = p.parse().map_err(|_| invalid())?;
-        if n.to_string() != p {
-            return Err(invalid());
-        }
-    }
-    if parts.next().is_some() {
-        return Err(invalid());
-    }
-    Ok(result)
 }
 fn root() -> io::Result<PathBuf> {
     Ok(dirs::data_local_dir()
@@ -124,8 +111,7 @@ impl Package {
             "LICENSE",
             "LGPL-2.1.txt",
             "LZMS-NOTICE.md",
-            "ms-compress-0.2.1.crate",
-            "source.zip",
+            "VERSION",
             "README.md",
             "docs/README.md",
             "docs/mcp.md",
@@ -156,19 +142,9 @@ impl Package {
             }
             files.push(Path::new(BIN_DIR).join(name));
         }
-        let mut source = ZipArchive::new(fs::File::open(bin.join("source.zip"))?)?;
-        let mut manifest = String::new();
-        source
-            .by_name("Cargo.toml")?
-            .take(1 << 20)
-            .read_to_string(&mut manifest)?;
-        if !manifest
-            .lines()
-            .any(|line| line == format!("version = \"{}\"", self.version))
-        {
+        if fs::read_to_string(bin.join("VERSION"))?.trim() != self.version {
             return Err(invalid());
         }
-        drop(source);
         #[cfg(target_os = "macos")]
         {
             let plist = Path::new(BIN_DIR).parent().unwrap().join("Info.plist");

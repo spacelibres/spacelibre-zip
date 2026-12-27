@@ -1,0 +1,26 @@
+zip.spacelibre.cn {
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy no-referrer
+    Content-Security-Policy "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'"
+    Strict-Transport-Security "max-age=2592000"
+  }
+  handle /hooks/github {
+    request_body {
+      max_size 1MB
+    }
+    reverse_proxy 127.0.0.1:18766
+  }
+  handle_path /releases/* {
+    root * /var/lib/zip-mirror/releases
+    header Cache-Control "no-cache"
+    @binary path *.zip *.run *.exe *.sig
+    header @binary Content-Disposition attachment
+    file_server
+  }
+  handle {
+    root * /srv/spacelibre-zip
+    encode gzip
+    file_server
+  }
+}

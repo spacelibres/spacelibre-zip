@@ -72,12 +72,12 @@ jobs:
             codesign --verify --strict "$app.universal"
             mv "$app.universal" "$app"
           done
-      - name: Include source and LZMS notices
+      - name: Include version and license notices
         shell: bash
         run: |
-          git archive --format=zip --output=target/release/source.zip HEAD
+          tr -d '\r' < Cargo.toml | sed -n 's/^version = "\(.*\)"$/\1/p' | head -1 > target/release/VERSION
+          test -s target/release/VERSION
           cp LZMS-NOTICE.md LGPL-2.1.txt LICENSE target/release/
-          cp "${CARGO_HOME:-$HOME/.cargo}"/registry/cache/*/ms-compress-0.2.1.crate target/release/
           mkdir -p target/release/skills target/release/docs
           cp -R skills/spacelibre-zip target/release/skills/
           cp docs/install.md docs/mcp.md docs/README.md docs/formats.tsv target/release/docs/
@@ -93,11 +93,10 @@ jobs:
             target/release/skills/spacelibre-zip/
             target/release/docs/
             target/release/README.md
-            target/release/source.zip
+            target/release/VERSION
             target/release/LICENSE
             target/release/LZMS-NOTICE.md
             target/release/LGPL-2.1.txt
-            target/release/ms-compress-0.2.1.crate
           if-no-files-found: error
 
   release:
@@ -115,6 +114,7 @@ jobs:
           cargo test --locked --manifest-path tools/release/Cargo.toml
       - name: Verify artifacts and publish versioned downloads
         env:
+          ZIP_CHANNEL_ED25519: ${{ secrets.ZIP_CHANNEL_ED25519 }}
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name 'github-actions[bot]'

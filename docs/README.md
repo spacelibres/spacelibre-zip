@@ -102,9 +102,9 @@
 
 [Rust 读写器](../src/archive/cpt.rs)和[编解码器](../src/archive/cpt/codec.rs)参考 [compact-pro 0.2.0 的格式说明](https://docs.rs/crate/compact-pro/0.2.0)与外部样本。单卷目录按先序遍历，校验条目计数、子树边界、偏移、范围重叠和目录 CRC32。LZH 层使用规范 Huffman 表和 8192 字节历史窗口，解码结果再经过 RLE8182。每个文件将资源分支和数据分支依次计入同一个 CRC32，选择提取其一也会解码并验证两者。列表验证目录，内容验证在测试或提取时进行。
 
-写单层 Mac Roman 数据文件，每个名称最多 31 字节。RLE 对长重复串编码，对标记字节对转义。输入 `.rsrc` 作为普通文件。单个文件的两分支合计限 64 MiB，解码总量和归档各限 256 MiB，最多 65,535 条目录记录，展开路径累计限 8 MiB。支持数字分片。暂不写 LZH、目录或资源分支，不支持加密、原生多卷及自解压程序。只从带 `.cpt` 扩展名的文件打开，避免单字节标识误判。
+[写入器](../src/archive/cpt/writer.rs)按先序存储文件和目录，每个目录记录其全部后代数，空目录写 0。每级名称最多 31 个 Mac Roman 字节。RLE 对长重复串编码，对标记字节对转义。默认将 `.rsrc` 作为普通文件。`create_cpt_forks` 只合并已选输入中同目录、同名的非空分支，资源分支在前，两分支共用一条记录。空分支在格式中无法区分是否存在，配对模式拒绝空配对、孤立或连续后缀。单个文件的两分支合计限 64 MiB，解码总量和归档各限 256 MiB，最多 65,535 条目录记录，展开路径累计限 8 MiB。支持数字分片。暂不写 LZH，不支持加密、原生多卷及自解压程序。只从带 `.cpt` 扩展名的文件打开，避免单字节标识误判。
 
-[互读测试](../tests/cpt.rs)从 [Sembiance 样本目录](https://sembiance.com/fileFormatSamples/archive/compactPro/)取[七份固定 SHA-256 的文件](../tests/compact-pro.sha256)，本地设置 `CPT_FIXTURES`。按 AppleSingle 一节重建参考程序并设置 `APPLE_REFERENCE`。运行 `cargo test --locked --release --test cpt -- --include-ignored --nocapture`。两份原始 CPT 和四份带 MacBinary 封装的样本与独立读取器 [newtua-mac 0.1.1](https://docs.rs/newtua-mac/0.1.1/) 比对名称、分支、目录与内容，共 187 项，801,916 字节。FRED.CPT 的 Icon 名称带回车，按不安全路径拒绝。反向比对本项目写出的 6 个文件，含空文件、连续转义、长重复串和全字节序列。尚未用原版 Compact Pro 验证。样本和参考库不随产品分发。
+[互读测试](../tests/cpt.rs)从 [Sembiance 样本目录](https://sembiance.com/fileFormatSamples/archive/compactPro/)取[七份固定 SHA-256 的文件](../tests/compact-pro.sha256)，本地设置 `CPT_FIXTURES`。按 AppleSingle 一节重建参考程序并设置 `APPLE_REFERENCE`。运行 `cargo test --locked --release --test cpt -- --include-ignored --nocapture`。两份原始 CPT 和四份带 MacBinary 封装的样本与独立读取器 [newtua-mac 0.1.1](https://docs.rs/newtua-mac/0.1.1/) 比对名称、分支、目录与内容，共 187 项，801,916 字节。FRED.CPT 的 Icon 名称带回车，按不安全路径拒绝。反向比对本项目写出的 6 个文件，含空文件、连续转义、长重复串和全字节序列。另对同一多层目录分别启用和关闭配对，用独立读取器验证空目录、同前缀目录、两对分支与末尾文件。尚未用原版 Compact Pro 验证。样本和参考库不随产品分发。
 
 ### 解压输出保护
 

@@ -61,6 +61,7 @@ impl From<Error> for Failure {
             Error::AmigaName(_) => "amiga_name",
             Error::AppleFork => "apple_fork_pair",
             Error::MacFork => "mac_fork_pair",
+            Error::CptFork => "cpt_fork_pair",
             Error::AceName(_) => "ace_name",
             Error::AtrName(_) => "atr_dos_name",
             Error::HaName(_) => "ha_ascii_name",
@@ -154,6 +155,10 @@ pub struct Create {
     /// HA only. Force HSC on nonempty files up to 16 MiB. Omit level.
     #[serde(default)]
     ha_hsc: bool,
+    /// Compact Pro only. Pair selected .rsrc files with matching files in the same directory.
+    /// Both must be nonempty. By default .rsrc files are ordinary members.
+    #[serde(default)]
+    cpt_resource_forks: bool,
     /// One or more files or directories under the workspace.
     inputs: Vec<String>,
     /// Relative logical output name with a canonical suffix, e.g. photos.zip.
@@ -347,10 +352,11 @@ impl Workspace {
                     "compressed":false,"payload_checksum":false,"finder_metadata":false});
             }
             if f.kind == Kind::Cpt {
-                row["profile"] = json!({"read":["rle8182","lzh+rle8182"],"write":["rle8182"],"flat":true,
+                row["profile"] = json!({"read":["rle8182","lzh+rle8182"],"write":["rle8182"],"flat":false,
                     "max_write_name_bytes":31,"name_encoding":"Mac Roman","max_file_bytes":67108864,
                     "max_archive_bytes":268435456,"max_entries":65535,"encrypted":false,
-                    "resource_fork_suffix":".rsrc","write_resource_fork":false});
+                    "resource_fork_suffix":".rsrc","write_resource_fork":true,"cpt_resource_forks":true,
+                    "pair_by_default":false,"empty_forks_allowed_in_pair":false,"max_total_path_bytes":8388608});
             }
             if f.kind == Kind::MacBinary {
                 row["profile"] = json!({"read":["I","II","III"],"write":"III","max_write_name_bytes":31,
@@ -553,6 +559,9 @@ impl Workspace {
         if q.ha_hsc && (fmt.kind != Kind::Ha || q.level.is_some()) {
             return Err(fail("invalid_ha_hsc"));
         }
+        if q.cpt_resource_forks && fmt.kind != Kind::Cpt {
+            return Err(fail("invalid_cpt_resource_forks"));
+        }
         let mode = q.split.unwrap_or(Split::Auto);
         if q.split.is_some() && q.part_bytes.is_none()
             || matches!(mode, Split::Z01 | Split::Zip64) && fmt.kind != Kind::Zip
@@ -588,6 +597,11 @@ impl Workspace {
                 manifest = Some(format!("{}.parts.json", self.relative(&dest)?));
             }
             ar::create_solid_pna(&inputs, &dest, q.part_bytes, p)?
+        } else if q.cpt_resource_forks {
+            if q.part_bytes.is_some() {
+                manifest = Some(format!("{}.parts.json", self.relative(&dest)?));
+            }
+            ar::create_cpt_forks(&inputs, &dest, q.part_bytes, p)?
         } else if q.ha_hsc {
             if q.part_bytes.is_some() {
                 manifest = Some(format!("{}.parts.json", self.relative(&dest)?));

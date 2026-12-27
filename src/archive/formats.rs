@@ -110,7 +110,6 @@ impl Format {
                 | Kind::D64
                 | Kind::Lynx
                 | Kind::AppleSingle
-                | Kind::Cpt
                 | Kind::MacBinary
                 | Kind::BinHex
                 | Kind::Atr

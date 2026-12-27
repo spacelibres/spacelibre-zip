@@ -86,6 +86,7 @@ pub enum Error {
     AceName(String),
     AppleFork,
     MacFork,
+    CptFork,
     AtrName(String),
     HaName(String),
     PrgAddress(String),
@@ -467,6 +468,31 @@ pub fn create_split_pna(
     )
 }
 
+/// Compact Pro with explicit .rsrc pairing. Only selected inputs participate.
+/// Both forks must be nonempty and share the same source directory.
+pub fn create_cpt_forks(
+    inputs: &[PathBuf],
+    dest: &Path,
+    part_bytes: Option<u64>,
+    progress: &Progress,
+) -> Result<Vec<PathBuf>> {
+    if !format(dest).is_some_and(|f| f.kind == Kind::Cpt) {
+        return Err(Error::Unsupported);
+    }
+    if part_bytes.is_some_and(|n| !(4096..=MAX_BYTES).contains(&n)) {
+        return Err(Error::Limit);
+    }
+    create_inner(
+        inputs,
+        dest,
+        0,
+        "",
+        part_bytes.map(Split::Parts),
+        Layout::CptForks,
+        progress,
+    )
+}
+
 /// Force HSC for every nonempty HA file, even when storage would be smaller.
 /// Empty files use CPY. Reject any input larger than 16 MiB.
 pub fn create_ha_hsc(
@@ -621,6 +647,7 @@ enum Split {
     Zip(u64, bool),
 }
 enum Layout<'a> {
+    CptForks,
     Hsc,
     Atr(AtrLayout),
     Normal,
@@ -712,6 +739,8 @@ fn create_inner(
         zpaq::journal::write(tmp.as_file_mut(), &entries, &paths, previous, progress)
     } else if matches!(layout, Layout::Solid) {
         pna::write(tmp.as_file_mut(), &entries, &paths, progress, true)
+    } else if matches!(layout, Layout::CptForks) {
+        cpt::write(tmp.as_file_mut(), &entries, &paths, true, progress)
     } else if matches!(layout, Layout::Hsc) {
         ha::write(tmp.as_file_mut(), &entries, &paths, level, true, progress)
     } else if fmt.kind == Kind::Atr {

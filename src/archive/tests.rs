@@ -638,6 +638,7 @@ fn nested_and_encrypted_archives() {
                 f.kind,
                 Kind::Arj
                     | Kind::Sit
+                    | Kind::Cpt
                     | Kind::Lzx
                     | Kind::Ha
                     | Kind::Adf

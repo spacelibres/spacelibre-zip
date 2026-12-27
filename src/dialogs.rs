@@ -278,7 +278,11 @@ impl Draft {
             ui.label(t(MacForkHint));
         }
         if fmt.kind == Kind::Cpt {
+            ui.checkbox(&mut self.cpt_resource_forks, t(CptPair));
             ui.label(t(CptHint));
+            if self.cpt_resource_forks {
+                ui.label(t(CptPairHint));
+            }
         }
         if fmt.kind == Kind::Rpm {
             ui.label(t(RpmData));
@@ -483,6 +487,42 @@ impl Draft {
         .inner
     }
 }
+#[test]
+fn compact_pro_controls_fit_small_window() {
+    let ctx = Context::default();
+    crate::vi::fonts(&ctx);
+    let screen = Rect::from_min_size(Pos2::ZERO, vec2(780., 560.));
+    let mut draft = Draft {
+        format: FORMATS.iter().position(|f| f.kind == Kind::Cpt).unwrap(),
+        cpt_resource_forks: true,
+        split: true,
+        paths: vec!["Docs".into()],
+        ..Default::default()
+    };
+    for c in crate::vi::themes() {
+        c.style(&ctx);
+        for lang in [Lang::Hans, Lang::Hant, Lang::En, Lang::Ja] {
+            let mut area = Rect::NOTHING;
+            // Let egui settle the modal size after each change of language.
+            for _ in 0..3 {
+                let _ = ctx.run_ui(
+                    RawInput {
+                        screen_rect: Some(screen),
+                        ..Default::default()
+                    },
+                    |ui| {
+                        area = dialog("create", c)
+                            .show(ui.ctx(), |ui| draft.form(ui, c, lang))
+                            .response
+                            .rect;
+                    },
+                );
+            }
+            assert!(area.is_positive() && screen.contains_rect(area), "{area:?}");
+        }
+    }
+}
+
 fn format_grid(
     ui: &mut Ui,
     c: Palette,

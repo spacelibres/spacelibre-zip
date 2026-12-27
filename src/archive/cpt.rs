@@ -8,6 +8,7 @@ mod codec;
 
 const FILE_LIMIT: usize = 64 << 20;
 const LIMIT: u64 = 256 << 20;
+const PATH_LIMIT: usize = 8 << 20;
 
 fn take<'a>(input: &mut &'a [u8], n: usize) -> Result<&'a [u8]> {
     let (a, b) = input.split_at_checked(n).ok_or(Error::Changed)?;
@@ -69,7 +70,7 @@ pub(super) fn visit(mut file: File, p: &Progress, mode: &mut Mode<'_>) -> Result
             component
         };
         path_bytes += name.len();
-        if path_bytes > 8 << 20 {
+        if path_bytes > PATH_LIMIT {
             return Err(Error::Limit);
         }
         if tag & 128 != 0 {
@@ -156,55 +157,16 @@ pub(super) fn visit(mut file: File, p: &Progress, mode: &mut Mode<'_>) -> Result
     Ok(())
 }
 
-pub(super) fn write(
-    out: &mut File,
-    entries: &[Entry],
-    paths: &[PathBuf],
-    p: &Progress,
-) -> Result<()> {
-    if entries.len() > u16::MAX as usize || entries.iter().map(|e| e.size).sum::<u64>() > LIMIT {
-        return Err(Error::Limit);
-    }
-    let mut catalog = (entries.len() as u16).to_be_bytes().to_vec();
-    catalog.push(0);
-    out.write_all(&[1, 1, 0, 0, 0, 0, 0, 0])?;
-    for (e, path) in entries.iter().zip(paths) {
-        p.check()?;
-        if e.dir || e.name.contains('/') {
-            return Err(Error::FlatOnly);
-        }
-        let (name, _, bad) = MACINTOSH.encode(&e.name);
-        if bad || name.is_empty() || name.len() > 31 || macbinary::name(&name)? != e.name {
-            return Err(Error::MacName(e.name.clone()));
-        }
-        if e.size > FILE_LIMIT as u64 {
-            return Err(Error::Limit);
-        }
-        let mut raw = vec![0; e.size as usize];
-        pack::input(path, e, p)?.read_exact(&mut raw)?;
-        let encoded = codec::encode(&raw, p)?;
-        let offset = out.stream_position()?;
-        if offset + encoded.len() as u64 > LIMIT {
-            return Err(Error::Limit);
-        }
-        let mut d = [0u8; 45];
-        d[0] = 1;
-        d[1..5].copy_from_slice(&(offset as u32).to_be_bytes());
-        d[5..13].copy_from_slice(b"????????");
-        d[23..27].copy_from_slice(&(!crc32fast::hash(&raw)).to_be_bytes());
-        d[33..37].copy_from_slice(&(e.size as u32).to_be_bytes());
-        d[41..45].copy_from_slice(&(encoded.len() as u32).to_be_bytes());
-        catalog.push(name.len() as u8);
-        catalog.extend_from_slice(&name);
-        catalog.extend(d);
-        out.write_all(&encoded)?;
-    }
+mod writer;
+pub(super) use writer::write;
+
+fn finish(out: &mut File, catalog: &[u8]) -> Result<()> {
     let at = out.stream_position()?;
     if at + 4 + catalog.len() as u64 > LIMIT {
         return Err(Error::Limit);
     }
-    out.write_all(&(!crc32fast::hash(&catalog)).to_be_bytes())?;
-    out.write_all(&catalog)?;
+    out.write_all(&(!crc32fast::hash(catalog)).to_be_bytes())?;
+    out.write_all(catalog)?;
     out.seek(SeekFrom::Start(4))?;
     out.write_all(&(at as u32).to_be_bytes())?;
     out.seek(SeekFrom::End(0))?;

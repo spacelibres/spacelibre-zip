@@ -249,6 +249,8 @@ fn every_writable_suffix_round_trips_over_stdio() {
         ),
         ("applesingle", "optional_explicit_pair", json!(true)),
         ("cpt", "write", json!(["rle8182"])),
+        ("cpt", "flat", json!(false)),
+        ("cpt", "cpt_resource_forks", json!(true)),
         ("macbin", "optional_explicit_pair", json!(true)),
         ("hqx", "empty_resource_allowed", json!(false)),
         ("appledouble", "resource_only", json!(true)),
@@ -547,6 +549,43 @@ fn permissions_selection_paging_and_integrity() {
     c.denied("archive_test", json!({"archive":"bad.zip"}));
     c.denied("archive_extract", json!({"archive":"bad.zip","all":true}));
     assert!(!root.join("bad").exists());
+}
+
+#[test]
+fn compact_pro_pairs_and_directory_selection() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path();
+    fs::create_dir_all(root.join("Docs/empty")).unwrap();
+    let bytes = (0..=255).cycle().take(16000).collect::<Vec<u8>>();
+    fs::write(root.join("Docs/Guide"), b"document").unwrap();
+    fs::write(root.join("Docs/Guide.rsrc"), &bytes).unwrap();
+    let mut c = Client::new(root, true);
+    c.denied(
+        "archive_create",
+        json!({"inputs":["Docs"],"output":"wrong.zip","cpt_resource_forks":true}),
+    );
+    c.denied(
+        "archive_create",
+        json!({"inputs":["Docs/Guide.rsrc"],"output":"orphan.cpt","cpt_resource_forks":true}),
+    );
+    assert!(!root.join("orphan.cpt").exists());
+    let made=c.ok("archive_create",json!({"inputs":["Docs"],"output":"manual.cpt","part_bytes":4096,"cpt_resource_forks":true}));
+    assert_eq!(made["manifest"], "manual.cpt.parts.json");
+    assert!(made["volumes"].as_u64().unwrap() > 1);
+    let path = &made["open_path"];
+    let inspected = c.ok("archive_inspect", json!({"archive":path}));
+    assert_eq!(inspected["entry_count"], 4);
+    assert_eq!(
+        c.ok("archive_test", json!({"archive":path}))["read_complete"],
+        true
+    );
+    let extracted = c.ok(
+        "archive_extract",
+        json!({"archive":path,"entries":["Docs/Guide.rsrc"]}),
+    );
+    let dest = root.join(extracted["directory"].as_str().unwrap());
+    assert_eq!(fs::read(dest.join("Docs/Guide.rsrc")).unwrap(), bytes);
+    assert!(!dest.join("Docs/Guide").exists());
 }
 
 #[test]

@@ -1,6 +1,6 @@
 [package]
 name = "spacelibre-zip"
-version = "0.1.49"
+version = "0.1.50"
 default-run = "spacelibre-zip"
 edition = "2024"
 license = "MIT"
@@ -69,6 +69,12 @@ strip = true
 
 [features]
 preview = ["eframe/__screenshot"]
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+rustix = { version = "1.1.7", features = ["fs"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_Storage_FileSystem"] }
 
 [target.'cfg(windows)'.build-dependencies]
 resvg = { version = "0.46", default-features = false }

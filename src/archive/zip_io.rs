@@ -203,7 +203,7 @@ pub(super) fn extract(
         }
         if let Some(root) = root {
             let dest = root.join(&e.name);
-            fs::create_dir_all(if e.dir {
+            extraction::directory(if e.dir {
                 &dest
             } else {
                 dest.parent().ok_or(Error::Changed)?
@@ -224,11 +224,7 @@ pub(super) fn extract(
                     p.check()?;
                     let mut data = input.by_index(i)?;
                     if let Some(root) = root {
-                        p.copy(
-                            &mut data,
-                            &mut File::create_new(root.join(&e.name))?,
-                            e.size,
-                        )?;
+                        extraction::file(p, &mut data, &root.join(&e.name), e.size)?;
                     } else {
                         p.copy(&mut data, &mut io::sink(), e.size)?;
                     }

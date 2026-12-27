@@ -515,6 +515,10 @@ fn permissions_selection_paging_and_integrity() {
     assert_eq!(out["entry_count"], 1);
     assert!(!root.join("out/a.txt").exists());
     assert_eq!(fs::read(root.join("out/乙.txt")).unwrap(), b"two");
+    let second = c.ok("archive_extract", json!({"archive":"out.zip","all":true}));
+    assert_eq!(second["directory"], "out (1)");
+    assert!(root.join("out (1)/a.txt").is_file());
+    assert!(!root.join("out/a.txt").exists());
     fs::write(root.join("bad.zip"), b"corrupt").unwrap();
     c.denied("archive_test", json!({"archive":"bad.zip"}));
     c.denied("archive_extract", json!({"archive":"bad.zip","all":true}));

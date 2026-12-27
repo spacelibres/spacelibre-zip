@@ -3779,7 +3779,7 @@ dependencies = [
 
 [[package]]
 name = "spacelibre-zip"
-version = "0.1.49"
+version = "0.1.50"
 dependencies = [
  "amiga-lzx",
  "ar",
@@ -3818,6 +3818,7 @@ dependencies = [
  "roxmltree",
  "rpm",
  "rust-lzo1x",
+ "rustix 1.1.7",
  "serde",
  "serde_json",
  "sevenz-rust2 0.30.0",

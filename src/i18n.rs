@@ -108,6 +108,11 @@ strings! {
     Cancel:"取消","取消","Cancel","キャンセル";
     Ok:"确定","確定","OK","OK";
     Busy:"正在处理","正在處理","Working","処理中";
+    OutputPrepare:"无法创建解压临时目录","無法建立解壓暫存目錄","Cannot create the extraction staging folder","展開用の一時フォルダーを作成できません";
+    OutputDirectory:"无法创建解压子目录","無法建立解壓子目錄","Cannot create an extracted folder","展開先のサブフォルダーを作成できません";
+    OutputCreate:"无法新建解压文件","無法建立解壓檔案","Cannot create an extracted file","展開先のファイルを作成できません";
+    OutputWrite:"无法写入解压文件","無法寫入解壓檔案","Cannot write an extracted file","展開先のファイルに書き込めません";
+    OutputPublish:"无法将临时目录移动到解压目标","無法將暫存目錄移至解壓目標","Cannot move the temporary folder to the extraction destination","一時フォルダーを展開先に移動できません";
     Cancelled:"已取消","已取消","Cancelled","キャンセルしました";
     Failed:"操作失败","操作失敗","Operation failed","操作に失敗しました";
     Denied:"不支持的路径或链接","不支援的路徑或連結","Unsupported path or link","未対応のパスまたはリンク";
@@ -176,6 +181,17 @@ impl Lang {
             Error::Volume(n) => format!("{} · {n}", self.t(BadVolume)),
             Error::Changed => self.t(Changed).into(),
             Error::Exists => self.t(Exists).into(),
+            Error::Output(stage, e) => {
+                use crate::archive::OutputStage;
+                let key = match stage {
+                    OutputStage::Prepare => OutputPrepare,
+                    OutputStage::Directory => OutputDirectory,
+                    OutputStage::Create => OutputCreate,
+                    OutputStage::Write => OutputWrite,
+                    OutputStage::Publish => OutputPublish,
+                };
+                format!("{} · {e}", self.t(key))
+            }
             Error::Other(s) => format!("{} · {s}", self.t(Failed)),
         }
     }

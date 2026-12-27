@@ -17,6 +17,17 @@ pub struct Workspace {
 #[derive(Debug)]
 pub struct Failure(pub Value);
 pub type Result<T = Value> = std::result::Result<T, Failure>;
+#[test]
+fn output_failure_includes_stage_without_private_paths() {
+    let e = Error::Output(
+        ar::OutputStage::Publish,
+        std::io::Error::from_raw_os_error(5),
+    );
+    assert_eq!(
+        Failure::from(e).0,
+        json!({"error":"extraction_output_error","stage":"publish","os_code":5})
+    );
+}
 fn fail(code: &str) -> Failure {
     Failure(json!({"error":code}))
 }
@@ -55,6 +66,19 @@ impl From<Error> for Failure {
             Error::PrgAddress(_) => "t64_prg_address",
             Error::LatinOnly(_) => "latin1_only",
             Error::MacName(_) => "mac_roman_31_bytes",
+            Error::Output(stage, e) => {
+                use ar::OutputStage;
+                let stage = match stage {
+                    OutputStage::Prepare => "prepare",
+                    OutputStage::Directory => "directory",
+                    OutputStage::Create => "create",
+                    OutputStage::Write => "write",
+                    OutputStage::Publish => "publish",
+                };
+                return Failure(
+                    json!({"error":"extraction_output_error","stage":stage,"os_code":e.raw_os_error()}),
+                );
+            }
             Error::Other(_) => "archive_or_io_error",
         })
     }

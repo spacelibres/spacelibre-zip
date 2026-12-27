@@ -33,6 +33,8 @@ codex mcp add spacelibre_zip -- /opt/spacelibre-zip/spacelibre-zip-mcp --root "$
 | archive_create | `{"inputs":["资料"],"output":"sample.zip","level":6,"split":"zip64","part_bytes":67108864}` | open_path 用于重新打开，另有卷数、卷序列末项和可选的校验清单。创建后应再调用 archive_test |
 | archive_extract | `{"archive":"sample.zip","entries":["资料/a.txt"]}` | directory 为实际新建的子目录。完整提取用 `{"archive":"sample.zip","all":true}` |
 
+`archive_extract` 在输出失败时可返回 `{"error":"extraction_output_error","stage":"publish","os_code":5}`。`prepare`、`directory`、`create`、`write`、`publish` 分别表示准备临时目录、创建子目录、新建文件、写入和最终移动。`os_code` 为系统错误编号或 null。Windows 对最终移动的短时占用做有限重试。若仍失败，先检查目标、占用和权限，保留原包，不自动重发请求。
+
 Atari Pack-Ice 示例 `{"inputs":["data.bin"],"output":"data.bin.pi9"}`。单个非空文件，最多 32 MiB。写入 `ICE!` 字节流，不指定 level 或密码。超过连续字面量上限时改用其他格式。压缩流不保存文件名或校验码。0.1.43 以前版本提取的文件需重新解压并核对原文。
 
 DOS ICE 示例 `{"inputs":["data.bin"],"output":"data.bin.ice"}`。仅一个文件，原文最多 256 MiB。固定 LH1，不指定 level。提取名取自压缩包名。没有校验码，测试可以检查码流结构和长度。Atari Pack-Ice 使用 pi9。

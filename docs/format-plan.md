@@ -36,10 +36,11 @@
 | 0.1.47 ACE | [非固实 ACE 1.0 存储、LZ77 和独立提取](../tests/ace.rs)，两份外部样本互读 | 旧代码页、固实压缩、原生分卷及更多 ACE 2.0 方法待验收 |
 | 0.1.48 RPM | [v4 数据包、CPIO/Gzip、元数据和 libarchive 互读](../tests/rpm.rs) | 源码包只读，未提供签名和安装脚本 |
 | 0.1.49 AppleSingle、AppleDouble | [v1/v2 分支读取、v2 写入及独立读取器验证](../tests/apple.rs) | AppleDouble 仅资源分支，Finder 属性与扩展属性未还原，不自动配对相邻文件 |
+| 0.1.50 解压输出 | [文件和目录占用、取消、并发目标保护及分阶段错误](../src/archive/extraction.rs) | 旧日志无法确认失败阶段。持续占用可能导致临时目录清理失败 |
 
 ## Windows 稳定性跟踪
 
-0.1.49 首轮 `cargo test --release --locked --test dos_boundaries -- --ignored` 的 `uc2_sizes` 在 `unpack` 返回系统错误 5。使用相同二进制和样本重新执行通过，尚未定位具体的文件操作。此前 D88 和 KOERPER.PI9 也出现过间歇性拒绝访问。下轮优先区分新建文件、写入和最终目录重命名的错误来源，模拟文件占用并验证取消、已有目标保护和临时目录清理。保留首次失败记录，不能把重跑通过视为修复。
+0.1.49 首轮 `cargo test --release --locked --test dos_boundaries -- --ignored` 的 `uc2_sizes` 在 `unpack` 返回系统错误 5。使用相同二进制和样本重新执行通过，尚未定位具体的文件操作。此前 D88 和 KOERPER.PI9 也出现过间歇性拒绝访问。0.1.50 已复现 Windows 打开的文件或目录句柄阻止改名，分别返回 5 和 32。新增分阶段诊断和限次重试。旧日志没有阶段信息，继续跟踪复发。
 
 ## 待办顺序
 

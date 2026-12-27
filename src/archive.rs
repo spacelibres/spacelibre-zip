@@ -13,6 +13,8 @@ mod dms;
 mod dos;
 mod dos_jar;
 mod extended;
+mod extraction;
+pub use extraction::OutputStage;
 mod floppy;
 mod formats;
 mod ha;
@@ -65,6 +67,7 @@ pub enum Error {
     Changed,
     Volume(usize),
     Exists,
+    Output(OutputStage, io::Error),
     Unsupported,
     SingleFile,
     FlatOnly,
@@ -132,6 +135,15 @@ impl Progress {
         }
     }
     fn copy(&self, src: &mut dyn Read, dst: &mut dyn Write, expected: u64) -> Result<()> {
+        self.copy_with(src, dst, expected, Error::from)
+    }
+    fn copy_with(
+        &self,
+        src: &mut dyn Read,
+        dst: &mut dyn Write,
+        expected: u64,
+        output_error: impl Fn(io::Error) -> Error,
+    ) -> Result<()> {
         let mut buf = [0; 64 * 1024];
         let mut left = expected;
         loop {
@@ -141,13 +153,13 @@ impl Progress {
                 break;
             }
             left = left.checked_sub(n as u64).ok_or(Error::Changed)?;
-            dst.write_all(&buf[..n])?;
+            dst.write_all(&buf[..n]).map_err(&output_error)?;
             self.bytes.fetch_add(n as u64, Relaxed);
         }
         if left != 0 {
             return Err(Error::Changed);
         }
-        dst.flush()?;
+        dst.flush().map_err(output_error)?;
         Ok(())
     }
 }
@@ -772,7 +784,11 @@ pub fn unpack(
     parent: Option<&Path>,
     progress: &Progress,
 ) -> Result<Option<PathBuf>> {
-    let temp = parent.map(tempfile::tempdir_in).transpose()?;
+    progress.check()?;
+    let temp = parent
+        .map(tempfile::tempdir_in)
+        .transpose()
+        .map_err(OutputStage::Prepare.error())?;
     let mut pending: std::collections::HashMap<_, _> = catalog
         .entries
         .iter()
@@ -809,10 +825,10 @@ pub fn unpack(
         if let Some(root) = &temp {
             let dest = root.path().join(&e.name);
             if dir {
-                fs::create_dir_all(dest)?
+                extraction::directory(&dest)?
             } else {
-                fs::create_dir_all(dest.parent().unwrap())?;
-                progress.copy(src, &mut File::create_new(dest)?, e.size)?;
+                extraction::directory(dest.parent().ok_or(Error::Changed)?)?;
+                extraction::file(progress, src, &dest, e.size)?;
             }
         } else if !dir {
             progress.copy(src, &mut io::sink(), e.size)?;
@@ -911,20 +927,7 @@ pub fn unpack(
     if let (Some(root), Some(parent)) = (temp, parent) {
         let base = portable(&stem(path)).unwrap_or_else(|_| "archive".into());
         let base = if base.contains('/') { "archive" } else { &base };
-        for i in 0..10000 {
-            let dest = if i == 0 {
-                parent.join(base)
-            } else {
-                parent.join(format!("{base} ({i})"))
-            };
-            if dest.try_exists()? {
-                continue;
-            }
-            fs::rename(root.path(), &dest)?;
-            let _ = root.keep();
-            return Ok(Some(dest));
-        }
-        return Err(Error::Exists);
+        return extraction::publish(root, parent, base, progress, std::thread::sleep).map(Some);
     }
     Ok(None)
 }

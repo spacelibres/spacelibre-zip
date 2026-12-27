@@ -98,6 +98,12 @@
 - 运行 `cargo test --locked --release --lib external_archives` 对比四份独立样本 fast、normal、tight、stight 的 LICENSE。运行 `cargo test --locked --release --lib uc2` 和 `cargo test --locked --release --test uc2` 检查公开向量、独立 Rust 解码、空文件、选择提取、缺卷、校验失败、路径和边界。
 - 把环境变量 `UC2_REFERENCE` 设为 [klauspost/uc2 1.0.0](https://github.com/klauspost/uc2/releases/tag/v1.0.0) 可执行文件的绝对路径，运行 `cargo test --release --locked --test uc2 -- --ignored`。独立工具测试并提取本项目输出，本项目提取其四档输出，双向逐字节核对混合数据。参考工具仅供验证，未打包。尚未用原版 DOS UC.EXE 验收。
 
+### 解压输出保护
+
+[输出模块及测试](../src/archive/extraction.rs)覆盖串行解压与并行 ZIP 使用的输出操作。解压完成后在同一父目录内移动临时目录。Windows 使用不允许覆盖的 MoveFileExW，Linux 和 macOS 使用 rustix 的 NOREPLACE。遇到重名时保留已有目录、文件和断链，尝试带编号的名称。文件系统不支持所需的改名语义时返回错误。
+
+执行 `cargo test --release --locked --lib extraction::`。Windows 测试持有不共享删除的真实文件或目录句柄，模拟释放占用、其他进程抢先建目录、等待时取消和超时。仅对最终移动的 Windows 错误 5、32、33 分别等待 10、20、40、80、160 毫秒，等待预算由所有候选名称共享。每次尝试前检查取消，文件内容只写一次。取消和错误时尝试清理临时目录，若占用持续存在，系统可能仍阻止清理。测试注入等待回调核对次数和顺序，不测量墙钟时间。
+
 ### AppleSingle 和 AppleDouble
 
 [原生 Rust 实现](../src/archive/apple.rs)参照 [RFC 1740](https://www.rfc-editor.org/rfc/rfc1740) 的文件头及条目表。读取 v1/v2，写入大端 v2。AppleSingle 存储数据分支及可选的同名 .rsrc，AppleDouble 只存储显式传入的 .rsrc。只导出编号 1、2 的分支，使用编号 3 的真实名称。无名称时 AppleDouble 可从 `._` 文件名推导名称，不打开相邻文件。优先读取合法 UTF-8，否则按 Mac Roman 解码。写入要求名称能以 Mac Roman 无损往返，最多 255 字节。单分支上限 2,147,483,647 字节，写入总长不超过 32 位无符号整数上限。无分支的纯元数据文件暂不支持。忽略 Finder 信息、日期及扩展属性，不提供内容校验或压缩。

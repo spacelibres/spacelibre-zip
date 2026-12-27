@@ -191,6 +191,11 @@ impl Workspace {
                     "max_compress_bytes":16<<20,"checksum":"add-rotate-32 on packed bytes",
                     "encrypted":false,"native_volumes":false});
             }
+            if f.kind == Kind::Ice {
+                row["profile"] = json!({"read":["LH1"],"write":["LH1"],"window_bytes":4096,
+                    "max_file_bytes":256<<20,"stored_filename":false,"checksum":false,
+                    "encrypted":false,"native_volumes":false,"signature":false});
+            }
             if f.kind == Kind::Ha {
                 row["profile"] = json!({"read":[0,1,2,14],"write":[0,1,2,14],"write_names":"ASCII",
                     "ha_hsc":true,"max_hsc_write_bytes":16<<20,"max_auto_hsc_bytes":4<<20,

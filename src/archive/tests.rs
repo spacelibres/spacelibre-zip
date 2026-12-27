@@ -224,7 +224,7 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 90);
+    assert_eq!(count, 91);
     assert_eq!(FORMATS.len(), 99);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
@@ -390,6 +390,13 @@ fn external_archives() {
                 assert_eq!(fs::read(dest.join("A"))?, b"a\r\n");
                 assert_eq!(fs::read(dest.join("B"))?, b"aaaaaaaaaaaa\r\n");
                 assert_eq!(fs::read(dest.join("C"))?, b"aa\r\n");
+            }
+            if file == "ice/license_lha.ice" {
+                assert_eq!(cat.entries.len(), 1);
+                assert_eq!(
+                    fs::read(dest.join("license_lha"))?,
+                    fs::read(fixtures.parent().unwrap().join("LICENSE"))?
+                );
             }
             if file.starts_with("uc2/") || file.starts_with("sqz/") || file == "hyp/license.hyp" {
                 assert_eq!(

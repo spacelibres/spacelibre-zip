@@ -17,6 +17,8 @@ Use the user's language. Discover the five archive tools on the configured local
 
 ## Format limits
 
+For DOS ICE, query `archive_formats` with `{"suffix":"ice"}`. Use a single file up to 256 MiB and append .ice to its original name. Omit level. The LH1 stream has no embedded name, magic or checksum. Report structural checks separately from content verification. Atari Pack-Ice uses pi9.
+
 For Hyper (.hyp), query `archive_formats` with `{"suffix":"hyp"}`. Version byte 0x25 is tested for ST and HP. Use flat ASCII 8.3 files without level or encryption. Members above 16 MiB are stored. The archive limit is 256 MiB. The checksum covers each packed payload only. It cannot identify a missing whole final member.
 
 For SQZ (HLSQZ 1), query `archive_formats` with `{"suffix":"sqz"}`. Write flat ASCII 8.3 files without level or encryption. Method 1 is selected only if it saves space on members up to 16 MiB. Larger files are stored. Methods 2–4 are read-only. Archive limit is 256 MiB.

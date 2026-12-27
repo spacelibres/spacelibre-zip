@@ -37,6 +37,7 @@ pub enum Kind {
     Uc2,
     Sqz,
     Hyp,
+    Ice,
     Fat,
     Msa,
     Imd,
@@ -81,7 +82,13 @@ impl Format {
     pub fn single(self) -> bool {
         matches!(
             self.kind,
-            Kind::Stream | Kind::Uue | Kind::Xxe | Kind::MacBinary | Kind::BinHex | Kind::Sq
+            Kind::Stream
+                | Kind::Uue
+                | Kind::Xxe
+                | Kind::MacBinary
+                | Kind::BinHex
+                | Kind::Sq
+                | Kind::Ice
         )
     }
     pub fn flat(self) -> bool {
@@ -171,7 +178,7 @@ formats! {
     Sq "sq" "SQ",
     Sqz "sqz" "SQZ",
     Hyp "hyp" "HYP",
-    Legacy "ice" "ICE",
+    Ice "ice" "DOS ICE",
     Legacy "pi9" "Pack-Ice",
     D64 "d64" "D64",
     T64 "t64" "T64",

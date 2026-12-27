@@ -1,6 +1,5 @@
 //! Sydex disk containers. Only complete 512-byte sectors are exposed to FAT.
 use super::*;
-mod lzhuf;
 
 fn word(data: &[u8]) -> usize {
     u16::from_le_bytes([data[0], data[1]]) as usize

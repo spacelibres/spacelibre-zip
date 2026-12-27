@@ -55,6 +55,12 @@
 
 运行 `cargo test --release --locked --test t64` 使用 unarc-rs 0.8.1 提取并核对每个字节。运行 `cargo test --release --locked --lib external_archives` 交叉比对该依赖的 `test.t64` 和 `c3c6.t64`，两者数据排列顺序不同。Linux 通过 `cargo test --release --locked --test interoperability t64_programs -- --ignored` 调用 [cbmconvert](https://manpages.debian.org/testing/cbmconvert/cbmconvert.1.en.html) 的 `-N -t` 模式核对 PRG。
 
+### DOS ICE
+
+[封装](../src/archive/ice.rs)采用四字节小端原文长度和 [LH1 码流](../src/archive/lzhuf.rs)。原文上限 256 MiB。与高级 TD0 共用自适应 Huffman 模型、4 KiB 滑动窗口和最大 60 字节匹配。压缩按 64 KiB 分块读取，跨块保留搜索历史。解码逐步输出，TD0 保持独立的 4 MiB 展开配额。ICE 只存一个文件，不保存名称，按 .ice 前的文件名提取。没有识别魔数，不按内容猜测 DOS ICE。
+
+运行 `cargo test --locked --release --lib external_archives` 核对[外部 ICE 样本](https://github.com/mkrueger/unarc-rs/tree/51c06b434995940b64b1b5e2f6b97d5f1b19680d/tests/ice)的 LICENSE。运行 `cargo test --locked --release --test ice --test floppy`，检查空文件、字典和分块边界、模型重建、错误长度、截断、尾部填充、缺卷、取消和 TD0 回归。使用 unarc-rs 的 IceArchive 经 delharc 独立解码。读取时检查输出长度、剩余匹配、填充和尾随字节。[格式](https://github.com/mkrueger/unarc-rs/blob/51c06b434995940b64b1b5e2f6b97d5f1b19680d/doc/ice_dos.md)未提供校验码，合法码字间的替换可能无法察觉。仍需用原始 DOS 程序验收。
+
 ### Hyper
 
 [HYP 容器](../src/archive/hyp.rs)及 [HP 编解码器](../src/archive/hyp/codec.rs)按[格式笔记](https://github.com/mkrueger/unarc-rs/blob/51c06b434995940b64b1b5e2f6b97d5f1b19680d/doc/hyper.md)和外部样本实现。版本字节 0x25 已验证。每条记录带有压缩后数据的加法循环移位校验，没有文件名或全归档校验。恰好删除末条完整记录时无法发现。归档和单个展开文件上限各为 256 MiB。
@@ -182,4 +188,4 @@
 
 参考 [TeleDisk 扇区结构](https://old-file-viewer.bobpritchett.com/docs/teledisk-format/)和 [CopyQM 头部布局](https://rio.early8bitz.de/cqm/cqm-format.pdf)。[固定样本](https://github.com/danifunker/rusty-backup/tree/19f2af3745c5175b2d41973fbb3bbf95af370dd9/tests/fixtures/td0-cqm)的普通 TD0 与 CQM 由 libdsk 1.5.9 生成，不含文件系统。把解开 Zstandard 外层的 `plain.td0`、`packed.td0` 和 `disk.cqm` 所在目录设为环境变量 `DSK_FIXTURES`，运行 `cargo test --release --locked --lib libdsk_reference -- --ignored`。检查三份扇区解码结果逐字节一致，且符合发布者记录的 720 KiB SHA-256。其中 `packed.td0` 由样本库使用自有程序对 `plain.td0` 进行 LZHUF 编码，属于额外的独立样本。
 
-另用 `cargo test --release --locked --test floppy` 验证 FAT12 文件、目录、外部库解码以及损坏拒绝。TD0 支持大写 TD 和小写 td（2.x），按连续磁道顺序读取，扇区方法 0、1 和方法 2 的字面量及 2/4 字节模式。[LZHUF 实现](../src/archive/floppy/sydex/lzhuf.rs)使用 4 KiB 字典和自适应 Huffman 编码。四档 TD0 写入均通过 dsk-floppy 0.2.2 解码并读取 FAT12 文件，另测全部 4,096 种距离、字典重叠、模型重建、截断、追加数据、数字分卷缺失和提取清理。要求完整的四字节磁道结束标记和零填充，1.x 高级压缩与原生多盘集不在范围内。CQM 只处理完整柱面和从 1 起始的扇区，校验头部与 CopyQM 专用 CRC，不能保证检测所有位翻转。
+另用 `cargo test --release --locked --test floppy` 验证 FAT12 文件、目录、外部库解码以及损坏拒绝。TD0 支持大写 TD 和小写 td（2.x），按连续磁道顺序读取，扇区方法 0、1 和方法 2 的字面量及 2/4 字节模式。[LZHUF 实现](../src/archive/lzhuf.rs)使用 4 KiB 字典和自适应 Huffman 编码。四档 TD0 写入均通过 dsk-floppy 0.2.2 解码并读取 FAT12 文件，另测全部 4,096 种距离、字典重叠、模型重建、截断、追加数据、数字分卷缺失和提取清理。要求完整的四字节磁道结束标记和零填充，1.x 高级压缩与原生多盘集不在范围内。CQM 只处理完整柱面和从 1 起始的扇区，校验头部与 CopyQM 专用 CRC，不能保证检测所有位翻转。

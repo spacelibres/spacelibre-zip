@@ -5,7 +5,7 @@ fn main() {
     for format in FORMATS {
         let kind = match (format.kind, format.codec) {
             (Kind::Cpio | Kind::Tar, Some(_)) => "combination",
-            (Kind::Stream, _) => "stream",
+            (Kind::Stream | Kind::Ice, _) => "stream",
             (Kind::Uue | Kind::Xxe | Kind::MacBinary | Kind::BinHex, _) => "encoding",
             (
                 Kind::Wim

@@ -87,6 +87,7 @@ pub(super) fn write(
         Kind::Uc2 => uc2::write(out, entries, paths, p)?,
         Kind::Sqz => sqz::write(out, entries, paths, p)?,
         Kind::Hyp => hyp::write(out, entries, paths, p)?,
+        Kind::Ice => ice::write(out, &entries[0], &paths[0], p)?,
         Kind::Sq => sq::write(out, &entries[0], &paths[0], p)?,
         Kind::T64 => t64::write(out, entries, paths, p)?,
         Kind::D64 => d64::write(out, entries, paths, p)?,

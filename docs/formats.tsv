@@ -34,7 +34,7 @@ UC2	uc2	archive	yes	yes	yes	yes	001
 SQ	sq	legacy	yes	yes	yes	yes	001
 SQZ	sqz	archive	yes	yes	yes	yes	001
 HYP	hyp	archive	yes	yes	yes	yes	001
-ICE	ice	legacy	yes	yes	yes	no	-
+DOS ICE	ice	stream	yes	yes	yes	yes	001
 Pack-Ice	pi9	legacy	yes	yes	yes	no	-
 D64	d64	image	yes	yes	yes	yes	001
 T64	t64	image	yes	yes	yes	yes	001

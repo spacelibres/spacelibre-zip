@@ -81,6 +81,7 @@ strings! {
     Formats:"支持的格式","支援的格式","Formats","対応形式";
     Single:"此格式仅支持单个文件","此格式僅支援單一檔案","One regular file only","単一ファイル専用";
     Latin:"仅支持 Latin-1 文件名，中文请选 ZIP 或 7Z","僅支援 Latin-1 檔名，中文請選 ZIP 或 7Z","Latin-1 names only. Use ZIP or 7Z for Unicode.","Latin-1 の名前のみ対応。日本語には ZIP か 7Z を選択してください";
+    IceHint:"DOS ICE 使用 LH1 压缩，限一个文件，最大 256 MiB。无校验码，解压文件名取自压缩包名。","DOS ICE 使用 LH1 壓縮，限一個檔案，最大 256 MiB。無校驗碼，解壓檔名取自壓縮檔名。","DOS ICE uses LH1 for one file up to 256 MiB. No checksum. The output name comes from the archive name.","DOS ICE は 256 MiB 以下の 1 ファイルを LH1 で圧縮します。チェックサムはなく、展開名は書庫名から決まります。";
     HypHint:"HYP 限单层 ASCII 8.3 文件名。最多对 16 MiB 的文件尝试 HP 压缩，未缩小时按 ST 存储。","HYP 限單層 ASCII 8.3 檔名。最多對 16 MiB 的檔案嘗試 HP 壓縮，未縮小時以 ST 儲存。","HYP requires flat ASCII 8.3 names. HP is tried up to 16 MiB per file. Otherwise files are stored as ST.","HYP は階層のない ASCII 8.3 形式です。16 MiB 以下で HP 圧縮を試し、縮小しない場合は ST で保存します。";
     SqzHint:"SQZ 限单层 ASCII 8.3 文件名。超过 16 MiB 或压缩后不变小的文件原样存储。","SQZ 限單層 ASCII 8.3 檔名。超過 16 MiB 或壓縮後未變小的檔案原樣儲存。","SQZ requires flat ASCII 8.3 file names. Files over 16 MiB or without compression savings are stored.","SQZ には階層のない ASCII 8.3 形式のファイル名を使用します。16 MiB を超える場合や縮小しない場合は無圧縮で保存します。";
     Uc2Hint:"UC2 只打包单层文件，使用大写 ASCII 8.3 名称，每个文件最多 64 MiB。","UC2 僅封裝單層檔案，使用大寫 ASCII 8.3 名稱，每個檔案最多 64 MiB。","UC2 requires flat files with uppercase ASCII 8.3 names, up to 64 MiB each.","UC2 では階層のない大文字 ASCII 8.3 形式のファイル名を使用します。1 ファイル最大 64 MiB。";

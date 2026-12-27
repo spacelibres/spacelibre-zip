@@ -142,6 +142,7 @@ pub(super) fn visit(
         Kind::Uc2 => uc2::visit(file, p, mode)?,
         Kind::Sqz => sqz::visit(file, p, mode)?,
         Kind::Hyp => hyp::visit(file, p, mode)?,
+        Kind::Ice => ice::visit(file, path, p, mode)?,
         Kind::Zpaq => zpaq::visit(file, p, mode, snapshot)?,
         Kind::Rpm => {
             let mut file = file;

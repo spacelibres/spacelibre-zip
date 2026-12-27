@@ -93,9 +93,7 @@ impl Format {
             Kind::Stream
                 | Kind::Uue
                 | Kind::Xxe
-                | Kind::MacBinary
                 | Kind::AppleDouble
-                | Kind::BinHex
                 | Kind::Sq
                 | Kind::Ice
                 | Kind::PackIce
@@ -111,6 +109,8 @@ impl Format {
                 | Kind::D64
                 | Kind::Lynx
                 | Kind::AppleSingle
+                | Kind::MacBinary
+                | Kind::BinHex
                 | Kind::Atr
                 | Kind::Uc2
                 | Kind::Sqz

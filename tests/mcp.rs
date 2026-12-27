@@ -202,6 +202,27 @@ fn every_writable_suffix_round_trips_over_stdio() {
             true
         );
     }
+    let fork = (0..16385).map(|i| i as u8).collect::<Vec<_>>();
+    fs::write(root.join("note.bin.rsrc"), &fork).unwrap();
+    for ext in ["macbin", "hqx"] {
+        let fmt = c.ok("archive_formats", json!({"suffix":ext}));
+        assert_eq!(fmt["formats"][0]["single_file"], false);
+        let made=c.ok("archive_create",json!({"inputs":["note.bin.rsrc","note.bin"],"output":format!("pair.{ext}"),"part_bytes":4096}));
+        let path = &made["open_path"];
+        let list = c.ok("archive_inspect", json!({"archive":path}));
+        assert_eq!(list["entry_count"], 2);
+        assert_eq!(
+            c.ok("archive_test", json!({"archive":path}))["read_complete"],
+            true
+        );
+        let out = c.ok(
+            "archive_extract",
+            json!({"archive":path,"entries":["note.bin.rsrc"]}),
+        );
+        let dir = root.join(out["directory"].as_str().unwrap());
+        assert!(fs::read(dir.join("note.bin.rsrc")).unwrap() == fork);
+        assert!(!dir.join("note.bin").exists());
+    }
     for name in ["alias.sq2", "alias.qqq"] {
         c.denied(
             "archive_create",
@@ -227,6 +248,8 @@ fn every_writable_suffix_round_trips_over_stdio() {
             json!([0, 1, 1, 1, 2, 2, 3, 3, 4, 4]),
         ),
         ("applesingle", "optional_explicit_pair", json!(true)),
+        ("macbin", "optional_explicit_pair", json!(true)),
+        ("hqx", "empty_resource_allowed", json!(false)),
         ("appledouble", "resource_only", json!(true)),
         ("rpm", "write", json!(["cpio", "cpio.gz"])),
         ("rpm", "scripts", json!(false)),

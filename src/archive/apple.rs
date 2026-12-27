@@ -37,16 +37,13 @@ pub(super) fn write(
             vec![(2u32, 0)],
         ),
         [e] => (e.name.as_str(), vec![(1, 0)]),
-        [a, b] if !double => {
-            let (data, resource) = if a.name.len() < b.name.len() {
-                (0, 1)
-            } else {
-                (1, 0)
+        [_, _] if !double => {
+            let (data, Some(resource)) =
+                macbinary::pair(entries, true).map_err(|_| Error::AppleFork)?
+            else {
+                return Err(Error::AppleFork);
             };
             let name = entries[data].name.as_str();
-            if entries[resource].name.strip_suffix(".rsrc") != Some(name) {
-                return Err(Error::AppleFork);
-            }
             (name, vec![(2, resource), (1, data)])
         }
         _ => return Err(Error::AppleFork),

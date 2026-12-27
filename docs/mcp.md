@@ -4,7 +4,7 @@
 
 ## 接入
 
-解压对应平台的构建包，或用 `cargo build --release --locked --bin spacelibre-zip-mcp` 构建。Linux 和 macOS 解压后若缺少执行位，可对该二进制执行 `chmod +x`。为服务准备一个已存在的专用目录。按 [Codex 的 MCP 接入方式](https://developers.openai.com/codex/mcp/) 注册，下面为示例绝对路径。
+从 [GitHub Releases](https://github.com/spacelibres/spacelibre-zip/releases/latest) 下载并解压对应平台的便携包，或用 `cargo build --release --locked --bin spacelibre-zip-mcp` 构建。Linux 和 macOS 解压后若缺少执行位，可对该二进制执行 `chmod +x`。为服务准备一个已存在的专用目录。按 [Codex 的 MCP 接入方式](https://developers.openai.com/codex/mcp/) 注册，下面为示例绝对路径。
 
 ```powershell
 codex mcp add spacelibre_zip -- "D:\Apps\spacelibre-zip-mcp.exe" --root "D:\ZipWorkspace"
@@ -44,6 +44,8 @@ Hyper 示例 `{"inputs":["data.bin","info.txt"],"output":"copy.hyp"}`。单层 A
 SQZ 示例 `{"inputs":["data.bin","info.txt"],"output":"copy.sqz"}`。单层 ASCII 8.3 文件，省略 level。自动选择 0 或 1，超过 16 MiB 原样存储。方法 2–4 只读。不支持加密。归档上限 256 MiB。
 
 UC2 示例 `{"inputs":["DATA.BIN","INFO.TXT"],"output":"copy.uc2"}`。仅创建单层大写 ASCII 8.3 文件，单文件最多 64 MiB，固定 Ultra 方法 3，省略 level。归档上限 256 MiB。可以使用 part_bytes 生成数字分片。原生卷、长名标签、修订、Turbo 和损坏保护区不支持。
+
+MacBinary III 和 BinHex 4.0 示例 `{"inputs":["Guide","Guide.rsrc"],"output":"pair.macbin"}`，也可输出 `pair.hqx`。名称限 31 个 Mac Roman 字节。可交换顺序。可仅传一个数据文件，不自动寻找资源分支。两种格式均无法区分空资源分支与缺失分支，显式传入空资源文件会返回 `mac_fork_pair`。需要保留空分支时可选 AppleSingle。
 
 AppleSingle 示例 `{"inputs":["Demo","Demo.rsrc"],"output":"pair.applesingle"}`。第二个文件可省略，两个文件可交换顺序。AppleDouble 示例 `{"inputs":["Demo.rsrc"],"output":"fork.appledouble"}`，只接受单个资源分支。不会自动寻找或合并相邻文件。写入 v2，每个分支小于 2 GiB，名称限 255 个可往返 Mac Roman 字节。两者均不压缩、不恢复 Finder 属性，测试只验证结构和可读性。
 

@@ -67,26 +67,39 @@ fn encode(out: &mut impl Write, bytes: &[u8], p: &Progress) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn write(out: &mut File, e: &Entry, path: &Path, p: &Progress) -> Result<()> {
+pub(super) fn write(
+    out: &mut File,
+    entries: &[Entry],
+    paths: &[PathBuf],
+    p: &Progress,
+) -> Result<()> {
+    let (data, resource) = macbinary::pair(entries, false)?;
+    let e = &entries[data];
     let (encoded, _, bad) = encoding_rs::MACINTOSH.encode(&e.name);
     if bad || encoded.is_empty() || encoded.len() > 31 {
         return Err(Error::MacName(e.name.clone()));
     }
-    if e.size > LIMIT as u64 {
+    let res_size = resource.map_or(0, |i| entries[i].size);
+    let total = e.size.checked_add(res_size).ok_or(Error::Limit)?;
+    if total > LIMIT as u64 {
         return Err(Error::Limit);
     }
-    let mut bytes = Vec::with_capacity(e.size as usize + 64);
+    let mut bytes = Vec::with_capacity(total as usize + 64);
     bytes.push(encoded.len() as u8);
     bytes.extend_from_slice(&encoded);
     bytes.extend(b"\0????????\0\0");
     bytes.extend((e.size as u32).to_be_bytes());
-    bytes.extend([0; 4]);
+    bytes.extend((res_size as u32).to_be_bytes());
     bytes.extend(macbinary::crc(&bytes).to_be_bytes());
-    let start = bytes.len();
-    bytes.resize(start + e.size as usize, 0);
-    pack::input(path, e, p)?.read_exact(&mut bytes[start..])?;
-    bytes.extend(macbinary::crc(&bytes[start..]).to_be_bytes());
-    bytes.extend([0; 2]);
+    for fork in [Some(data), resource] {
+        p.check()?;
+        let start = bytes.len();
+        if let Some(i) = fork {
+            bytes.resize(start + entries[i].size as usize, 0);
+            pack::input(&paths[i], &entries[i], p)?.read_exact(&mut bytes[start..])?;
+        }
+        bytes.extend(macbinary::crc(&bytes[start..]).to_be_bytes());
+    }
     encode(&mut BufWriter::new(out), &bytes, p)
 }
 

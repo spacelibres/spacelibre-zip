@@ -274,6 +274,9 @@ impl Draft {
         if matches!(fmt.kind, Kind::Sit | Kind::MacBinary | Kind::BinHex) {
             ui.label(t(MacName));
         }
+        if matches!(fmt.kind, Kind::MacBinary | Kind::BinHex) {
+            ui.label(t(MacForkHint));
+        }
         if fmt.kind == Kind::Rpm {
             ui.label(t(RpmData));
         }

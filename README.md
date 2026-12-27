@@ -8,6 +8,21 @@
 
 **[本地 MCP 服务与 Skill](docs/mcp.md)**　使用独立的 Rust 程序 `spacelibre-zip-mcp` 接入 Codex 等客户端。支持查询格式、浏览、测试、压缩分卷和选择性解压，默认只读。配套 [spacelibre-zip Skill](skills/spacelibre-zip/SKILL.md) 随构建包提供。
 
+## 下载 · Downloads
+
+**[下载最新版 / Latest release](https://github.com/spacelibres/spacelibre-zip/releases/latest)**　[所有版本 / All versions](https://github.com/spacelibres/spacelibre-zip/releases)
+
+在同一个版本页面选择与系统匹配的便携包。解压到新目录后运行桌面程序。每个包都包含 MCP 和 Skill。GitHub 自动生成的 Source code 是开发源码。
+
+| 系统 | 下载文件中的标识 | 启动文件 |
+| --- | --- | --- |
+| Windows x64，Intel 或 AMD | `Windows-X64` | `spacelibre-zip.exe` |
+| macOS，Apple Silicon 或 Intel | `macOS-Universal` | `spacelibre-zip` |
+| Linux x64，Intel 或 AMD | `Linux-X64` | `spacelibre-zip` |
+
+用同一版本的 `SHA256SUMS.txt` 核对下载文件。Windows 可用 `Get-FileHash`，macOS 可用 `shasum -a 256`，Linux 可用 `sha256sum`。暂未提供 Windows ARM64 或 Linux ARM64 原生包。macOS 使用临时签名，未经 Apple 公证。校验值用于核对内容，不提供发布者身份证明。
+
+
 ## 快速使用
 
 macOS 的 Universal 构建包含 Intel 和 Apple Silicon 两种架构。GitHub Actions 默认在 Intel 主机运行测试，并交叉编译 Apple Silicon 程序。手动运行 Desktop 工作流时可选 `native_arm`，改在 Apple Silicon 主机运行测试。通用程序使用本地临时签名，未经 Apple 公证。
@@ -35,11 +50,11 @@ macOS 的 Universal 构建包含 Intel 和 Apple Silicon 两种架构。GitHub A
 
 ## 格式清单
 
-BinHex 4.0（`.hqx`）使用 RLE90 和六位编码。读取时校验文件头、数据和资源分支的 CRC16，两分支合计上限 64 MiB。可写单个数据文件，名称限 31 个 Mac Roman 字节。解出的资源分支另存为 `.rsrc`。
+BinHex 4.0（`.hqx`）使用 RLE90 和六位编码。读取时校验文件头、数据和资源分支的 CRC16，两分支合计上限 64 MiB。可写单个数据文件和显式选择的同名非空 `.rsrc`，名称限 31 个 Mac Roman 字节。解出的资源分支另存为 `.rsrc`。
 
 AppleSingle（`.applesingle`）可封装一个文件，例如 `Demo`，以及可选的同名资源分支 `Demo.rsrc`。AppleDouble（`.appledouble`）只封装一个显式选择的 `.rsrc` 文件。读取时也接受 `.as` 和带 AppleDouble 文件头的 `._*`。读 v1/v2，写 v2，名称限 255 个可无损往返的 Mac Roman 字节，每个分支小于 2 GiB。不自动打开相邻文件，不还原 Finder 属性。这两种封装都没有数据压缩和内容校验码。
 
-MacBinary（`.macbin`）可读取常规 I、II、III 封装，写入 III 单文件数据分支。写入名称限 31 个 Mac Roman 字节，分支各限 2 GiB 以下。资源分支另存为 `.rsrc`，不重建 Finder 属性，不处理辅助头和注释。II、III 校验头部，格式不含内容校验码。`.sit.bin` 可直接打开只含 SIT 数据分支的封装。
+MacBinary（`.macbin`）可读取常规 I、II、III 封装，写入 III 数据分支和可选的同名非空 `.rsrc`。写入名称限 31 个 Mac Roman 字节，分支各限 2 GiB 以下。资源分支另存为 `.rsrc`，不重建 Finder 属性，不处理辅助头和注释。II、III 校验头部，格式不含内容校验码。`.sit.bin` 可直接打开只含 SIT 数据分支的封装。
 
 StuffIt 可写经典 SIT（存储、RLE90、Huffman），每级名称最多 31 个 Mac Roman 字节，不能表示的名字会报错。可读经典方法 0/1/2/3/13/14 及连续布局 SIT5 的 0/13/14/15。每个分支限 64 MiB，资源分支解为同名加 `.rsrc` 的独立文件。写入时不自动合并分支，不支持加密和 SITX。
 
@@ -110,7 +125,7 @@ cargo build --release --locked
 cargo run --release --locked -- example.zip
 ```
 
-构建结果在 `target/release/spacelibre-zip`，Windows 文件名以 `.exe` 结尾。也可以从 [Desktop 工作流](https://github.com/spacelibres/spacelibre-zip/actions/workflows/desktop.yml)下载成功构建的二进制产物。Unix 平台解包后如有需要，执行 `chmod +x spacelibre-zip`。构建产物未经代码签名。
+构建结果在 `target/release/spacelibre-zip`，Windows 文件名以 `.exe` 结尾。也可以从 [Desktop 工作流](https://github.com/spacelibres/spacelibre-zip/actions/workflows/desktop.yml)下载成功构建的二进制产物。Unix 平台解包后如有需要，执行 `chmod +x spacelibre-zip`。[发布流程和验收](docs/releases.md)列出了标签与构建的对应方式。
 
 ## ZIP 性能
 
@@ -131,7 +146,7 @@ cargo run --release --locked -- example.zip
 
 ## English
 
-A native Rust desktop archive manager for Windows, macOS and Linux. Drop one archive to browse, test or extract it. Search by extension in the Formats dialog. There are 69 base formats including containers, codecs, encodings and disk images, plus 32 TAR/CPIO combinations. Of these 101 input profiles, 100 support creation. AppleSingle stores a file and an optional matching .rsrc file. AppleDouble stores only an explicit .rsrc file. Neither compresses data or restores Finder attributes. RPM writes unsigned, script-free v4 noarch data packages under a dedicated /opt directory. Non-solid ACE 1.0 supports storage and LZ77 creation. DMS chooses a compression method for each OFS track. ADF writes 880 KiB OFS, HDF writes 4 MiB flat FFS. Lynx stores PRG, SEQ and USR files without compression. Re-extract Atari Pack-Ice files opened with versions before 0.1.43. Earlier output can have the correct size and incorrect contents. DOS ICE streams one LH1-compressed file up to 256 MiB without a stored name or checksum. Hyper writes ST and HP entries for flat ASCII 8.3 names. SQZ writes stored and method 1 members using flat ASCII 8.3 names. Methods 2–4 are read-only. UC2 writes Ultra method 3 for flat uppercase ASCII 8.3 files up to 64 MiB each. HA writes CPY, ASC and HSC for ASCII paths. Best compares HSC up to 4 MiB. Forced HSC accepts files up to 16 MiB each. Amiga LZX writes stored and compressed entries with Latin-1 paths up to 255 bytes. Merged streams are read-only. ATR stores up to 64 flat uppercase 8.3 files on an uncompressed DOS 2.0S, 2.5 or 2.0D data disk. D64 writes uncompressed 35-track Commodore images with PRG, SEQ and USR files. T64 stores up to 63 compatible PRG files without compression. Classic SQ writes one ASCII 8.3 file up to 256 MiB. The tested SQ2 layout is read-only. ZOO writes stored, LZD and LH5 members with the same file name and size constraints as ARC. ARC creation accepts flat ASCII 8.3 files up to 256 MiB each and selects from methods 2, 3, 4, 8 and 9 according to the chosen level. Aliases are excluded. ZIP, 7Z and RAR 5 support optional AES-256 content encryption. WIM, SWM, solid LZMS ESD, SquashFS and CramFS support both creation and extraction of files and directories. Enable **Split into parts** to choose a size in MiB. Keep all parts in one folder. Supported layouts include numbered byte slices with an optional checksum manifest, native ZIP and ZIP64 volumes (.z01 and .zip), and native RAR volumes. The UI supports English, Simplified Chinese, Traditional Chinese and Japanese. Run `cargo build --release --locked` with stable Rust. See the [CI builds](https://github.com/spacelibres/spacelibre-zip/actions) for platform artifacts.
+A native Rust desktop archive manager for Windows, macOS and Linux. Drop one archive to browse, test or extract it. Search by extension in the Formats dialog. There are 69 base formats including containers, codecs, encodings and disk images, plus 32 TAR/CPIO combinations. Of these 101 input profiles, 100 support creation. MacBinary III and BinHex 4.0 accept an explicit matching nonempty .rsrc file. AppleSingle stores a file and an optional matching .rsrc file. AppleDouble stores only an explicit .rsrc file. Neither compresses data or restores Finder attributes. RPM writes unsigned, script-free v4 noarch data packages under a dedicated /opt directory. Non-solid ACE 1.0 supports storage and LZ77 creation. DMS chooses a compression method for each OFS track. ADF writes 880 KiB OFS, HDF writes 4 MiB flat FFS. Lynx stores PRG, SEQ and USR files without compression. Re-extract Atari Pack-Ice files opened with versions before 0.1.43. Earlier output can have the correct size and incorrect contents. DOS ICE streams one LH1-compressed file up to 256 MiB without a stored name or checksum. Hyper writes ST and HP entries for flat ASCII 8.3 names. SQZ writes stored and method 1 members using flat ASCII 8.3 names. Methods 2–4 are read-only. UC2 writes Ultra method 3 for flat uppercase ASCII 8.3 files up to 64 MiB each. HA writes CPY, ASC and HSC for ASCII paths. Best compares HSC up to 4 MiB. Forced HSC accepts files up to 16 MiB each. Amiga LZX writes stored and compressed entries with Latin-1 paths up to 255 bytes. Merged streams are read-only. ATR stores up to 64 flat uppercase 8.3 files on an uncompressed DOS 2.0S, 2.5 or 2.0D data disk. D64 writes uncompressed 35-track Commodore images with PRG, SEQ and USR files. T64 stores up to 63 compatible PRG files without compression. Classic SQ writes one ASCII 8.3 file up to 256 MiB. The tested SQ2 layout is read-only. ZOO writes stored, LZD and LH5 members with the same file name and size constraints as ARC. ARC creation accepts flat ASCII 8.3 files up to 256 MiB each and selects from methods 2, 3, 4, 8 and 9 according to the chosen level. Aliases are excluded. ZIP, 7Z and RAR 5 support optional AES-256 content encryption. WIM, SWM, solid LZMS ESD, SquashFS and CramFS support both creation and extraction of files and directories. Enable **Split into parts** to choose a size in MiB. Keep all parts in one folder. Supported layouts include numbered byte slices with an optional checksum manifest, native ZIP and ZIP64 volumes (.z01 and .zip), and native RAR volumes. The UI supports English, Simplified Chinese, Traditional Chinese and Japanese. Run `cargo build --release --locked` with stable Rust. Choose Windows x64, macOS Universal or Linux x64 on the [latest release](https://github.com/spacelibres/spacelibre-zip/releases/latest) page.
 
 Linux CI checks interoperability in both directions using independent archive and image tools. The app itself needs none of those utilities.
 

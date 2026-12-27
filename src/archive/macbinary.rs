@@ -25,12 +25,38 @@ pub(super) fn name(raw: &[u8]) -> Result<String> {
     }
     portable(&text)
 }
-pub(super) fn write(out: &mut File, e: &Entry, path: &Path, p: &Progress) -> Result<()> {
+// Never discover companion files on disk. A length of zero signals an
+// absent resource fork in MacBinary and BinHex, unlike AppleSingle.
+pub(super) fn pair(entries: &[Entry], allow_empty: bool) -> Result<(usize, Option<usize>)> {
+    if entries.iter().any(|e| e.dir || e.name.contains('/')) {
+        return Err(Error::FlatOnly);
+    }
+    let (data, resource) = match entries {
+        [_] => return Ok((0, None)),
+        [a, b] if a.name.len() < b.name.len() => (0, 1),
+        [_, _] => (1, 0),
+        _ => return Err(Error::MacFork),
+    };
+    if entries[resource].name.strip_suffix(".rsrc") != Some(entries[data].name.as_str())
+        || (!allow_empty && entries[resource].size == 0)
+    {
+        return Err(Error::MacFork);
+    }
+    Ok((data, Some(resource)))
+}
+pub(super) fn write(
+    out: &mut File,
+    entries: &[Entry],
+    paths: &[PathBuf],
+    p: &Progress,
+) -> Result<()> {
+    let (data, resource) = pair(entries, false)?;
+    let e = &entries[data];
     let (encoded, _, bad) = MACINTOSH.encode(&e.name);
     if bad || encoded.is_empty() || encoded.len() > 31 {
         return Err(Error::MacName(e.name.clone()));
     }
-    if e.size > i32::MAX as u64 {
+    if entries.iter().any(|e| e.size > i32::MAX as u64) {
         return Err(Error::Limit);
     }
     let mut h = [0u8; 128];
@@ -38,17 +64,23 @@ pub(super) fn write(out: &mut File, e: &Entry, path: &Path, p: &Progress) -> Res
     h[2..2 + encoded.len()].copy_from_slice(&encoded);
     h[65..73].copy_from_slice(b"????????");
     h[83..87].copy_from_slice(&(e.size as u32).to_be_bytes());
+    if let Some(i) = resource {
+        h[87..91].copy_from_slice(&(entries[i].size as u32).to_be_bytes());
+    }
     h[102..106].copy_from_slice(b"mBIN");
     h[122] = 130;
     h[123] = 129;
     let sum = crc(&h[..124]);
     h[124..126].copy_from_slice(&sum.to_be_bytes());
     out.write_all(&h)?;
-    let n = io::copy(&mut pack::input(path, e, p)?, out)?;
-    if n != e.size {
-        return Err(Error::Changed);
+    for i in std::iter::once(data).chain(resource) {
+        p.check()?;
+        let n = io::copy(&mut pack::input(&paths[i], &entries[i], p)?, out)?;
+        if n != entries[i].size {
+            return Err(Error::Changed);
+        }
+        out.write_all(&[0; 128][..(n.next_multiple_of(128) - n) as usize])?;
     }
-    out.write_all(&[0; 128][..(n.next_multiple_of(128) - n) as usize])?;
     Ok(())
 }
 struct Header {

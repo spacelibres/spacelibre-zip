@@ -64,6 +64,24 @@ fn independent_exchange() {
     }
     let t = tempfile::tempdir().unwrap();
     let r = t.path();
+    for n in [1, 127, 128, 129, 65_537] {
+        let data = r.join("Guide");
+        let resource = r.join("Guide.rsrc");
+        fs::write(&data, (0..n).map(|i| i as u8).collect::<Vec<_>>()).unwrap();
+        fs::write(&resource, vec![0x90; n + 3]).unwrap();
+        for ext in ["macbin", "hqx"] {
+            let path = r.join(format!("fork-{n}.{ext}"));
+            create(
+                &[resource.clone(), data.clone()],
+                &path,
+                6,
+                "",
+                &Progress::default(),
+            )
+            .unwrap();
+            compare(&path);
+        }
+    }
     for n in [0, 1, 65537] {
         let data = r.join("Doc");
         let resource = r.join("Doc.rsrc");
@@ -81,6 +99,51 @@ fn independent_exchange() {
             create(&inputs, &path, 6, "", &Progress::default()).unwrap();
             compare(&path);
         }
+    }
+}
+
+#[test]
+fn macbinary_and_binhex_require_an_explicit_nonempty_resource() {
+    let t = tempfile::tempdir().unwrap();
+    let r = t.path();
+    let p = Progress::default();
+    let data = r.join("Résumé");
+    let resource = r.join("Résumé.rsrc");
+    let other = r.join("README.rsrc");
+    fs::write(&data, []).unwrap();
+    fs::write(&other, b"unrelated").unwrap();
+    for ext in ["macbin", "hqx"] {
+        let path = r.join(format!("pair.{ext}"));
+        fs::write(&resource, []).unwrap();
+        for bad in [&resource, &other] {
+            assert!(create(&[data.clone(), bad.clone()], &path, 6, "", &p).is_err());
+            assert!(!path.exists());
+        }
+        let bytes = vec![0x90; 65537];
+        fs::write(&resource, &bytes).unwrap();
+        let one = r.join(format!("one.{ext}"));
+        create(std::slice::from_ref(&data), &one, 6, "", &p).unwrap();
+        assert_eq!(inspect(&one, "", &p).unwrap().entries.len(), 1);
+        create(&[data.clone(), resource.clone()], &path, 6, "", &p).unwrap();
+        let cat = inspect(&path, "", &p).unwrap();
+        assert_eq!(cat.entries.len(), 2);
+        assert_eq!(cat.entries[0].size, 0);
+        let out = unpack(
+            &path,
+            &cat,
+            "",
+            &["Résumé.rsrc".to_owned()].into(),
+            Some(r),
+            &p,
+        )
+        .unwrap()
+        .unwrap();
+        assert!(!out.join("Résumé").exists());
+        assert!(fs::read(out.join("Résumé.rsrc")).unwrap() == bytes);
+        let mut raw = fs::read(&path).unwrap();
+        raw.truncate(raw.len() / 2);
+        fs::write(&path, raw).unwrap();
+        assert!(inspect(&path, "", &p).is_err());
     }
 }
 

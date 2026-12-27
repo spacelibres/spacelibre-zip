@@ -84,6 +84,7 @@ pub enum Error {
     AmigaName(String),
     AceName(String),
     AppleFork,
+    MacFork,
     AtrName(String),
     HaName(String),
     PrgAddress(String),

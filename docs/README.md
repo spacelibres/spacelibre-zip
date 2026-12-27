@@ -205,6 +205,8 @@ OFS 数据块有校验和，FFS 文件内容无校验和。平面 HDF 没有独�
 
 [软盘镜像测试](../tests/floppy.rs) 使用 dsk-floppy 0.2.2 交叉解码 MSA、IMD、D88、普通 TD0 和 CQM，并反向检查 MSA 和 D88。[D88 结构说明](https://www.pc98.org/project/doc/d88.html)用于核对磁道偏移和扇区标志。D88 双向测试用独立实现编码的 1440 KiB 2HD 镜像和本项目创建的 720 KiB 2DD 镜像，还覆盖旧磁道表与交错扇区。样本由测试生成。文件系统由 fatfs 写入、unarc-rs 读取。IMD 参考 [ImageDisk 手册第 6 节](https://oldcomputers.dyndns.org/public/pub/manuals/imd.pdf#page=29)。尚未验证真实软驱或复古硬件。
 
+MacBinary III 和 BinHex 4.0 接受数据文件和可选的同名非空 `.rsrc`，只使用用户显式提供的路径。按上文 AppleSingle 的命令重建参考程序并运行 [apple 测试](../tests/apple.rs)，使用 newtua-mac 0.1.1 分别验证 5 份输出，数据分支长度为 1、127、128、129、65,537 字节，资源分支多 3 字节。另测空数据分支、重音字符、空资源拒绝、截断与单独提取。[MCP 测试](../tests/mcp.rs)覆盖两种格式的数字分卷。
+
 [BinHex 测试](../tests/binhex.rs)使用 binhex-rs 0.1.1 的两份外部 HQX 样本，并由该库独立验证本程序写出的文件。离线供应商目录可通过 `BINHEX_FIXTURES` 指定样本路径。
 
 [MacBinary 规范](https://files.stairways.com/other/macbinaryii-standard-info.txt)对应的回归包括双分支、头部 CRC 和截断，另有两个外部 `.sit.bin` 样本覆盖经典和 SIT5。

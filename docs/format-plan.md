@@ -9,8 +9,8 @@
 | 0.1.18 PNA 原生分卷 | [普通与固实双向互读、缺卷、错序、CRC](../tests/pna.rs) | 更多原生卷命名、不同分卷工具样本、Zstd 和 XZ 写入 |
 | 0.1.19、0.1.23 ZPAQ 日志备份 | [七代快照逐版恢复、上游双向验证与损坏](../tests/zpaq.rs) | 更多模型、E8/E9 过滤器和中断日志救援 |
 | 0.1.20 StuffIt | [SIT5 双分支 0/13/14/15、经典 RLE90](../tests/stuffit.rs) | 更多真实旧版软件样本、非连续索引、资源分支回写、SITX |
-| 0.1.21 MacBinary | [双分支、CRC 和截断](../src/archive/macbinary.rs)及两份 .sit.bin | 外部程序验证 III 写入、辅助头、Finder 属性、双分支写入 |
-| 0.1.22 BinHex 4.0 | [外部样本与独立解码](../tests/binhex.rs) | 带资源分支写入、大文件流式解码、更多邮件封装样本 |
+| 0.1.21 MacBinary | [双分支、CRC 和截断](../src/archive/macbinary.rs)及两份 .sit.bin | 辅助头、Finder 属性 |
+| 0.1.22 BinHex 4.0 | [外部样本与独立解码](../tests/binhex.rs) | 大文件流式解码、更多邮件封装样本 |
 | 0.1.24 D88 | [独立工具生成和解码、两种磁道表、交错编号及损坏拒绝](../tests/floppy.rs) | 实机样本、非 FAT12 系统、混合扇区、多盘和保护盘 |
 | 0.1.25、0.1.26 TeleDisk 和 CopyQM | [普通 TD0、2.x 高级 TD0 与 CQM 的原始扇区比对](../src/archive/floppy/sydex.rs)与[四档独立解码和文件提取](../tests/floppy.rs) | 1.x LZW、更多压缩模式、原生多盘集、省略柱面、真实软件互读 |
 | 0.1.27 CPCEMU DSK/EDSK | [两种布局 FAT12 互读、AMSDOS 和 +3DOS 的多段文件、异常磁道和目录测试](../tests/edsk.rs) | CP/M 写入、其他用户区、保护盘、真实硬件样本 |
@@ -37,6 +37,7 @@
 | 0.1.48 RPM | [v4 数据包、CPIO/Gzip、元数据和 libarchive 互读](../tests/rpm.rs) | 源码包只读，未提供签名和安装脚本 |
 | 0.1.49 AppleSingle、AppleDouble | [v1/v2 分支读取、v2 写入及独立读取器验证](../tests/apple.rs) | AppleDouble 仅资源分支，Finder 属性与扩展属性未还原，不自动配对相邻文件 |
 | 0.1.50 解压输出 | [文件和目录占用、取消、并发目标保护及分阶段错误](../src/archive/extraction.rs) | 旧日志无法确认失败阶段。持续占用可能导致临时目录清理失败 |
+| 0.1.51 MacBinary III、BinHex 4.0 | [双分支写入、分卷、选择提取和独立验证](../tests/apple.rs) | 资源分支长度为零时无法表达存在性，显式输入空资源文件会被拒绝 |
 
 ## Windows 稳定性跟踪
 

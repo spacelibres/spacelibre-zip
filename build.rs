@@ -1,6 +1,95 @@
+#[path = "src/artwork.rs"]
+mod artwork;
+
+fn main() {
+    use artwork::*;
+    use flate2::{Compression, write::DeflateEncoder};
+    use std::{env, fs, io::Write, path::PathBuf};
+    for file in [
+        "build.rs",
+        "src/artwork.rs",
+        "assets/palette-tokens.json",
+        "assets/icon-primary.svg",
+        "assets/horizontal-primary.svg",
+        "assets/archive.svg",
+        "assets/fonts",
+    ] {
+        println!("cargo:rerun-if-changed={file}");
+    }
+
+    let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    // Pack exactly the same built-in typefaces as epaint's default_fonts,
+    // plus the multilingual fallback set. Never depend on external downloads.
+    use epaint_default_fonts::{EGUI_ICONS, HACK_REGULAR, UBUNTU_LIGHT};
+    let mut fonts = String::from("&[\n");
+    let mut pack = |name: &str, bytes: &[u8]| {
+        let mut zip = DeflateEncoder::new(Vec::new(), Compression::best());
+        zip.write_all(bytes).unwrap();
+        let data = zip.finish().unwrap();
+        let mut check = Vec::new();
+        std::io::Read::read_to_end(
+            &mut flate2::read::DeflateDecoder::new(&data[..]),
+            &mut check,
+        )
+        .unwrap();
+        assert!(bytes == check);
+        let file = format!("{name}.deflate");
+        fs::write(out.join(&file), data).unwrap();
+        fonts.push_str(&format!(
+            "(\"{name}\", {}, include_bytes!(\"{file}\")),\n",
+            bytes.len()
+        ));
+    };
+    pack("Hack", HACK_REGULAR);
+    pack("Ubuntu-Light", UBUNTU_LIGHT);
+    pack("egui-icons", EGUI_ICONS);
+    for name in [
+        "NotoSans-Regular.ttf",
+        "NotoSansArabic-Regular.ttf",
+        "NotoSansBengali-Regular.ttf",
+        "NotoSansDevanagari-Regular.ttf",
+        "NotoSansHebrew-Regular.ttf",
+        "NotoSansThai-Regular.ttf",
+        "CJK-UI.otf",
+    ] {
+        pack(name, &fs::read(format!("assets/fonts/{name}")).unwrap());
+    }
+    fonts.push(']');
+    fs::write(out.join("fonts.rs"), fonts).unwrap();
+    let palettes: Vec<serde_json::Value> =
+        serde_json::from_str(include_str!("assets/palette-tokens.json")).unwrap();
+    let mut table = String::from("&[\n");
+    for (idx, palette) in palettes.iter().enumerate() {
+        table.push_str("[\n");
+        for (name, svg, width) in [("icon", MARK, 128), ("logo", LOGO, 810), ("art", ART, 1020)] {
+            let image = raster(&resolve(svg, &palette["colors"]), width);
+            let mut bytes = pixels(&image, name == "icon");
+            // Subtract the previous pixel to pack gradients without changing any RGBA values.
+            for i in (4..bytes.len()).rev() {
+                bytes[i] = bytes[i].wrapping_sub(bytes[i - 4]);
+            }
+            let mut zip = DeflateEncoder::new(Vec::new(), Compression::best());
+            zip.write_all(&bytes).unwrap();
+            let file = format!("{name}-{idx}.deflate");
+            fs::write(out.join(&file), zip.finish().unwrap()).unwrap();
+            table.push_str(&format!(
+                "({}, {}, include_bytes!(\"{}\")),\n",
+                width,
+                image.height(),
+                file
+            ));
+        }
+        table.push_str("],\n");
+    }
+    table.push(']');
+    fs::write(out.join("art.rs"), table).unwrap();
+    #[cfg(windows)]
+    windows_icon();
+}
+
 // Embed the official mark in Explorer as well as the live window.
 #[cfg(windows)]
-fn main() {
+fn windows_icon() {
     use resvg::usvg;
     use std::{env, fs, path::PathBuf};
     // cfg(windows) describes the build script host, not the target binary.
@@ -45,5 +134,3 @@ fn main() {
         .compile()
         .unwrap();
 }
-#[cfg(not(windows))]
-fn main() {}

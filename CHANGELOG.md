@@ -1,5 +1,10 @@
 # 版本记录
 
+## 0.1.59
+
+- 桌面程序在构建时生成六个主题的图像，Windows 按需读取系统字体。普通 ZIP 并行压缩时，选择原样存储的文件直接流式写入，减少整文件缓存。保留原有格式和 32 种界面语言。
+- Smaller desktop builds with pre-rendered theme artwork and demand-paged Windows system fonts. Parallel ZIP creation streams stored entries directly to the output. The supported formats and language list are unchanged.
+
 ## 0.1.58
 
 - 安装版只在后台检查版本。发现新版时右下角出现带有呼吸灯的「点击升级」，点击后下载发生变化的数据块。校验通过后等待空闲，自动重新启动。旧版首次过渡至本版仍按旧规则下载完整便携包。

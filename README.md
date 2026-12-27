@@ -137,6 +137,8 @@ cargo run --release --locked -- example.zip
 
 ## ZIP 性能
 
+[0.1.59 Windows 桌面内存与 360 压缩同机实测](benchmarks/0.1.59.md)分别列出主程序大小、空闲内存与普通 ZIP 的压缩解压数据。
+
 [0.1.52 Windows 同机复测和逐轮数据](benchmarks/0.1.52.md)列出普通 ZIP 四组输入的耗时、体积和主进程工作集。测量范围限命令行入口。
 
 [0.1.16 Windows 同机测试与逐轮数据](benchmarks/0.1.16.md)覆盖 32 MiB 和 256 MiB 文本及混合样本。测试程序独立于桌面应用。

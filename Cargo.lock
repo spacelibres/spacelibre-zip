@@ -1398,7 +1398,6 @@ dependencies = [
  "bytemuck",
  "ecolor",
  "emath",
- "epaint_default_fonts",
  "font-types",
  "harfrust",
  "log",
@@ -4307,7 +4306,7 @@ dependencies = [
 
 [[package]]
 name = "spacelibre-zip"
-version = "0.1.58"
+version = "0.1.59"
 dependencies = [
  "amiga-lzx",
  "ar",
@@ -4328,6 +4327,7 @@ dependencies = [
  "ed25519-dalek",
  "eframe",
  "encoding_rs",
+ "epaint_default_fonts",
  "fatfs",
  "flate2",
  "format198x-amstrad-cpc-dsk",
@@ -4337,6 +4337,7 @@ dependencies = [
  "lzf-rust",
  "lzfse_rust",
  "md-5",
+ "memmap2",
  "ms-compress",
  "oxiarc-lzhuf",
  "percent-encoding",

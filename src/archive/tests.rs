@@ -1163,6 +1163,19 @@ fn zip_workers_preserve_selection_and_cleanup() {
     let p = Progress::default();
     let dest = base.join("threads.zip");
     create(std::slice::from_ref(&input), &dest, 6, "", &p).unwrap();
+    {
+        let mut reader = ZipArchive::new(File::open(&dest).unwrap()).unwrap();
+        for i in 0..8 {
+            let entry = reader.by_name(&format!("tree/{i}")).unwrap();
+            let expected = if i % 2 == 0 {
+                zip::CompressionMethod::Stored
+            } else {
+                zip::CompressionMethod::Deflated
+            };
+            assert_eq!(entry.compression(), expected);
+            assert_eq!(entry.size(), 350_002);
+        }
+    }
     let cat = inspect(&dest, "", &p).unwrap();
     let selected = HashSet::from([
         "tree/0".into(),

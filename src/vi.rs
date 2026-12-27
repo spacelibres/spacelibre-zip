@@ -1,10 +1,19 @@
 use eframe::egui::*;
-use resvg::{tiny_skia, usvg};
-use std::{fs, sync::Arc};
+use std::{fs, io::Read, sync::Arc};
 
-const MARK: &str = include_str!("../assets/icon-primary.svg");
-const LOGO: &str = include_str!("../assets/horizontal-primary.svg");
-const ART: &str = include_str!("../assets/archive.svg");
+type Asset = (u32, u32, &'static [u8]);
+const IMAGES: &[[Asset; 3]] = include!(concat!(env!("OUT_DIR"), "/art.rs"));
+
+fn decode((width, height, data): Asset) -> Vec<u8> {
+    let mut pixels = vec![0; (width * height * 4) as usize];
+    flate2::read::DeflateDecoder::new(data)
+        .read_exact(&mut pixels)
+        .unwrap();
+    for i in 4..pixels.len() {
+        pixels[i] = pixels[i].wrapping_add(pixels[i - 4]);
+    }
+    pixels
+}
 
 #[derive(Clone, Copy)]
 pub struct Palette {
@@ -15,18 +24,19 @@ pub struct Palette {
     pub line: Color32,
     pub main: Color32,
     pub primary: Color32,
+    #[cfg(test)]
     pub planet: Color32,
     pub success: Color32,
     pub warning: Color32,
     pub danger: Color32,
     pub deep: Color32,
-    secondary: Color32,
-    accent: Color32,
+    images: &'static [Asset; 3],
 }
 fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
     let v = |a: u8, b: u8| (a as f32 * (1. - t) + b as f32 * t).round() as u8;
     Color32::from_rgb(v(a.r(), b.r()), v(a.g(), b.g()), v(a.b(), b.b()))
 }
+#[cfg(test)]
 fn hex(c: Color32) -> String {
     format!("#{:02x}{:02x}{:02x}", c.r(), c.g(), c.b())
 }
@@ -36,7 +46,8 @@ pub fn themes() -> Vec<Palette> {
         serde_json::from_str(include_str!("../assets/palette-tokens.json")).unwrap();
     presets
         .into_iter()
-        .map(|preset| {
+        .enumerate()
+        .map(|(idx, preset)| {
             let color =
                 |key: &str| Color32::from_hex(preset["colors"][key].as_str().unwrap()).unwrap();
             Palette {
@@ -47,13 +58,13 @@ pub fn themes() -> Vec<Palette> {
                 line: color("line"),
                 main: color("primaryOnLight"),
                 primary: color("primary"),
+                #[cfg(test)]
                 planet: color("planetOnLight"),
                 success: color("success"),
                 warning: color("warning"),
                 danger: color("danger"),
                 deep: color("deep"),
-                secondary: color("secondary"),
-                accent: color("accent"),
+                images: &IMAGES[idx],
             }
         })
         .collect()
@@ -66,39 +77,12 @@ impl Palette {
     pub fn button(self) -> Color32 {
         mix(self.main, self.deep, 0.07)
     }
-    fn resolve(self, svg: &str) -> String {
-        if svg.contains("data-color-mode=\"monochrome\"") {
-            return svg.into();
-        }
-        svg.replace(
-            "stroke=\"#002044\"",
-            &format!("stroke=\"{}\"", hex(self.planet)),
-        )
-        .replace("#007bff", &hex(self.main))
-        .replace("#002044", &hex(self.ink))
-        .replace("@ink", &hex(self.ink))
-        .replace("@card", &hex(self.card))
-        .replace("@surface", &hex(self.surface))
-        .replace("@line", &hex(self.line))
-        .replace("@primary", &hex(self.primary))
-        .replace("@light", &hex(self.main))
-        .replace("@secondary", &hex(self.secondary))
-        .replace("@accent", &hex(self.accent))
-        .replace("@planet", &hex(self.planet))
-    }
     pub fn icon(self) -> IconData {
-        let img = raster(&self.resolve(MARK), 128);
+        let asset = self.images[0];
         IconData {
-            width: img.width(),
-            height: img.height(),
-            rgba: img
-                .pixels()
-                .iter()
-                .flat_map(|p| {
-                    let q = p.demultiply();
-                    [q.red(), q.green(), q.blue(), q.alpha()]
-                })
-                .collect(),
+            width: asset.0,
+            height: asset.1,
+            rgba: decode(asset),
         }
     }
     pub fn style(self, ctx: &Context) {
@@ -134,46 +118,69 @@ impl Palette {
     }
 }
 
-fn raster(svg: &str, width: u32) -> tiny_skia::Pixmap {
-    let tree = usvg::Tree::from_str(svg, &Default::default()).unwrap();
-    let scale = width as f32 / tree.size().width();
-    let mut pix =
-        tiny_skia::Pixmap::new(width, (tree.size().height() * scale).round() as u32).unwrap();
-    resvg::render(
-        &tree,
-        tiny_skia::Transform::from_scale(scale, scale),
-        &mut pix.as_mut(),
-    );
-    pix
-}
 pub struct Art {
     pub logo: TextureHandle,
     pub illustration: TextureHandle,
 }
 impl Art {
     pub fn new(ctx: &Context, c: Palette) -> Self {
-        let load = |name: &str, svg: &str, w| {
-            let img = raster(&c.resolve(svg), w);
+        let load = |name: &str, asset: Asset| {
             ctx.load_texture(
                 name,
                 ColorImage::from_rgba_premultiplied(
-                    [w as usize, img.height() as usize],
-                    img.data(),
+                    [asset.0 as usize, asset.1 as usize],
+                    &decode(asset),
                 ),
                 TextureOptions::LINEAR,
             )
         };
         Self {
-            logo: load("spacelibre", LOGO, 810),
-            illustration: load("archive", ART, 1020),
+            logo: load("spacelibre", c.images[1]),
+            illustration: load("archive", c.images[2]),
         }
     }
 }
 pub fn bold(size: f32) -> FontId {
     FontId::new(size, FontFamily::Name("bold".into()))
 }
+// Keep a Windows read handle that denies writes for the entire lifetime of
+// the mapped bytes. Only the fixed OS font paths below are eligible.
+#[cfg(windows)]
+struct SystemFont {
+    view: memmap2::Mmap,
+    _file: fs::File,
+}
+#[cfg(windows)]
+impl AsRef<[u8]> for SystemFont {
+    fn as_ref(&self) -> &[u8] {
+        &self.view
+    }
+}
+fn system_font(path: &str) -> Option<FontData> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        use windows_sys::Win32::Storage::FileSystem::{FILE_SHARE_DELETE, FILE_SHARE_READ};
+        if let Ok(file) = fs::OpenOptions::new()
+            .read(true)
+            .share_mode(FILE_SHARE_READ | FILE_SHARE_DELETE)
+            .open(path)
+        {
+            // SAFETY: fixed system fonts only. The handle excludes concurrent writers,
+            // stays open with the view and refers to the same file across replacement.
+            if let Ok(view) = unsafe { memmap2::Mmap::map(&file) } {
+                return Some(FontData::from_blob(
+                    Arc::new(SystemFont { view, _file: file }),
+                    0,
+                ));
+            }
+        }
+    }
+    fs::read(path).ok().map(FontData::from_owned)
+}
+
 pub fn fonts(ctx: &Context, lang: crate::Lang) {
-    let mut fonts = FontDefinitions::default();
+    let mut fonts = base_fonts();
     let normal = FontFamily::Proportional;
     let strong = bold(12.).family;
     let mono = FontFamily::Monospace;
@@ -181,10 +188,8 @@ pub fn fonts(ctx: &Context, lang: crate::Lang) {
         .families
         .insert(strong.clone(), fonts.families[&normal].clone());
     let mut add = |family: &FontFamily, name: &str, paths: &[&str]| {
-        if let Some(data) = paths.iter().find_map(|p| fs::read(p).ok()) {
-            fonts
-                .font_data
-                .insert(name.into(), Arc::new(FontData::from_owned(data)));
+        if let Some(data) = paths.iter().find_map(|p| system_font(p)) {
+            fonts.font_data.insert(name.into(), Arc::new(data));
             fonts
                 .families
                 .get_mut(family)
@@ -268,38 +273,40 @@ pub fn fonts(ctx: &Context, lang: crate::Lang) {
     ctx.set_fonts(fonts);
 }
 
-fn add_fallbacks(fonts: &mut FontDefinitions, families: &[FontFamily]) {
-    let faces: &[(&str, &'static [u8])] = &[
-        (
-            "NotoSans-Regular.ttf",
-            include_bytes!("../assets/fonts/NotoSans-Regular.ttf"),
-        ),
-        (
-            "NotoSansArabic-Regular.ttf",
-            include_bytes!("../assets/fonts/NotoSansArabic-Regular.ttf"),
-        ),
-        (
-            "NotoSansBengali-Regular.ttf",
-            include_bytes!("../assets/fonts/NotoSansBengali-Regular.ttf"),
-        ),
-        (
-            "NotoSansDevanagari-Regular.ttf",
-            include_bytes!("../assets/fonts/NotoSansDevanagari-Regular.ttf"),
-        ),
-        (
-            "NotoSansHebrew-Regular.ttf",
-            include_bytes!("../assets/fonts/NotoSansHebrew-Regular.ttf"),
-        ),
-        (
-            "NotoSansThai-Regular.ttf",
-            include_bytes!("../assets/fonts/NotoSansThai-Regular.ttf"),
-        ),
-        ("CJK-UI.otf", include_bytes!("../assets/fonts/CJK-UI.otf")),
-    ];
-    for &(name, bytes) in faces {
+type PackedFont = (&'static str, usize, &'static [u8]);
+const FONTS: &[PackedFont] = include!(concat!(env!("OUT_DIR"), "/fonts.rs"));
+
+fn base_fonts() -> FontDefinitions {
+    // Reuse the same decompressed faces when switching UI languages.
+    static BASE: std::sync::OnceLock<FontDefinitions> = std::sync::OnceLock::new();
+    BASE.get_or_init(|| {
+        let mut fonts = FontDefinitions::empty();
+        for &(name, len, bytes) in FONTS {
+            let mut raw = vec![0; len];
+            flate2::read::DeflateDecoder::new(bytes)
+                .read_exact(&mut raw)
+                .unwrap();
+            let mut face = FontData::from_owned(raw);
+            if name == "egui-icons" {
+                face.tweak.scale = 0.90;
+            }
+            fonts.font_data.insert(name.into(), Arc::new(face));
+        }
+        fonts.families.insert(
+            FontFamily::Proportional,
+            vec!["Ubuntu-Light".into(), "egui-icons".into()],
+        );
+        fonts.families.insert(
+            FontFamily::Monospace,
+            vec!["Hack".into(), "Ubuntu-Light".into(), "egui-icons".into()],
+        );
         fonts
-            .font_data
-            .insert(name.into(), Arc::new(FontData::from_static(bytes)));
+    })
+    .clone()
+}
+
+fn add_fallbacks(fonts: &mut FontDefinitions, families: &[FontFamily]) {
+    for &(name, _, _) in &FONTS[3..] {
         for family in families {
             fonts.families.get_mut(family).unwrap().push(name.into());
         }
@@ -310,7 +317,7 @@ fn add_fallbacks(fonts: &mut FontDefinitions, families: &[FontFamily]) {
 fn bundled_fonts_cover_translations() {
     use crate::i18n::{Key, Lang};
     let ctx = Context::default();
-    let mut fonts = FontDefinitions::default();
+    let mut fonts = base_fonts();
     add_fallbacks(&mut fonts, &[FontFamily::Proportional]);
     ctx.set_fonts(fonts);
     let _ =
@@ -337,6 +344,7 @@ fn bundled_fonts_cover_translations() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::artwork::*;
     fn luminance(c: Color32) -> f32 {
         let f = |v: u8| {
             let t = v as f32 / 255.;
@@ -351,7 +359,19 @@ mod tests {
     #[test]
     fn masters_and_contrast() {
         assert_eq!(themes().len(), 6);
-        for c in themes() {
+        let palettes: Vec<serde_json::Value> =
+            serde_json::from_str(include_str!("../assets/palette-tokens.json")).unwrap();
+        assert_eq!(IMAGES.len(), palettes.len());
+        for (c, palette) in themes().into_iter().zip(palettes) {
+            let colors = &palette["colors"];
+            for ((svg, width), asset) in [(MARK, 128), (LOGO, 810), (ART, 1020)]
+                .into_iter()
+                .zip(*c.images)
+            {
+                let image = raster(&resolve(svg, colors), width);
+                assert_eq!((image.width(), image.height()), (asset.0, asset.1));
+                assert!(pixels(&image, width == 128) == decode(asset));
+            }
             for color in [c.ink, c.muted, c.button(), c.danger, c.success, c.warning] {
                 assert!(
                     (luminance(c.card) + 0.05) / (luminance(color) + 0.05) >= 4.5,
@@ -360,7 +380,7 @@ mod tests {
                 );
             }
             for svg in [LOGO, MARK] {
-                let rendered = c.resolve(svg);
+                let rendered = resolve(svg, colors);
                 assert!(rendered.contains(&hex(c.planet)) && rendered.contains(&hex(c.main)));
                 assert!(rendered.contains("fill=\"black\""));
                 for width in [16, 24, 32, 240] {
@@ -368,7 +388,7 @@ mod tests {
                     assert!(img.pixels().iter().any(|p| p.alpha() > 0));
                 }
             }
-            assert!(!c.resolve(ART).contains('@'));
+            assert!(!resolve(ART, colors).contains('@'));
         }
     }
 }

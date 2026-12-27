@@ -5,7 +5,12 @@ use std::{
     sync::{Arc, Mutex},
     thread,
 };
-use zip::write::ZipFileBuilder;
+use zip::write::{PreparedZipFile, ZipFileBuilder};
+
+enum Pending {
+    Compressed(PreparedZipFile),
+    Store(File, SimpleFileOptions),
+}
 
 fn concurrency() -> usize {
     thread::available_parallelism()
@@ -29,9 +34,9 @@ fn method(
     e: &Entry,
     opt: SimpleFileOptions,
     level: i64,
-) -> Result<SimpleFileOptions> {
+) -> Result<(SimpleFileOptions, bool)> {
     if level == 0 {
-        return Ok(opt.compression_method(zip::CompressionMethod::Stored));
+        return Ok((opt.compression_method(zip::CompressionMethod::Stored), true));
     }
     let mut effort = level;
     // Probe three separated regions. A poor result on every sample favors
@@ -50,18 +55,23 @@ fn method(
             let n = trial.total_out() as usize;
             reducible |= n < b.len();
             highly |= n < b.len() / 2;
+            if highly || (reducible && (level != 6 || e.size > 4 << 20)) {
+                break;
+            }
         }
         f.rewind()?;
         if !reducible {
-            return Ok(opt.compression_method(zip::CompressionMethod::Stored));
+            return Ok((opt.compression_method(zip::CompressionMethod::Stored), true));
         }
         if level == 6 && highly && e.size <= 4 << 20 {
             effort = 8;
         }
     }
-    Ok(opt
-        .compression_method(zip::CompressionMethod::Deflated)
-        .compression_level(Some(effort)))
+    Ok((
+        opt.compression_method(zip::CompressionMethod::Deflated)
+            .compression_level(Some(effort)),
+        false,
+    ))
 }
 
 pub(super) fn write(
@@ -94,15 +104,26 @@ pub(super) fn write(
                     let path = &paths[i];
                     workers.push(scope.spawn(move || -> Result<_> {
                         let mut file = File::open(path)?;
-                        let options = method(&mut file, e, options(path, e)?, level)?;
+                        let (options, store) = method(&mut file, e, options(path, e)?, level)?;
+                        // The probe rewound this handle. STORE can stream straight
+                        // to the final writer rather than buffering whole files.
+                        if store {
+                            return Ok(Pending::Store(file, options));
+                        }
                         let mut builder = ZipFileBuilder::new(&e.name, options)?;
                         p.copy(&mut file, &mut builder, e.size)?;
-                        Ok(builder.finish()?)
+                        Ok(Pending::Compressed(builder.finish()?))
                     }));
                 }
                 // Append in original order even if workers finish out of order.
-                for worker in workers {
-                    zip.add_prepared_file(worker.join().map_err(|_| Error::Changed)??)?;
+                for (worker, e) in workers.into_iter().zip(&entries[at..]) {
+                    match worker.join().map_err(|_| Error::Changed)?? {
+                        Pending::Compressed(data) => zip.add_prepared_file(data)?,
+                        Pending::Store(mut file, options) => {
+                            zip.start_file(&e.name, options)?;
+                            p.copy(&mut file, &mut zip, e.size)?;
+                        }
+                    }
                 }
                 Ok(())
             })?;
@@ -118,7 +139,7 @@ pub(super) fn write(
             continue;
         }
         let mut f = File::open(path)?;
-        opt = method(&mut f, e, opt, level)?;
+        opt = method(&mut f, e, opt, level)?.0;
         if password.is_empty() {
             zip.start_file(&e.name, opt)?;
         } else {

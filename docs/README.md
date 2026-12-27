@@ -136,6 +136,13 @@
 
 `cargo test --release --locked --lib external_archives` 提取 unarc-rs 0.8.1 测试目录中的三个 [atari-tools 835d5a6](https://github.com/jhallen/atari-tools/tree/835d5a6) 镜像，再按原目录顺序重建。DOS 2.0D 和 2.5 全盘逐字节相等。DOS 2.0S 对照时只清零原盘已删除的 GONE.TXT 目录记录和第 96 扇区。运行 `cargo test --release --locked --test atr`，用独立读取器核对满盘和 64 项目录，覆盖空文件、盘型切换、分片、选择提取及损坏清理。仅含空文件时，unarc-rs 0.8.1 可能无法识别文件系统，这一情形仅验证本项目回读。
 
+### Lynx
+
+[原生 Rust 读写](../src/archive/lynx.rs)按 254 字节分块，无压缩、加密或校验码。写入含一行 BASIC 提示，程序数据不作转换。每个文件最多 65,535 块，最多 4096 个文件。主名唯一，限 1–16 个大写英文字母、数字、连字符和内部空格，扩展名为小写 .prg、.seq、.usr。读取目录上限 1 MiB。可以读取带或不带 BASIC 头的归档，REL 提取记录数据，不保留侧扇区或记录长度。兼容末项未声明长度且目录余下为空的文件。拒绝实际数据短于声明长度的文件。
+
+[互读测试](../tests/lynx.rs)使用 [cbmconvert 2.1.7](https://github.com/dr-m/cbmconvert/releases/tag/cbmconvert-2.1.7) 的 Windows 版，安装包 SHA-256 为 `936a61367a0304e23f09d96e5f08c1ffbbc6e275eae4ba280b9c068143dc1652`。将 cbmconvert 加入 PATH，运行 `cargo test --locked --release --test lynx -- --include-ignored`。11 个文件双向核对名称、类型和内容，包括 253、254、255 字节及跨块目录。另用 unarc-rs 检查 128 项目录、空文件和分块边界，并对读 [basic.lnx 和 bare.lnx](https://github.com/mkrueger/unarc-rs/tree/51c06b434995940b64b1b5e2f6b97d5f1b19680d/tests/lynx)。尚未在 Commodore 真机上验证。
+
+
 ### D64
 
 [Commodore 1541 读写器](../src/archive/d64.rs)参考 [D64 扇区、目录和块位图布局](https://www.theflatnet.de/pub/cbm/65xx/text/d64.html)。写入标准 35 磁道、174,848 字节的无压缩数据盘。第 18 磁道保留给位图与目录，其余 664 个数据块每块可用 254 字节。单个文件最多 168,656 字节。每个文件的块数单独向上取整，空文件也占一块。最多 144 个单层文件，主名规则同 T64，不同类型也不能同主名。按小写扩展名 `.prg`、`.seq` 或 `.usr` 写入对应类型，完整保留内容，不判断程序是否可执行。

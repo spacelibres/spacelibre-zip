@@ -15,6 +15,7 @@ mod ha;
 mod hyp;
 mod ice;
 mod images;
+mod lynx;
 mod lzhuf;
 mod lzx;
 mod macbinary;
@@ -71,6 +72,7 @@ pub enum Error {
     PackIceRun,
     PrgName(String),
     D64Name(String),
+    LynxName(String),
     AtrName(String),
     HaName(String),
     PrgAddress(String),

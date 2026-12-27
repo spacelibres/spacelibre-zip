@@ -92,6 +92,7 @@ pub(super) fn write(
         Kind::Sq => sq::write(out, &entries[0], &paths[0], p)?,
         Kind::T64 => t64::write(out, entries, paths, p)?,
         Kind::D64 => d64::write(out, entries, paths, p)?,
+        Kind::Lynx => lynx::write(out, entries, paths, p)?,
         Kind::Lzx => lzx::write(out, entries, paths, level, p)?,
         Kind::Ha => ha::write(out, entries, paths, level, false, p)?,
         Kind::Pna => pna::write(out, entries, paths, p, false)?,

@@ -38,7 +38,7 @@ DOS ICE	ice	stream	yes	yes	yes	yes	001
 Pack-Ice	pi9	stream	yes	yes	yes	yes	001
 D64	d64	image	yes	yes	yes	yes	001
 T64	t64	image	yes	yes	yes	yes	001
-Lynx	lnx	legacy	yes	yes	yes	no	-
+Lynx	lnx	archive	yes	yes	yes	yes	001
 ADF	adf	legacy	yes	yes	yes	no	-
 HDF	hdf	legacy	yes	yes	yes	no	-
 DMS	dms	legacy	yes	yes	yes	no	-

@@ -46,6 +46,7 @@ impl From<Error> for Failure {
             Error::SqName(_) => "sq_ascii_8_3",
             Error::PrgName(_) => "t64_prg_name",
             Error::D64Name(_) => "d64_cbm_name",
+            Error::LynxName(_) => "lynx_cbm_name",
             Error::AtrName(_) => "atr_dos_name",
             Error::HaName(_) => "ha_ascii_name",
             Error::PrgAddress(_) => "t64_prg_address",
@@ -227,6 +228,13 @@ impl Workspace {
                         "dos25":{"blocks":1010,"data_bytes_per_block":125,"image_bytes":133136},
                         "dos20d":{"blocks":707,"data_bytes_per_block":253,"image_bytes":183952}},
                     "compressed":false,"encrypted":false,"checksum":false,"bootable":false});
+            }
+            if f.kind == Kind::Lynx {
+                row["profile"] = json!({"flat_files_only":true,"write":["prg","seq","usr"],
+                    "write_names":"unique 1-16 uppercase ASCII letters, digits, internal spaces or hyphens + lowercase extension",
+                    "read_only_types":["rel","del"],"max_write_files":4096,
+                    "max_write_blocks_per_file":65535,"data_bytes_per_block":254,
+                    "compressed":false,"encrypted":false,"checksum":false});
             }
             if f.kind == Kind::D64 {
                 row["profile"] = json!({"flat_files_only":true,"write":["prg","seq","usr"],

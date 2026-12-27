@@ -135,6 +135,7 @@ pub(super) fn visit(
         Kind::Sq => sq::visit(file, p, mode)?,
         Kind::T64 => t64::visit(file, p, mode)?,
         Kind::D64 => d64::visit(file, p, mode)?,
+        Kind::Lynx => lynx::visit(file, p, mode)?,
         Kind::Atr => atr::visit(file, p, mode)?,
         Kind::Lzx => lzx::visit(file, p, mode)?,
         Kind::Ha => ha::visit(file, p, mode)?,

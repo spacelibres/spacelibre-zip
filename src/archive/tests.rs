@@ -187,7 +187,7 @@ fn round_trip(payload: &[u8]) {
             let (name, input, payload) =
                 if f.kind == Kind::T64 || (f.kind == Kind::PackIce && payload.is_empty()) {
                     ("DEMO.prg", &program, prg.as_slice())
-                } else if f.kind == Kind::D64 {
+                } else if matches!(f.kind, Kind::D64 | Kind::Lynx) {
                     ("DEMO.seq", &seq, payload)
                 } else if matches!(f.kind, Kind::Atr | Kind::Uc2) {
                     ("ATARI.BIN", &atari, payload)
@@ -227,7 +227,7 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 92);
+    assert_eq!(count, 93);
     assert_eq!(FORMATS.len(), 99);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
@@ -332,6 +332,7 @@ fn external_archives() {
         "ice/license_lha.ice",
         "jar/license_m1.j",
         "lynx/bare.lnx",
+        "lynx/basic.lnx",
         "lzx/license.lzx",
         "lzx/multi.lzx",
         "pi9/MAGGIE.PI9",
@@ -495,6 +496,16 @@ fn external_archives() {
                     expected[slot..slot + 16].fill(0);
                 }
                 assert!(fs::read(copy)? == expected, "{file}");
+            }
+            if file.starts_with("lynx/") {
+                let mut reader = unarc_rs::lynx::LynxArchive::new(File::open(&path)?).unwrap();
+                let mut count = 0;
+                while let Some(h) = reader.get_next_entry().unwrap() {
+                    assert_eq!(reader.read(&h).unwrap(), fs::read(dest.join(h.name))?);
+                    count += 1;
+                }
+                assert_eq!(count, if file.ends_with("bare.lnx") { 6 } else { 5 });
+                assert_eq!(cat.entries.len(), count);
             }
             if file.starts_with("d64/") {
                 let mut reader = unarc_rs::d64::D64Archive::new(File::open(&path)?).unwrap();

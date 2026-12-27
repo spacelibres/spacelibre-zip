@@ -17,6 +17,7 @@ pub enum Kind {
     Sq,
     T64,
     D64,
+    Lynx,
     Atr,
     Lzx,
     Ha,
@@ -101,6 +102,7 @@ impl Format {
                 | Kind::Zoo
                 | Kind::T64
                 | Kind::D64
+                | Kind::Lynx
                 | Kind::Atr
                 | Kind::Uc2
                 | Kind::Sqz
@@ -184,7 +186,7 @@ formats! {
     PackIce "pi9" "Pack-Ice",
     D64 "d64" "D64",
     T64 "t64" "T64",
-    Legacy "lnx" "Lynx",
+    Lynx "lnx" "Lynx",
     Legacy "adf" "ADF",
     Legacy "hdf" "HDF",
     Legacy "dms" "DMS",

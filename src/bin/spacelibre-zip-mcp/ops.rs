@@ -42,6 +42,7 @@ impl From<Error> for Failure {
             Error::Uc2Name(_) => "uc2_uppercase_8_3",
             Error::SqzName(_) => "sqz_ascii_8_3",
             Error::HypName(_) => "hyp_ascii_8_3",
+            Error::PackIceRun => "pack_ice_empty_or_literal_run",
             Error::SqName(_) => "sq_ascii_8_3",
             Error::PrgName(_) => "t64_prg_name",
             Error::D64Name(_) => "d64_cbm_name",
@@ -195,6 +196,12 @@ impl Workspace {
                 row["profile"] = json!({"read":["LH1"],"write":["LH1"],"window_bytes":4096,
                     "max_file_bytes":256<<20,"stored_filename":false,"checksum":false,
                     "encrypted":false,"native_volumes":false,"signature":false});
+            }
+            if f.kind == Kind::PackIce {
+                row["profile"] = json!({"write":["ICE!"],"verified_read":["ICE!"],
+                    "max_write_file_bytes":32<<20,"max_read_file_bytes":256<<20,
+                    "max_literal_run":33037,"empty_file":false,"picture_write":false,
+                    "stored_filename":false,"checksum":false,"encrypted":false,"native_volumes":false});
             }
             if f.kind == Kind::Ha {
                 row["profile"] = json!({"read":[0,1,2,14],"write":[0,1,2,14],"write_names":"ASCII",

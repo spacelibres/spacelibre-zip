@@ -182,15 +182,18 @@ fn round_trip(payload: &[u8]) {
     let mut count = 0;
     for f in FORMATS.iter().filter(|f| f.writable()) {
         let run = || -> Result<()> {
-            let (name, input, payload) = if f.kind == Kind::T64 {
-                ("DEMO.prg", &program, prg.as_slice())
-            } else if f.kind == Kind::D64 {
-                ("DEMO.seq", &seq, payload)
-            } else if matches!(f.kind, Kind::Atr | Kind::Uc2) {
-                ("ATARI.BIN", &atari, payload)
-            } else {
-                ("note.bin", &input, payload)
-            };
+            // Pack-Ice cannot represent empty output. Use the smallest PRG
+            // here and test explicit empty-input rejection in tests/pack_ice.
+            let (name, input, payload) =
+                if f.kind == Kind::T64 || (f.kind == Kind::PackIce && payload.is_empty()) {
+                    ("DEMO.prg", &program, prg.as_slice())
+                } else if f.kind == Kind::D64 {
+                    ("DEMO.seq", &seq, payload)
+                } else if matches!(f.kind, Kind::Atr | Kind::Uc2) {
+                    ("ATARI.BIN", &atari, payload)
+                } else {
+                    ("note.bin", &input, payload)
+                };
             let path = root.path().join(format!("{name}.{}", f.suffix));
             assert_eq!(format(&path), Some(*f));
             create(
@@ -224,7 +227,7 @@ fn round_trip(payload: &[u8]) {
         }
     }
     assert!(failures.is_empty(), "{failures:?}");
-    assert_eq!(count, 91);
+    assert_eq!(count, 92);
     assert_eq!(FORMATS.len(), 99);
     assert_eq!(
         FORMATS.iter().filter(|f| !f.suffix.contains('.')).count(),
@@ -332,6 +335,8 @@ fn external_archives() {
         "lzx/license.lzx",
         "lzx/multi.lzx",
         "pi9/MAGGIE.PI9",
+        "pi9/KOERPER.PI9",
+        "pi9/REBATE.PI9",
         "qqq/license.sq",
         "qqq/license.sq2",
         "sqz/license_m1.sqz",
@@ -390,6 +395,31 @@ fn external_archives() {
                 assert_eq!(fs::read(dest.join("A"))?, b"a\r\n");
                 assert_eq!(fs::read(dest.join("B"))?, b"aaaaaaaaaaaa\r\n");
                 assert_eq!(fs::read(dest.join("C"))?, b"aa\r\n");
+            }
+            if file.starts_with("pi9/") {
+                // Full raw outputs from Ancient 2.3.0. Size alone misses a
+                // one-byte shift in backwards references.
+                use sha2::{Digest, Sha256};
+                let expected = match file {
+                    "pi9/KOERPER.PI9" => {
+                        "37df27118e66645d3a0abc487a85a7e56ae267c70eac6aebabebc8b1780136ba"
+                    }
+                    "pi9/MAGGIE.PI9" => {
+                        "a0d597384cfaf022604e54dede7b29c943f647e6c94a99f03e9ce0413e327229"
+                    }
+                    "pi9/REBATE.PI9" => {
+                        "ebede1e810058ec577fcef7678ddf90a582854d3e3650399baef9ee0fedcdcef"
+                    }
+                    _ => unreachable!(),
+                };
+                let bytes = fs::read(dest.join(stem(&path)))?;
+                assert_eq!(bytes.len(), 77824);
+                let mut digest = String::new();
+                for byte in Sha256::digest(bytes) {
+                    use std::fmt::Write as _;
+                    write!(digest, "{byte:02x}").unwrap();
+                }
+                assert_eq!(digest, expected);
             }
             if file == "ice/license_lha.ice" {
                 assert_eq!(cat.entries.len(), 1);

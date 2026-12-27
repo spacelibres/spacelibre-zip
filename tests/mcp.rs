@@ -225,6 +225,8 @@ fn every_writable_suffix_round_trips_over_stdio() {
         ("uc2", "write", json!([3])),
         ("hyp", "write", json!(["ST", "HP"])),
         ("ice", "write", json!(["LH1"])),
+        ("pi9", "write", json!(["ICE!"])),
+        ("pi9", "max_literal_run", json!(33037)),
         ("ice", "checksum", json!(false)),
         ("ice", "stored_filename", json!(false)),
         (".HYP", "verified_version", json!("0x25")),

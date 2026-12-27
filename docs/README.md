@@ -55,6 +55,15 @@
 
 运行 `cargo test --release --locked --test t64` 使用 unarc-rs 0.8.1 提取并核对每个字节。运行 `cargo test --release --locked --lib external_archives` 交叉比对该依赖的 `test.t64` 和 `c3c6.t64`，两者数据排列顺序不同。Linux 通过 `cargo test --release --locked --test interoperability t64_programs -- --ignored` 调用 [cbmconvert](https://manpages.debian.org/testing/cbmconvert/cbmconvert.1.en.html) 的 `-N -t` 模式核对 PRG。
 
+### Atari Pack-Ice
+
+[原生 Rust 实现](../src/archive/pack_ice.rs)反向读取字节和字组，包含位平面还原。写入通用 `ICE!` 字节流，不做图像预处理。限一个非空文件，读取时压缩文件和原文分别不超过 256 MiB，写入原文最多 32 MiB。连续字面量超过 33,037 字节无法编码，返回错误并清理临时文件。文件名取自压缩包名。格式无校验码。
+
+**旧版提取结果需要复核**。以 [Ancient 2.3.0](https://github.com/temisu/ancient/releases/tag/v2.3.0) 独立解出的文件作基准，[三份原始样本](https://github.com/mkrueger/unarc-rs/tree/51c06b434995940b64b1b5e2f6b97d5f1b19680d/tests/pi9) 每份均为 77,824 字节。旧读取器的反向复制偏移一字节，KOERPER、MAGGIE、REBATE 分别有 29,822、45,691、15,909 字节与基准不符。0.1.43 修复后全部逐字节一致。[回归检查](../src/archive/tests.rs)固定三份原文的 SHA-256。
+
+将 `ANCIENT_BIN` 指向 Ancient，运行 `cargo test --release --locked --test pack_ice -- --ignored`。使用 Windows 版 Ancient64，下载包 SHA-256 为 `4d07c235e7a71450bd96d1c753901a67673dfeb70e0d066341d8acc5aaff2793`。[互读测试](../tests/pack_ice.rs)调用其 v 命令核对 23 份自写样本及 3 份手工向量，覆盖连续字面量上限、重复序列、早期尾标记、字组和图片转换。普通测试另检查截断、错误长度、无效引用、分卷缺失和取消。早期版本仅有向量验证，尚未覆盖各种原版打包程序。
+
+
 ### DOS ICE
 
 [封装](../src/archive/ice.rs)采用四字节小端原文长度和 [LH1 码流](../src/archive/lzhuf.rs)。原文上限 256 MiB。与高级 TD0 共用自适应 Huffman 模型、4 KiB 滑动窗口和最大 60 字节匹配。压缩按 64 KiB 分块读取，跨块保留搜索历史。解码逐步输出，TD0 保持独立的 4 MiB 展开配额。ICE 只存一个文件，不保存名称，按 .ice 前的文件名提取。没有识别魔数，不按内容猜测 DOS ICE。

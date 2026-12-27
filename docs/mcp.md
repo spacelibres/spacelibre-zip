@@ -33,6 +33,8 @@ codex mcp add spacelibre_zip -- /opt/spacelibre-zip/spacelibre-zip-mcp --root "$
 | archive_create | `{"inputs":["资料"],"output":"sample.zip","level":6,"split":"zip64","part_bytes":67108864}` | open_path 用于重新打开，另有卷数、卷序列末项和可选的校验清单。创建后应再调用 archive_test |
 | archive_extract | `{"archive":"sample.zip","entries":["资料/a.txt"]}` | directory 为实际新建的子目录。完整提取用 `{"archive":"sample.zip","all":true}` |
 
+Atari Pack-Ice 示例 `{"inputs":["data.bin"],"output":"data.bin.pi9"}`。单个非空文件，最多 32 MiB。写入 `ICE!` 字节流，不指定 level 或密码。超过连续字面量上限时改用其他格式。压缩流不保存文件名或校验码。0.1.43 以前版本提取的文件需重新解压并核对原文。
+
 DOS ICE 示例 `{"inputs":["data.bin"],"output":"data.bin.ice"}`。仅一个文件，原文最多 256 MiB。固定 LH1，不指定 level。提取名取自压缩包名。没有校验码，测试可以检查码流结构和长度。Atari Pack-Ice 使用 pi9。
 
 Hyper 示例 `{"inputs":["data.bin","info.txt"],"output":"copy.hyp"}`。单层 ASCII 8.3 文件，省略 level，按文件选择 HP 或 ST。归档上限 256 MiB。超过 16 MiB 时直接存储。数字分片可用。原生多卷、加密和其他版本的写入未开放。

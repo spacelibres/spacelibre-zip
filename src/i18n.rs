@@ -81,6 +81,8 @@ strings! {
     Formats:"支持的格式","支援的格式","Formats","対応形式";
     Single:"此格式仅支持单个文件","此格式僅支援單一檔案","One regular file only","単一ファイル専用";
     Latin:"仅支持 Latin-1 文件名，中文请选 ZIP 或 7Z","僅支援 Latin-1 檔名，中文請選 ZIP 或 7Z","Latin-1 names only. Use ZIP or 7Z for Unicode.","Latin-1 の名前のみ対応。日本語には ZIP か 7Z を選択してください";
+    PackIceHint:"Atari Pack-Ice（.pi9）限一个非空文件，最大 32 MiB。无校验码，提取名取自压缩包名。","Atari Pack-Ice（.pi9）限一個非空檔案，最大 32 MiB。無校驗碼，提取名取自壓縮檔名。","Atari Pack-Ice (.pi9) takes one nonempty file up to 32 MiB. No checksum. The archive name determines the output name.","Atari Pack-Ice（.pi9）は空でない 32 MiB 以下の 1 ファイル用です。チェックサムはなく展開名は書庫名から決まります。";
+    PackIceRun:"Pack-Ice 无法编码空文件或超过 33,037 字节的连续字面量。","Pack-Ice 無法編碼空檔或超過 33,037 位元組的連續字面值。","Pack-Ice cannot encode an empty file or a literal run longer than 33,037 bytes.","Pack-Ice は空ファイルまたは 33,037 バイトを超える連続リテラルを符号化できません。";
     IceHint:"DOS ICE 使用 LH1 压缩，限一个文件，最大 256 MiB。无校验码，解压文件名取自压缩包名。","DOS ICE 使用 LH1 壓縮，限一個檔案，最大 256 MiB。無校驗碼，解壓檔名取自壓縮檔名。","DOS ICE uses LH1 for one file up to 256 MiB. No checksum. The output name comes from the archive name.","DOS ICE は 256 MiB 以下の 1 ファイルを LH1 で圧縮します。チェックサムはなく、展開名は書庫名から決まります。";
     HypHint:"HYP 限单层 ASCII 8.3 文件名。最多对 16 MiB 的文件尝试 HP 压缩，未缩小时按 ST 存储。","HYP 限單層 ASCII 8.3 檔名。最多對 16 MiB 的檔案嘗試 HP 壓縮，未縮小時以 ST 儲存。","HYP requires flat ASCII 8.3 names. HP is tried up to 16 MiB per file. Otherwise files are stored as ST.","HYP は階層のない ASCII 8.3 形式です。16 MiB 以下で HP 圧縮を試し、縮小しない場合は ST で保存します。";
     SqzHint:"SQZ 限单层 ASCII 8.3 文件名。超过 16 MiB 或压缩后不变小的文件原样存储。","SQZ 限單層 ASCII 8.3 檔名。超過 16 MiB 或壓縮後未變小的檔案原樣儲存。","SQZ requires flat ASCII 8.3 file names. Files over 16 MiB or without compression savings are stored.","SQZ には階層のない ASCII 8.3 形式のファイル名を使用します。16 MiB を超える場合や縮小しない場合は無圧縮で保存します。";
@@ -153,6 +155,7 @@ impl Lang {
             Error::Uc2Name(s) => format!("{} · {s}", self.t(Uc2Hint)),
             Error::SqzName(s) => format!("{} · {s}", self.t(SqzHint)),
             Error::HypName(s) => format!("{} · {s}", self.t(HypHint)),
+            Error::PackIceRun => self.t(PackIceRun).into(),
             Error::HaName(s) => format!("{} · {s}", self.t(HaHint)),
             Error::PrgName(s) => format!("{} · {s}", self.t(Tape)),
             Error::PrgAddress(s) => format!("{} · {s}", self.t(PrgRange)),

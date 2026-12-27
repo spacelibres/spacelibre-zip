@@ -292,6 +292,9 @@ impl Draft {
         if fmt.kind == Kind::Ice {
             ui.label(t(IceHint));
         }
+        if fmt.kind == Kind::PackIce {
+            ui.label(t(PackIceHint));
+        }
         if matches!(fmt.kind, Kind::Arc | Kind::Zoo | Kind::Sq) {
             ui.label(t(DosName));
         }

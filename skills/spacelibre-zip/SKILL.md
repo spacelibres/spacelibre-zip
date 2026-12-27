@@ -17,6 +17,8 @@ Use the user's language. Discover the five archive tools on the configured local
 
 ## Format limits
 
+For Atari Pack-Ice query `archive_formats` with `{"suffix":"pi9"}`. Append .pi9 to one nonempty file up to 32 MiB. Omit level and password. Output uses ICE! byte coding without a picture transform. A literal run over 33,037 bytes fails. There is no stored name or checksum. Re-extract output from versions before 0.1.43 and compare to a known good copy.
+
 For DOS ICE, query `archive_formats` with `{"suffix":"ice"}`. Use a single file up to 256 MiB and append .ice to its original name. Omit level. The LH1 stream has no embedded name, magic or checksum. Report structural checks separately from content verification. Atari Pack-Ice uses pi9.
 
 For Hyper (.hyp), query `archive_formats` with `{"suffix":"hyp"}`. Version byte 0x25 is tested for ST and HP. Use flat ASCII 8.3 files without level or encryption. Members above 16 MiB are stored. The archive limit is 256 MiB. The checksum covers each packed payload only. It cannot identify a missing whole final member.

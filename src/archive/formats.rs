@@ -38,6 +38,7 @@ pub enum Kind {
     Sqz,
     Hyp,
     Ice,
+    PackIce,
     Fat,
     Msa,
     Imd,
@@ -89,6 +90,7 @@ impl Format {
                 | Kind::BinHex
                 | Kind::Sq
                 | Kind::Ice
+                | Kind::PackIce
         )
     }
     pub fn flat(self) -> bool {
@@ -179,7 +181,7 @@ formats! {
     Sqz "sqz" "SQZ",
     Hyp "hyp" "HYP",
     Ice "ice" "DOS ICE",
-    Legacy "pi9" "Pack-Ice",
+    PackIce "pi9" "Pack-Ice",
     D64 "d64" "D64",
     T64 "t64" "T64",
     Legacy "lnx" "Lynx",
@@ -367,6 +369,18 @@ pub fn stem(path: &Path) -> String {
 pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<Format> {
     use std::io::{Read, Seek};
     if let Some(fmt) = format(path) {
+        if fmt.kind == Kind::Ice {
+            let mut id = [0; 4];
+            file.read_exact(&mut id)?;
+            file.rewind()?;
+            if super::pack_ice::header(&id) {
+                return FORMATS
+                    .iter()
+                    .find(|f| f.kind == Kind::PackIce)
+                    .copied()
+                    .ok_or(super::Error::Unsupported);
+            }
+        }
         return Ok(fmt);
     }
     let mut buf = [0u8; 512];
@@ -421,7 +435,9 @@ pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<For
         (b"LZIP", "lz"),
         (b"\x1f\x9d", "Z"),
     ];
-    let suffix = if header.first() == Some(&0) && header.get(102..106) == Some(b"mBIN") {
+    let suffix = if super::pack_ice::header(header) {
+        "pi9"
+    } else if header.first() == Some(&0) && header.get(102..106) == Some(b"mBIN") {
         "macbin"
     } else if header.get(14..18) == Some(b"\x1aJar")
         && unarc_rs::jar::jar_archive::JarHeader::load_from(header).is_ok()

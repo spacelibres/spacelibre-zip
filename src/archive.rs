@@ -19,6 +19,7 @@ mod lzhuf;
 mod lzx;
 mod macbinary;
 mod pack;
+mod pack_ice;
 mod pna;
 mod sit;
 mod sq;
@@ -67,6 +68,7 @@ pub enum Error {
     SqName(String),
     SqzName(String),
     HypName(String),
+    PackIceRun,
     PrgName(String),
     D64Name(String),
     AtrName(String),

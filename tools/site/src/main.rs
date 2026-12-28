@@ -17,6 +17,7 @@ use std::{
 };
 use tiny_http::{Method, Response, Server};
 const API: &str = "https://api.github.com/repos/spacelibres/spacelibre-zip/releases";
+const DOWNLOAD: &str = "https://github.com/spacelibres/spacelibre-zip/releases/download";
 const MAX: u64 = 192 << 20;
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 fn authenticate(key: &[u8], body: &[u8], header: &str) -> bool {
@@ -44,23 +45,33 @@ fn accept(kind: &str, body: &[u8]) -> bool {
                     Some("published" | "released" | "edited")
                 ))
 }
-fn request(client: &ureq::Agent, path: &str, binary: bool) -> Result<impl Read + use<>> {
+fn request(client: &ureq::Agent, url: &str, binary: bool) -> Result<impl Read + use<>> {
     let accept = if binary {
         "application/octet-stream"
     } else {
         "application/vnd.github+json"
     };
-    let response = client
-        .get(&format!("{API}/{path}"))
-        .header("Accept", accept)
-        .call()?;
+    let response = client.get(url).header("Accept", accept).call()?;
     if response.status() != 200 {
         return Err("Unexpected status".into());
     }
     Ok(response.into_body().into_reader())
 }
+fn check_size(name: &str, size: u64) -> Result<()> {
+    // The detached index and its signature are small. A delta has its own
+    // signature and must also be smaller than the corresponding archive.
+    let max = match name {
+        "SHA256SUMS.txt" | "SHA256SUMS.txt.sig" => 8192,
+        _ => MAX,
+    };
+    if size == 0 || size > max {
+        return Err(format!("invalid asset size for {name}: {size}").into());
+    }
+    Ok(())
+}
 fn get(
     client: &ureq::Agent,
+    version: &str,
     assets: &[Value],
     name: &str,
     dir: &Path,
@@ -71,13 +82,12 @@ fn get(
         .find(|a| a["name"] == name && a["state"] == "uploaded")
         .ok_or("missing asset")?;
     let size = entry["size"].as_u64().ok_or("no size")?;
-    let id = entry["id"].as_u64().ok_or("no asset id")?;
-    let max = if expected.is_none() { 8192 } else { MAX };
-    if size == 0 || size > max {
-        return Err("asset size".into());
-    }
+    check_size(name, size)?;
     let mut file = fs::File::create_new(dir.join(name))?;
-    let mut input = request(client, &format!("assets/{id}"), true)?.take(size + 1);
+    // Only use the API for metadata. Construct release URLs locally from
+    // the validated version and allowlisted names, never webhook URLs.
+    let url = format!("{DOWNLOAD}/v{version}/{name}");
+    let mut input = request(client, &url, true)?.take(size + 1);
     let mut hash = Sha256::new();
     let mut n = 0u64;
     let mut buf = [0; 65536];
@@ -120,7 +130,7 @@ fn sync(base: &Path) -> Result<()> {
         .duration_since(std::time::UNIX_EPOCH)?
         .as_secs();
     let data: Value = serde_json::from_reader(
-        request(&client, &format!("latest?refresh={now}"), false)?.take(2 << 20),
+        request(&client, &format!("{API}/latest?refresh={now}"), false)?.take(2 << 20),
     )?;
     let version = data["tag_name"]
         .as_str()
@@ -148,7 +158,7 @@ fn sync(base: &Path) -> Result<()> {
         .tempdir_in(base)?;
     let dir = tmp.path();
     for name in ["SHA256SUMS.txt", "SHA256SUMS.txt.sig"] {
-        get(&client, assets, name, dir, None)?;
+        get(&client, version, assets, name, dir, None)?;
     }
     let signed = channel::verified(
         &fs::read(dir.join("SHA256SUMS.txt"))?,
@@ -159,7 +169,7 @@ fn sync(base: &Path) -> Result<()> {
     }
     let mut files = vec![];
     for (name, digest) in signed.files {
-        let (hash, size) = get(&client, assets, &name, dir, Some(&digest))?;
+        let (hash, size) = get(&client, version, assets, &name, dir, Some(&digest))?;
         if let Some(prefix) = name.strip_suffix(&format!("-{version}.zip")) {
             let from = format!("{prefix}-");
             let to = format!("-to-{version}.delta");
@@ -178,7 +188,7 @@ fn sync(base: &Path) -> Result<()> {
                     return Err("invalid patch identity or size".into());
                 }
                 found = true;
-                get(&client, assets, patch, dir, None)?;
+                get(&client, version, assets, patch, dir, None)?;
                 patch_sig::verify(&fs::read(dir.join(patch))?, &digest, channel::KEY)?;
                 println!("verified {patch}");
             }
@@ -268,6 +278,17 @@ fn main() -> Result<()> {
         let _ = req.respond(Response::empty(code));
     }
     Ok(())
+}
+#[test]
+fn signed_deltas_have_binary_limits() {
+    let patch = "spacelibre-zip-Windows-X64-0.1.59-to-0.1.60.delta";
+    assert!(check_size(patch, 1_695_076).is_ok());
+    assert!(check_size(patch, MAX + 1).is_err());
+    assert!(check_size(patch, 0).is_err());
+    for name in ["SHA256SUMS.txt", "SHA256SUMS.txt.sig"] {
+        assert!(check_size(name, 8192).is_ok());
+        assert!(check_size(name, 8193).is_err());
+    }
 }
 #[test]
 fn reject_forged_or_unrelated() {

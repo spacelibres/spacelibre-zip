@@ -108,6 +108,7 @@ pub(crate) mod win {
         let classes = user.create(r"Software\Classes")?;
         let caps = user.create(CAPS)?;
         let icon = format!("\"{exe}\",0");
+        let document = format!("\"{exe}\",1");
         let open = format!("\"{exe}\" \"%1\"");
         caps.set_string("ApplicationName", APP)?;
         caps.set_string(
@@ -125,7 +126,7 @@ pub(crate) mod win {
             let id = format!("SpaceLibreZIP.{ext}");
             let prog = classes.create(&id)?;
             prog.set_string("", format!("{} · {APP}", ext.to_ascii_uppercase()))?;
-            prog.create("DefaultIcon")?.set_string("", &icon)?;
+            prog.create("DefaultIcon")?.set_string("", &document)?;
             prog.create(r"shell\open\command")?.set_string("", &open)?;
             let suffix = format!(".{ext}");
             types.set_string(&suffix, &id)?;
@@ -280,13 +281,23 @@ pub(crate) mod win {
             .unwrap()
             .get_string(APP)
             .unwrap();
-        let types = test.open(caps).unwrap().open("FileAssociations").unwrap();
+        let caps = test.open(caps).unwrap();
+        let mark = format!("\"{}\",0", exe.display());
+        assert_eq!(caps.get_string("ApplicationIcon").unwrap(), mark);
+        assert_eq!(
+            test.open(r"Software\Classes\Applications\spacelibre-zip.exe\DefaultIcon")
+                .unwrap()
+                .get_string("")
+                .unwrap(),
+            mark
+        );
+        let types = caps.open("FileAssociations").unwrap();
         for ext in extensions() {
             let id = types.get_string(format!(".{ext}")).unwrap();
             let prog = test.open(format!(r"Software\Classes\{id}")).unwrap();
             assert_eq!(
                 prog.open("DefaultIcon").unwrap().get_string("").unwrap(),
-                format!("\"{}\",0", exe.display())
+                format!("\"{}\",1", exe.display())
             );
             assert_eq!(
                 prog.open(r"shell\open\command")
@@ -410,7 +421,9 @@ pub(super) fn plist(version: &str) -> String {
 
 #[test]
 fn mac_document_types() {
-    let xml = plist("0.1.65");
+    let xml = plist(VERSION);
+    assert!(xml.contains("<key>CFBundleIconFile</key><string>SpaceLibre.icns</string>"));
+    assert!(xml.contains("<key>CFBundleTypeIconFile</key><string>Archive.icns</string>"));
     let parsed = roxmltree::Document::parse(&xml[xml.find("<plist ").unwrap()..]).unwrap();
     let types = parsed
         .descendants()
@@ -444,11 +457,24 @@ pub(super) fn register(exe: &Path, lang: Lang) -> io::Result<()> {
         tmp.persist(contents.join("Info.plist"))
             .map_err(|e| e.error)?;
     }
-    let icon = contents.join("Resources/SpaceLibre.icns");
-    if !icon.try_exists()? {
-        fs::create_dir_all(icon.parent().unwrap())?;
-        fs::File::create_new(&icon)?
-            .write_all(include_bytes!(concat!(env!("OUT_DIR"), "/desktop.icns")))?;
+    let resources = contents.join("Resources");
+    fs::create_dir_all(&resources)?;
+    for (name, bytes) in [
+        (
+            "SpaceLibre.icns",
+            include_bytes!(concat!(env!("OUT_DIR"), "/desktop.icns")).as_slice(),
+        ),
+        (
+            "Archive.icns",
+            include_bytes!(concat!(env!("OUT_DIR"), "/document.icns")).as_slice(),
+        ),
+    ] {
+        let icon = resources.join(name);
+        if !icon.try_exists()? {
+            let mut tmp = tempfile::NamedTempFile::new_in(&resources)?;
+            tmp.write_all(bytes)?;
+            tmp.persist_noclobber(icon).map_err(|e| e.error)?;
+        }
     }
     link(app, &home.join("Applications/SpaceLibre ZIP.app"))?;
     if let Some(dir) = dirs::desktop_dir().filter(|d| d.is_dir()) {

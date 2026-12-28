@@ -1,5 +1,11 @@
 # 版本记录
 
+## 0.1.66
+
+- 关联文件换用首页的蓝色拉链文件夹图标。应用和桌面快捷方式保留原来的标志。更新沿用现有的默认应用选择。
+- Windows 支持 16 至 256 像素的文件图标，macOS 使用独立的文档图标。Linux 通过 MIME 数据库声明图标，显示效果取决于桌面主题。系统缩略图可能优先于图标显示。
+- Associated files now use the blue zippered folder from the home screen. The application and desktop shortcuts retain their original logo. Default application choices are preserved. System thumbnails and desktop themes may take precedence.
+
 ## 0.1.65
 
 - 安装时创建桌面快捷方式，旧版升级后补齐，已删除的桌面快捷方式不会在每次启动时重建。

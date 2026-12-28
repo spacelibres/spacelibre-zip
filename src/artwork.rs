@@ -27,6 +27,31 @@ pub fn resolve(svg: &str, colors: &serde_json::Value) -> String {
     .replace("@planet", &color("planetOnLight"))
 }
 
+/// Reuse just the folder in the home illustration, without its background,
+/// orbit or floating decorations. Keep the original rotation and proportions.
+pub fn document_svg(colors: &serde_json::Value) -> String {
+    let defs = ART
+        .split_once("<defs>")
+        .unwrap()
+        .1
+        .split_once("</defs>")
+        .unwrap()
+        .0;
+    let folder = ART
+        .split_once("<!-- folder:start -->")
+        .unwrap()
+        .1
+        .split_once("<!-- folder:end -->")
+        .unwrap()
+        .0;
+    resolve(
+        &format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="270" height="270" viewBox="115 25 270 270"><defs>{defs}</defs>{folder}</svg>"#
+        ),
+        colors,
+    )
+}
+
 pub fn raster(svg: &str, width: u32) -> tiny_skia::Pixmap {
     let tree = usvg::Tree::from_str(svg, &Default::default()).unwrap();
     let scale = width as f32 / tree.size().width();

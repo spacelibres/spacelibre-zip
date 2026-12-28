@@ -12,7 +12,7 @@
 <array><dict>
 <key>CFBundleTypeName</key><string>SpaceLibre ZIP</string>
 <key>CFBundleTypeRole</key><string>Viewer</string>
-<key>CFBundleTypeIconFile</key><string>SpaceLibre.icns</string>
+<key>CFBundleTypeIconFile</key><string>Archive.icns</string>
 <key>LSHandlerRank</key><string>Default</string>
 <key>CFBundleTypeExtensions</key><array><!-- extensions --></array>
 </dict></array>

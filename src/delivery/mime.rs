@@ -3,6 +3,7 @@ use std::collections::BTreeSet;
 
 fn types() -> (BTreeSet<String>, String) {
     let mut known = BTreeSet::new();
+    let mut icons = BTreeSet::<String>::new();
     let mut xml = String::from(
         "<?xml version=\"1.0\"?>\n<mime-info xmlns=\"http://www.freedesktop.org/standards/shared-mime-info\">\n",
     );
@@ -39,9 +40,18 @@ fn types() -> (BTreeSet<String>, String) {
             }
         }
     }
+    let canonical: BTreeSet<_> = spacelibre_zip::archive::FORMATS
+        .iter()
+        .map(|f| f.suffix.to_ascii_lowercase())
+        .collect();
     for suffix in spacelibre_zip::archive::extensions() {
         let ext = suffix.to_ascii_lowercase();
         if let Some(names) = patterns.get(&ext) {
+            // Linux icons are shared per MIME type, not per selected handler.
+            // Don't override unrelated document/editor icons (e.g. DOCX aliases).
+            if canonical.contains(&ext) && names.len() == 1 {
+                icons.insert(names[0].clone());
+            }
             known.extend(names.iter().cloned());
         } else {
             let mime = match ext.as_str() {
@@ -52,9 +62,14 @@ fn types() -> (BTreeSet<String>, String) {
                 "glb" => "model/gltf-binary".to_owned(),
                 _ => format!("application/x-spacelibre-zip-{ext}"),
             };
-            xml.push_str(&format!("<mime-type type=\"{mime}\"><comment>SpaceLibre ZIP · {ext}</comment><icon name=\"spacelibre-zip\"/><glob weight=\"30\" pattern=\"*.{ext}\"/></mime-type>\n"));
+            xml.push_str(&format!("<mime-type type=\"{mime}\"><comment>SpaceLibre ZIP · {ext}</comment><icon name=\"spacelibre-zip-archive\"/><glob weight=\"30\" pattern=\"*.{ext}\"/></mime-type>\n"));
             known.insert(mime);
         }
+    }
+    for mime in icons {
+        xml.push_str(&format!(
+            "<mime-type type=\"{mime}\"><icon name=\"spacelibre-zip-archive\"/></mime-type>\n"
+        ));
     }
     known.insert("application/x-cd-image".into());
     xml.push_str("</mime-info>\n");
@@ -69,6 +84,12 @@ pub(super) fn install(data: &Path) -> io::Result<String> {
     fs::write(
         icon,
         include_bytes!(concat!(env!("OUT_DIR"), "/desktop.svg")),
+    )?;
+    let files = data.join("icons/hicolor/scalable/mimetypes");
+    fs::create_dir_all(&files)?;
+    fs::write(
+        files.join("spacelibre-zip-archive.svg"),
+        include_bytes!(concat!(env!("OUT_DIR"), "/document.svg")),
     )?;
     fs::create_dir_all(mime.join("packages"))?;
     fs::write(mime.join("packages/spacelibre-zip.xml"), xml)?;
@@ -98,5 +119,11 @@ fn mime_registration_is_specific() {
     assert!(!names.contains("application/octet-stream"));
     assert!(!names.contains("application/x-executable"));
     assert!(names.len() >= 100);
-    roxmltree::Document::parse(&xml).unwrap();
+    let doc = roxmltree::Document::parse(&xml).unwrap();
+    let mut icons = doc
+        .descendants()
+        .filter(|node| node.has_tag_name("icon"))
+        .peekable();
+    assert!(icons.peek().is_some());
+    assert!(icons.all(|node| node.attribute("name") == Some("spacelibre-zip-archive")));
 }

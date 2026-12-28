@@ -29,6 +29,7 @@
     <circle cx="418" cy="100" r="4" fill="@primary"/>
     <circle cx="462" cy="209" r="6" fill="@accent" stroke="@ink" stroke-opacity=".22"/>
   </g>
+  <!-- folder:start -->
   <g transform="translate(134 82) rotate(-8 116 94)">
     <path d="M0 16Q0 1 16 1H77Q84 1 90 8L105 24H213Q227 24 227 38V155Q227 173 210 173H17Q0 173 0 156Z" fill="url(#spine)"/>
     <g transform="translate(41 -9) rotate(16 85 75)">
@@ -53,6 +54,7 @@
       <path d="M5 67H19L27 103Q28 109 22 109H2Q-4 109 -3 103ZM5 91V101H19V91Z" fill-rule="evenodd" fill="@accent"/>
     </g>
   </g>
+  <!-- folder:end -->
   <path d="M401 206q2 12 14 14-12 2-14 14-2-12-14-14 12-2 14-14M122 49q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9" fill="@primary"/>
   <circle cx="95" cy="263" r="4" fill="@secondary"/>
 </svg>

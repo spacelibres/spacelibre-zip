@@ -18,7 +18,7 @@
 
 程序从读取器清单生成关联。112 项格式和组合，加上别名、常用分卷入口，合并大小写和复合后缀后，Windows 和 macOS 声明 176 个扩展名。例如 .tar.gz 和 .cpio.gz 共用 .gz，双击时根据完整文件名再区分。DOCX、XLSX、APK 等作为容器打开，只能查看和提取内部文件。需要继续编辑文档或使用原安装程序时，请保留相应应用为默认打开方式。
 
-- Windows 安装后打开系统的「默认应用」。已安装用户可在主窗口底部点击「支持的格式 → 默认应用」。部分 Windows 版本需要在设置里搜索 SpaceLibre ZIP，选择文件类型并确认。系统确认后，文件使用注册的打开命令和品牌图标，缩略图、图标缓存和系统策略可能影响显示。自动更新不弹出设置、不改写 UserChoice。参见 [Windows 默认应用规则](https://learn.microsoft.com/windows/apps/develop/windows-integration/default-apps-platform)。
+- Windows 安装后打开系统的「默认应用」。已安装用户可在主窗口底部点击「支持的格式 → 默认应用」。部分 Windows 版本需要在设置里搜索 SpaceLibre ZIP，选择文件类型并确认。从 0.1.66 开始，系统确认后，关联文件使用首页的蓝色拉链文件夹图标，程序和快捷方式保留原有品牌标志，缩略图、图标缓存和系统策略可能影响显示。自动更新不弹出设置、不改写 UserChoice。参见 [Windows 默认应用规则](https://learn.microsoft.com/windows/apps/develop/windows-integration/default-apps-platform)。
 - Linux 使用 XDG 桌面启动器和共享 MIME 数据库。Setup 另行询问是否将已支持的文件类型设为默认，包括文档和安装包别名。需要系统提供 xdg-mime 等桌面工具。桌面环境可能要求允许启动快捷方式，已有 MIME 图标可能由系统主题决定。
 - macOS 注册 Finder 文档类型、应用和文档图标。需要更改已有默认程序时，在 Finder 中选择文件，按 ⌘I，展开「打开方式」，选择 SpaceLibre ZIP，点「全部更改」。受系统权限和文件预览设置影响，桌面别名或图标可能不会立即出现。
 
@@ -54,7 +54,7 @@ Windows 安装版可以在资源管理器中右键点击 ISO，选择「SpaceLib
 - Windows 使用 `%LOCALAPPDATA%\SpaceLibreZIP\desktop`。入口为当前用户开始菜单中的 SpaceLibre ZIP 快捷方式，以及当前用户 `Software\Classes` 下 `*\shell\SpaceLibreZIP.Compress`、`Directory\shell\SpaceLibreZIP.Compress` 和 `SystemFileAssociations\.iso\shell\SpaceLibreZIP.ISO` 三项。
 - Linux 使用用户数据目录下的 `SpaceLibreZIP/desktop`。入口为同一数据目录下的 `applications/spacelibre-zip.desktop`、`kio/servicemenus/spacelibre-zip.desktop` 和 `nautilus/scripts/SpaceLibre ZIP`。
 - macOS 使用 `~/Library/Application Support/SpaceLibreZIP/desktop`。入口为 `~/Applications/SpaceLibre ZIP.app` 符号链接和 `~/Library/Services/SpaceLibre ZIP.workflow`。
-- 如需移除，先在系统中改回所需默认程序，再删除桌面入口。Windows 还需移除当前用户 Software 下 RegisteredApplications 的 SpaceLibre ZIP 值、`SpaceLibreZIP\Capabilities`、Classes 下本应用的 `SpaceLibreZIP.*` 文件类型、`Applications\spacelibre-zip.exe` 以及对应扩展名 OpenWithProgids 内本程序的值。保留其他应用的值和扩展名键。Linux 可移除用户数据目录下 mime/packages/spacelibre-zip.xml 和 icons/hicolor/scalable/apps/spacelibre-zip.svg，再刷新 MIME 和桌面数据库。
+- 如需移除，先在系统中改回所需默认程序，再删除桌面入口。Windows 还需移除当前用户 Software 下 RegisteredApplications 的 SpaceLibre ZIP 值、`SpaceLibreZIP\Capabilities`、Classes 下本应用的 `SpaceLibreZIP.*` 文件类型、`Applications\spacelibre-zip.exe` 以及对应扩展名 OpenWithProgids 内本程序的值。保留其他应用的值和扩展名键。Linux 可移除用户数据目录下 mime/packages/spacelibre-zip.xml、icons/hicolor/scalable/apps/spacelibre-zip.svg 和 icons/hicolor/scalable/mimetypes/spacelibre-zip-archive.svg，再刷新 MIME 和桌面数据库。
 - 应用设置和最近记录保存在独立的用户配置目录。删除安装目录不会移除压缩包或这些设置。
 
 ## Verification

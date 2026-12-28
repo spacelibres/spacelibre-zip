@@ -364,6 +364,35 @@ mod tests {
         0.2126 * f(c.r()) + 0.7152 * f(c.g()) + 0.0722 * f(c.b())
     }
     #[test]
+    fn archive_file_artwork() {
+        let svg = include_str!(concat!(env!("OUT_DIR"), "/document.svg"));
+        let palettes: Vec<serde_json::Value> =
+            serde_json::from_str(include_str!("../assets/palette-tokens.json")).unwrap();
+        assert_eq!(document_svg(&palettes[0]["colors"]), svg);
+        assert!(!svg.contains('@'));
+        assert!(svg.contains("skewX(-3.6)"));
+        assert!(!svg.contains("<ellipse"));
+        for width in [16, 24, 32, 48, 64, 128, 256, 512] {
+            let image = raster(svg, width);
+            assert_eq!(image.height(), width);
+            assert!(
+                image.pixels().iter().filter(|p| p.alpha() > 128).count()
+                    > (width * width / 2) as usize
+            );
+            for i in 0..width {
+                for (x, y) in [(0, i), (width - 1, i), (i, 0), (i, width - 1)] {
+                    if width >= 128 {
+                        assert_eq!(
+                            image.pixel(x, y).unwrap().alpha(),
+                            0,
+                            "clipped at {width} px"
+                        );
+                    }
+                }
+            }
+        }
+    }
+    #[test]
     fn masters_and_contrast() {
         assert_eq!(themes().len(), 6);
         let palettes: Vec<serde_json::Value> =

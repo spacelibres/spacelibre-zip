@@ -4379,7 +4379,7 @@ dependencies = [
 
 [[package]]
 name = "spacelibre-zip"
-version = "0.1.65"
+version = "0.1.66"
 dependencies = [
  "amiga-lzx",
  "ar",
@@ -4442,7 +4442,6 @@ dependencies = [
  "tar",
  "tempfile",
  "time",
- "tiny-skia",
  "tokio",
  "unarc-rs",
  "ureq",

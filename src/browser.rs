@@ -18,6 +18,8 @@ pub struct View {
     pub catalog: Arc<Catalog>,
     pub selection: HashSet<String>,
     pub protected: bool,
+    image: Option<crate::archive::optical::Image>,
+    pub unavailable: Option<crate::archive::Error>,
     folder: String,
     query: String,
     rows: Vec<Entry>,
@@ -27,6 +29,20 @@ pub struct View {
 impl View {
     pub fn new(path: PathBuf, cat: Catalog) -> Self {
         let mut v = Self {
+            image: if cat.volumes <= 1
+                && crate::archive::format(&path).is_none_or(|f| {
+                    matches!(
+                        f.kind,
+                        crate::archive::Kind::Iso
+                            | crate::archive::Kind::Udf
+                            | crate::archive::Kind::Fat
+                    )
+                }) {
+                crate::archive::optical::identify(&path)
+            } else {
+                None
+            },
+            unavailable: None,
             path,
             catalog: Arc::new(cat),
             selection: HashSet::new(),
@@ -114,27 +130,78 @@ impl App {
             bold(22.),
             c.ink,
         );
-        let test = action(
-            ui,
-            c,
-            area(r.right() - 318., y, 148., 40.),
-            Icon::Test,
-            t(Check),
-            false,
-        );
-        let extract = action(
-            ui,
-            c,
-            area(r.right() - 160., y, 160., 40.),
-            Icon::Extract,
-            t(if v.selection.is_empty() {
-                Extract
-            } else {
-                ExtractSome
-            }),
-            true,
-        );
-        let y = y + 58.;
+        let test = v.unavailable.is_none()
+            && action(
+                ui,
+                c,
+                area(r.right() - 318., y, 148., 40.),
+                Icon::Test,
+                t(Check),
+                false,
+            );
+        let extract = v.unavailable.is_none()
+            && action(
+                ui,
+                c,
+                area(r.right() - 160., y, 160., 40.),
+                Icon::Extract,
+                t(if v.selection.is_empty() {
+                    Extract
+                } else {
+                    ExtractSome
+                }),
+                true,
+            );
+        let mut y = y + 58.;
+        if let Some(image) = v.image {
+            use crate::{
+                archive::optical::Image,
+                usb::{Picker, Text},
+            };
+            let m = Text::new(lang);
+            let can_write = image == Image::Hybrid;
+            let banner = area(x, y, w, 54.);
+            p.rect_filled(banner, 9, c.tint());
+            let info = if can_write { m.hybrid } else { m.data };
+            let message = area(x + 14., y, w - if can_write { 206. } else { 28. }, 54.);
+            label(ui, message, info, FontId::proportional(15.), c.ink);
+            ui.interact(message, ui.scope_id().with("usb-info"), Sense::hover())
+                .on_hover_text(info);
+            if can_write
+                && action(
+                    ui,
+                    c,
+                    area(r.right() - 184., y + 7., 174., 40.),
+                    Icon::Usb,
+                    m.write,
+                    false,
+                )
+            {
+                let path = v.path.clone();
+                #[cfg(windows)]
+                match crate::usb::elevate(&path) {
+                    Result::Ok(true) => return,
+                    Err(e) => {
+                        self.error = Some(e.into());
+                        return;
+                    }
+                    Result::Ok(false) => {}
+                }
+                self.usb = Some(Picker::new(path));
+                return;
+            }
+            y += 66.;
+        }
+        if let Some(error) = &v.unavailable {
+            label(
+                ui,
+                area(x, y, w, 40.),
+                format!("{} · {}", t(Open), lang.error(error)),
+                FontId::proportional(15.),
+                c.danger,
+            );
+            return;
+        }
         let back = area(x, y, 42., 36.);
         p.rect_filled(back, 7, c.card);
         icon(

@@ -7,6 +7,7 @@ mod delivery;
 mod dialogs;
 mod i18n;
 mod ui;
+mod usb;
 mod vi;
 
 use eframe::egui::{self, Context, ViewportBuilder};
@@ -117,6 +118,7 @@ enum Action {
 }
 enum Outcome {
     Opened(PathBuf, Catalog, bool, bool),
+    ImageOnly(PathBuf, Error),
     Unpacked(Option<PathBuf>),
 }
 struct Job {
@@ -125,6 +127,8 @@ struct Job {
     retry: Option<PathBuf>,
 }
 struct App {
+    usb: Option<usb::Picker>,
+    picker_only: bool,
     updater: Option<delivery::Updater>,
     settings: Settings,
     show_formats: bool,
@@ -164,6 +168,8 @@ impl App {
         let c = colors[settings.theme];
         c.style(ctx);
         let mut app = Self {
+            usb: None,
+            picker_only: false,
             updater: delivery::Updater::new(),
             show_formats: false,
             format_query: String::new(),
@@ -180,6 +186,16 @@ impl App {
             output: None,
         };
         let mut args = std::env::args_os().skip(1).peekable();
+        #[cfg(windows)]
+        if args.peek().is_some_and(|x| x == "--usb-picker") {
+            args.next();
+            app.picker_only = true;
+            app.updater = None;
+            if let (Some(path), None) = (args.next(), args.next()) {
+                app.usb = Some(usb::Picker::new(path.into()));
+            }
+            return app;
+        }
         let explicit = args.peek().is_some_and(|x| x == "--quick-zip");
         if explicit {
             args.next();
@@ -236,7 +252,7 @@ impl App {
         if self.draft.is_none()
             && (paths.len() == 1 || archive::same_set(&paths))
             && paths[0].is_file()
-            && archive::supported(&paths[0])
+            && (archive::supported(&paths[0]) || archive::optical::identify(&paths[0]).is_some())
         {
             self.start(Action::Open(paths[0].clone()));
         } else {
@@ -410,7 +426,18 @@ impl App {
                         .map(Outcome::Unpacked);
                     }
                 };
-                let cat = archive::inspect(&path, &password, &p)?;
+                let cat = match archive::inspect(&path, &password, &p) {
+                    Ok(c) => c,
+                    Err(e)
+                        if !created
+                            && !matches!(e, Error::Cancelled)
+                            && archive::optical::identify(&path)
+                                == Some(archive::optical::Image::Hybrid) =>
+                    {
+                        return Ok(Outcome::ImageOnly(path, e));
+                    }
+                    Err(e) => return Err(e),
+                };
                 Ok(Outcome::Opened(
                     path,
                     cat,
@@ -460,6 +487,11 @@ impl App {
                 });
                 self.output = path;
             }
+            Ok(Outcome::ImageOnly(path, e)) => {
+                let mut view = browser::View::new(path, Catalog::default());
+                view.unavailable = Some(e);
+                self.view = Some(view);
+            }
             Err(Error::Cancelled) => self.notice = Some(Key::Cancelled),
             Err(Error::Password) if retry.is_some() => self.ask = retry.map(Action::Open),
             Err(e) => self.error = Some(e),
@@ -469,6 +501,22 @@ impl App {
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        if self.usb.is_some() || self.picker_only {
+            let c = self.c();
+            ui.disable();
+            self.screen(ui);
+            if self
+                .usb
+                .as_mut()
+                .is_none_or(|picker| picker.show(&ctx, c, self.settings.lang))
+            {
+                self.usb = None;
+                if self.picker_only {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close)
+                }
+            }
+            return;
+        }
         self.poll(&ctx);
         if !self.settings.disable_updates
             && let Some(service) = &mut self.updater

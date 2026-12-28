@@ -33,6 +33,7 @@ pub enum Icon {
     Clock,
     Back,
     Extract,
+    Usb,
     Test,
     File,
     Lock,
@@ -52,6 +53,13 @@ pub fn icon(ui: &Ui, center: Pos2, i: Icon, color: Color32) {
         Icon::Folder => {
             line(&[(-9, 6), (-9, -7), (-3, -7), (0, -4), (8, -4), (8, -1)]);
             line(&[(-9, 6), (-6, -1), (10, -1), (7, 6), (-9, 6)])
+        }
+        Icon::Usb => {
+            line(&[(-7, -2), (-7, 8), (7, 8), (7, -2), (-7, -2)]);
+            line(&[(-5, -2), (-5, -9), (5, -9), (5, -2)]);
+            line(&[(-2, -6), (-2, -5)]);
+            line(&[(2, -6), (2, -5)]);
+            line(&[(-2, 4), (2, 4)]);
         }
         Icon::Plus => {
             line(&[(-7, 0), (7, 0)]);
@@ -182,6 +190,10 @@ impl App {
             bold(23.),
             c.ink,
         );
+        // The separate Windows elevation window only needs the brand header.
+        if self.picker_only {
+            return;
+        }
         let mut h = ui.new_child(
             UiBuilder::new()
                 .max_rect(area(right - 385., r.top() + 20., 385., 44.))

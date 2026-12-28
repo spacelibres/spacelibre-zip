@@ -1,6 +1,6 @@
 [package]
 name = "spacelibre-zip"
-version = "0.1.61"
+version = "0.1.62"
 default-run = "spacelibre-zip"
 edition = "2024"
 license = "MIT"
@@ -129,13 +129,17 @@ opt-level = 3
 preview = ["eframe/__screenshot"]
 
 [target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+libc = "0.2"
 rustix = { version = "1.1.7", features = ["fs"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation-sys = "0.8"
 
 [target.'cfg(windows)'.dependencies]
 memmap2 = "0.9.12"
 windows-registry = "0.101"
 windows = { version = "0.62", features = ["Win32_UI_Shell","Win32_System_Com","Win32_Storage_FileSystem","Win32_UI_WindowsAndMessaging"] }
-windows-sys = { version = "0.61.2", features = ["Win32_Storage_FileSystem"] }
+windows-sys = { version = "0.61.2", features = ["Win32_Storage_FileSystem","Win32_System_IO","Win32_System_Ioctl","Win32_UI_Shell","Win32_UI_WindowsAndMessaging"] }
 
 [build-dependencies]
 epaint_default_fonts = "0.37"

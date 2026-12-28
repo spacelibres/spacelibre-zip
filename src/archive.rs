@@ -26,6 +26,7 @@ mod lynx;
 mod lzhuf;
 mod lzx;
 mod macbinary;
+pub mod optical;
 mod pack;
 mod pack_ice;
 mod pna;

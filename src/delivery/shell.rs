@@ -24,6 +24,20 @@ mod win {
                 .and_then(|k| k.set_string("", format!("\"{path}\" --quick-zip \"%1\"")))
                 .map_err(io::Error::other)?;
         }
+        // An ISO-specific verb opens the archive browser. It neither replaces
+        // the default association nor passes an elevation or write argument.
+        let iso = root
+            .create(r"SystemFileAssociations\.iso\shell\SpaceLibreZIP.ISO")
+            .map_err(io::Error::other)?;
+        iso.set_string("", "SpaceLibre ZIP · ISO / USB…")
+            .map_err(io::Error::other)?;
+        iso.set_string("Icon", format!("\"{path}\",0"))
+            .map_err(io::Error::other)?;
+        iso.set_string("MultiSelectModel", "Single")
+            .map_err(io::Error::other)?;
+        iso.create("command")
+            .and_then(|k| k.set_string("", format!("\"{path}\" \"%1\"")))
+            .map_err(io::Error::other)?;
         Ok(())
     }
     fn shortcut(exe: &Path, link: &Path) -> windows::core::Result<()> {
@@ -83,6 +97,12 @@ mod win {
                 .unwrap();
             assert_eq!(value, format!("\"{}\" --quick-zip \"%1\"", exe.display()));
         }
+        let command = test
+            .open(r"SystemFileAssociations\.iso\shell\SpaceLibreZIP.ISO\command")
+            .unwrap()
+            .get_string("")
+            .unwrap();
+        assert_eq!(command, format!("\"{}\" \"%1\"", exe.display()));
         drop(test);
         CURRENT_USER.remove_tree(&key).unwrap();
     }
@@ -127,7 +147,7 @@ pub(super) fn register(exe: &Path, lang: Lang) -> io::Result<()> {
     fs::write(
         app,
         format!(
-            "[Desktop Entry]\nType=Application\nName=SpaceLibre ZIP\nCategories=Utility;Archiving;\nExec=\"{quoted}\" %F\nIcon=package-x-generic\nTerminal=false\n"
+            "[Desktop Entry]\nType=Application\nName=SpaceLibre ZIP\nCategories=Utility;Archiving;\nMimeType=application/x-cd-image;\nExec=\"{quoted}\" %F\nIcon=package-x-generic\nTerminal=false\n"
         ),
     )?;
     fs::write(

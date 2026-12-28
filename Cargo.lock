@@ -4306,7 +4306,7 @@ dependencies = [
 
 [[package]]
 name = "spacelibre-zip"
-version = "0.1.61"
+version = "0.1.62"
 dependencies = [
  "amiga-lzx",
  "ar",
@@ -4317,6 +4317,7 @@ dependencies = [
  "bzip3-rs",
  "cab",
  "compcol",
+ "core-foundation-sys",
  "cpio",
  "crc16",
  "crc32fast",
@@ -4333,6 +4334,7 @@ dependencies = [
  "format198x-amstrad-cpc-dsk",
  "fs-squashfs",
  "getrandom 0.4.4",
+ "libc",
  "libmkiso",
  "lzf-rust",
  "lzfse_rust",

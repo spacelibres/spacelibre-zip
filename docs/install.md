@@ -12,6 +12,19 @@
 
 直接压缩使用 ZIP 常规级别，在所选项目旁生成文件，冲突时从 (2) 开始编号。文件夹名保留扩展名。支持多选的文件管理器要求输入位于同一目录。也可用程序参数 `--quick-zip` 后跟文件或文件夹路径。已有 ZIP 也可以作为输入，不会替换原件。
 
+## ISO 与 USB 设备
+
+Windows 安装版可以在资源管理器中右键点击 ISO，选择「SpaceLibre ZIP · ISO / USB…」。Windows 11 中可能需要先点「显示更多选项」。这个入口只打开镜像，系统原有的双击挂载方式保持不变。Linux 安装版也会向桌面环境声明可打开光盘镜像。
+
+单文件 ISO 可直接打开。程序检查 ISO 9660 描述符以及混合镜像的分区和引导记录。只有受支持的 MBR 与 El Torito 组合，或带有可识别 UEFI 启动文件的 EFI 分区等布局，才会提供「写入 U 盘」。只检查有限范围，部分有效布局可能无法识别。UDF 光盘可按原有格式支持范围解包。光盘启动目录本身不足以证明可以从 USB 启动。若镜像中的链接或名称无法安全提取，程序可能只提供整盘写入，并显示无法打开目录的原因。
+
+仅列出容量足够、逻辑扇区为 512 字节的可移动 USB 设备。不会自动选盘。镜像请保存在另一块磁盘上。
+
+- Windows 通过系统授权打开独立的写盘选择窗口。当前只接受带 D 至 Z 盘符、可读取设备标识和序列号的单数据分区 MBR U 盘，不使用磁盘 0。写入前必须能锁定卷，若失败请先关闭使用该盘的窗口和应用。
+- Linux 需要设备报告 USB、可移动、可写和磁盘序列号，支持直接 I/O 和独占打开。macOS 通过磁盘仲裁服务识别外接可移动 USB，目前只接受单分区 MBR 设备。两个系统都要先卸载该设备的所有分区，保留设备连接，并具备原始设备读写权限。程序不会自动提权、强制卸载或修改系统权限。
+
+**写盘会覆盖目标设备的分区信息和原有数据，取消或断电不能回滚。** 确认备份并输入所选设备标识后才开始。前半段为写入，后半段重新读取镜像覆盖的字节范围并核对 SHA-256。校验不涉及镜像长度以外的剩余空间，不能替代安全擦除或真实启动测试。写盘不通过 MCP 开放。
+
 ## 更新行为
 
 从 0.1.61 起，安装版默认订阅官网 HTTPS 事件流。GitHub 通过 Webhook 通知官网，同步和验证完成后官网推送版本号。首次连接和断线重连都会收到当前版本，在线期间不定时查询版本。保活消息只维护连接。若首次连接失败，本次启动会尝试一次签名清单检查。断线时自动退避重连。若下载失败，可点击升级重试。
@@ -28,7 +41,7 @@
 
 关闭程序后，只移除本应用的入口和需要清理的版本目录。旧版本目录保留以便回退。若外部 MCP 仍使用某个版本，请先保留该目录。
 
-- Windows 使用 `%LOCALAPPDATA%\SpaceLibreZIP\desktop`。入口为当前用户开始菜单中的 SpaceLibre ZIP 快捷方式，以及当前用户 `Software\Classes` 下 `*\shell\SpaceLibreZIP.Compress` 和 `Directory\shell\SpaceLibreZIP.Compress` 两项。
+- Windows 使用 `%LOCALAPPDATA%\SpaceLibreZIP\desktop`。入口为当前用户开始菜单中的 SpaceLibre ZIP 快捷方式，以及当前用户 `Software\Classes` 下 `*\shell\SpaceLibreZIP.Compress`、`Directory\shell\SpaceLibreZIP.Compress` 和 `SystemFileAssociations\.iso\shell\SpaceLibreZIP.ISO` 三项。
 - Linux 使用用户数据目录下的 `SpaceLibreZIP/desktop`。入口为同一数据目录下的 `applications/spacelibre-zip.desktop`、`kio/servicemenus/spacelibre-zip.desktop` 和 `nautilus/scripts/SpaceLibre ZIP`。
 - macOS 使用 `~/Library/Application Support/SpaceLibreZIP/desktop`。入口为 `~/Applications/SpaceLibre ZIP.app` 符号链接和 `~/Library/Services/SpaceLibre ZIP.workflow`。
 - 应用设置和最近记录保存在独立的用户配置目录。删除安装目录不会移除压缩包或这些设置。

@@ -411,7 +411,22 @@ pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<For
             return format(Path::new("entry.appledouble")).ok_or(super::Error::Unsupported);
         }
     }
-    if let Some(fmt) = format(path) {
+    let known = format(path);
+    if known.is_none_or(|f| matches!(f.kind, Kind::Iso | Kind::Fat))
+        && let Some(image) = super::optical::probe(file)
+    {
+        let kind = if image == super::optical::Image::Udf {
+            Kind::Udf
+        } else {
+            Kind::Iso
+        };
+        return FORMATS
+            .iter()
+            .find(|f| f.kind == kind)
+            .copied()
+            .ok_or(super::Error::Unsupported);
+    }
+    if let Some(fmt) = known {
         if fmt.kind == Kind::Ice {
             let mut id = [0; 4];
             file.read_exact(&mut id)?;

@@ -12,4 +12,6 @@ Configure the GitHub repository release webhook with JSON, certificate verificat
 
 ## Checks
 
+The homepage uses local interactive examples, with no archive upload. Keep public/formats.tsv identical to docs/formats.tsv. The adjacent Windows 0.1.60 to 0.1.61 example compares the actual 18,417,404-byte portable ZIP with its 1,487,804-byte signed patch in decimal MB. Update guide.js alongside languages.js for every locale. The page subscribes to /events/releases only while visible and reloads the index on a version change. Deploy the static assets before replacing index.html. Site-only releases leave the signed desktop channel unchanged.
+
 Run cargo test --manifest-path tools/site/Cargo.toml --release --locked on Linux. Check webhook deliveries for HTTP 202 and reject unsigned requests with HTTP 403. Compare /releases/latest/index.json with the official release. Verify each direct HTTPS download and the detached signature. In the browser check the installer and portable tabs, small screens and right-to-left layouts with GitHub blocked. Run the desktop language test to compare the website codes with the desktop list. Versions 0.1.55 and 0.1.56 have four desktop languages. Starting with 0.1.57, setup and desktop use the same 32 languages as the website.

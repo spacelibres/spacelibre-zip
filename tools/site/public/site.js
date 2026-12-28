@@ -18,15 +18,22 @@ function selectLanguage(preferences){
   document.documentElement.dir=["ar","fa","he","ur"].includes(locale)?"rtl":"ltr";
   const strings=languages[locale].split("|");
   document.querySelectorAll("[data-t]").forEach(el=>el.textContent=strings[el.dataset.t]);
-  document.title="SpaceLibre ZIP · "+strings[6];
+  const guide=guides[locale].split("|");
+  document.querySelectorAll("[data-g]").forEach(el=>el.textContent=guide[el.dataset.g]);
+  const labels={
+    "zh-CN":["可解压的格式","可创建的格式"],
+    "zh-TW":["可解壓縮的格式","可建立的格式"],
+    en:["Formats to extract","Formats to create"]
+  }[locale];
+  labels?.forEach((label,i)=>$(".facts [data-g='"+(i+2)+"']").textContent=label);
+  $("#search").setAttribute("aria-label",guide[14]);
+  document.title="SpaceLibre ZIP · "+strings[1]+" "+strings[2];
+  document.querySelector('meta[name="description"]').content=strings[3]+" "+guide[7];
   render();
 }
 function render(){
   const t=languages[locale].split("|");
-  const desktop=release && /^0\.1\.(55|56)$/.test(release.version)
-    ? ["zh-CN","zh-TW","en","ja"] : Object.keys(languages);
-  document.querySelector('[data-t="14"]').textContent=t[14]+" · "+desktop.length+" · "+
-    desktop.map(id=>languages[id].split("|")[0]).join(" / ");
+  $("#langCount").textContent=Object.keys(languages).length;
   const ua=navigator.userAgent;
   const os=/Android|iPad|iPhone|CrOS/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?"":/Windows/.test(ua)?"Windows":/Mac/.test(ua)?"macOS":/Linux/.test(ua)?"Linux":"";
   $("#primary span").textContent=t[6];
@@ -71,14 +78,129 @@ $("#setup").onclick=()=>{portable=false;render()};
 $("#portable").onclick=()=>{portable=true;render()};
 let saved;
 try{saved=localStorage.getItem("lang")}catch{}
+for(const [id,text] of Object.entries(languages)){
+  const link=document.createElement("a");
+  link.lang=id;link.dir="auto";link.textContent=text.split("|")[0];
+  link.href="?lang="+id;
+  $("#locales").append(link);
+}
+$(".facts a[href='#languages']").onclick=()=>$("#languages").open=true;
+for(const button of document.querySelectorAll(".choices button")){
+  button.onclick=()=>{
+    for(const item of document.querySelectorAll(".choices button")){
+      const active=item===button;
+      item.setAttribute("aria-pressed",String(active));
+      item.nextElementSibling.hidden=!active;
+      document.getElementById(item.getAttribute("aria-controls")).hidden=!active;
+    }
+  };
+}
+for(const [name,size,selected] of [["Atlas.pdf",4,true],["Photos/",128,false],["Orbit.mp4",320,false],["Report.xlsx",2,true]]){
+  const row=document.createElement("label");
+  row.innerHTML='<input type="checkbox"><svg aria-hidden="true"><use href="#'+(name.endsWith("/")?"folder":"file")+'"/></svg><bdi></bdi><small></small>';
+  row.querySelector("input").checked=selected;
+  row.querySelector("input").value=size;
+  row.querySelector("bdi").textContent=name;
+  row.querySelector("small").textContent=size+" MiB";
+  $("#samples").append(row);
+}
+function updateSelection(){
+  const selected=[...document.querySelectorAll("#samples input:checked")];
+  $("#size").textContent=selected.length+" / 4  ·  "+selected.reduce((total,input)=>total+Number(input.value),0)+" MiB";
+}
+$("#samples").onchange=updateSelection;
+updateSelection();
+function splitExample(button){
+  const max=parseInt(button.textContent,10);
+  for(const item of document.querySelectorAll(".division button"))item.setAttribute("aria-pressed",String(item===button));
+  $("#segments").replaceChildren();
+  $("#volumes").replaceChildren();
+  for(let offset=0;offset<920;offset+=max){
+    const size=Math.min(max,920-offset);
+    const piece=document.createElement("i");
+    piece.style.flexGrow=size;
+    $("#segments").append(piece);
+    const row=document.createElement("div");
+    row.textContent="Orbit.7z."+String(offset/max+1).padStart(3,"0");
+    const amount=document.createElement("b");
+    amount.textContent=size+" MiB";
+    row.append(amount);
+    $("#volumes").append(row);
+  }
+}
+for(const button of document.querySelectorAll(".division button"))button.onclick=()=>splitExample(button);
+splitExample($(".division button:nth-child(2)"));
+
+// Publish the same canonical profiles used in the desktop's compatibility tests.
+let profiles=[];
+function filterFormats(){
+  const query=$("#search").value.trim().toLowerCase().replace(/^\./,"");
+  let count=0;
+  for(const {row,terms} of profiles){
+    row.hidden=!terms.includes(query);
+    if(!row.hidden)count++;
+  }
+  $("#matches").textContent=count+" / "+profiles.length;
+  $("#empty").hidden=count>0;
+  $(".matrix").scrollTop=0;
+}
+async function loadFormats(){
+  const response=await fetch("/formats.tsv?v=013");
+  if(!response.ok)throw Error("formats");
+  const records=(await response.text()).trim().split(/\r?\n/).slice(1).map(line=>line.split("\t"));
+  if(!records.length||records.some(row=>row.length!==8))throw Error("formats");
+  $("#extractCount").textContent=records.filter(row=>row[5]==="yes").length;
+  $("#createCount").textContent=records.filter(row=>row[6]==="yes").length;
+  profiles=records.map(([name,suffix,,,,extract,create,split])=>{
+    const row=$("#rows").insertRow();
+    const format=row.insertCell();
+    const title=document.createElement("b"),code=document.createElement("code");
+    title.textContent=name;code.textContent="."+suffix;
+    format.append(title,code);
+    for(const value of [extract,create]){
+      const cell=row.insertCell();
+      cell.className=value;
+      cell.textContent=value==="yes"?"✓":"—";
+    }
+    row.insertCell().textContent=split==="-"?"—":split.split(",").map(mode=>mode==="ZIP64"?mode:"."+mode).join("  ");
+    return {row,terms:[name,suffix,split].join(" ").toLowerCase()};
+  });
+  $("#search").oninput=filterFormats;
+  filterFormats();
+}
 selectLanguage([new URLSearchParams(location.search).get("lang"),saved,...navigator.languages]);
-async function refresh(){
+loadFormats().catch(()=>{$(".matrix").hidden=true;$(".search").hidden=true;});
+let loading;
+function refresh(){
+  if(!loading)loading=readIndex().finally(()=>{loading=null});
+  return loading;
+}
+async function readIndex(){
   try{
     const r=await fetch("/releases/latest/index.json",{cache:"no-store"});
     if(!r.ok)return;
     const item=await r.json();
     if(!/^\d+\.\d+\.\d+$/.test(item.version)||!Array.isArray(item.files)||item.files.length!==6||!item.files.every(x=>Number.isSafeInteger(x.size)&&x.size>0&&/^[0-9a-f]{64}$/.test(x.sha256)))return;
+    if(!Number.isFinite(Date.parse(item.published)))return;
     release=item;render();
-  }catch{ /* Preserve the last complete index during an outage. */ }finally{setTimeout(refresh,release?300000:20000)}
+  }catch{ /* Preserve the last complete index during an outage. */ }
 }
-refresh().catch(()=>{});
+refresh();
+// One initial index, then updates from the same verified mirror as the desktop.
+if("EventSource" in window){
+  let events;
+  function subscribe(){
+    if(events||document.hidden)return;
+    events=new EventSource("/events/releases");
+    events.addEventListener("release",async event=>{
+      if(!/^\d+\.\d+\.\d+$/.test(event.data))return;
+      await loading;
+      if(event.data!==release?.version)refresh();
+    });
+  }
+  function disconnect(){events?.close();events=null}
+  document.addEventListener("visibilitychange",()=>document.hidden?disconnect():subscribe());
+  window.addEventListener("pagehide",disconnect);
+  window.addEventListener("pageshow",subscribe);
+  subscribe();
+}

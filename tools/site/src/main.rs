@@ -330,6 +330,37 @@ fn main() -> Result<()> {
     Ok(())
 }
 #[test]
+fn site_catalog_and_tour_follow_the_product() {
+    assert!(
+        include_str!("../public/formats.tsv")
+            .lines()
+            .eq(include_str!("../../../docs/formats.tsv").lines())
+    );
+    let guide = include_str!("../public/guide.js");
+    let map: Value = serde_json::from_str(&format!(
+        "{{{}}}",
+        guide
+            .split_once('{')
+            .unwrap()
+            .1
+            .trim_end()
+            .trim_end_matches("};")
+            .trim_end()
+            .trim_end_matches(',')
+    ))
+    .unwrap();
+    let codes: Vec<_> = include_str!("../public/languages.js")
+        .lines()
+        .filter_map(|line| line.strip_prefix('\'')?.split_once("':").map(|p| p.0))
+        .collect();
+    assert_eq!(codes.len(), map.as_object().unwrap().len());
+    for code in codes {
+        let text = map[code].as_str().unwrap();
+        assert_eq!(text.split('|').count(), 23, "{code}");
+        assert!(text.split('|').all(|s| !s.trim().is_empty()), "{code}");
+    }
+}
+#[test]
 fn signed_deltas_have_binary_limits() {
     let patch = "spacelibre-zip-Windows-X64-0.1.59-to-0.1.60.delta";
     assert!(check_size(patch, 1_695_076).is_ok());

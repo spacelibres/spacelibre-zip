@@ -1,0 +1,103 @@
+format	suffix	profile	list	test	extract	create	split
+ZIP	zip	archive	yes	yes	yes	yes	001,z01,ZIP64
+7Z	7z	archive	yes	yes	yes	yes	001
+RAR 5	rar	archive	yes	yes	yes	yes	partNN.rar
+TAR	tar	archive	yes	yes	yes	yes	001
+CPIO	cpio	archive	yes	yes	yes	yes	001
+AR	ar	archive	yes	yes	yes	yes	001
+CAB	cab	archive	yes	yes	yes	yes	001
+LZH	lzh	archive	yes	yes	yes	yes	001
+ARJ	arj	archive	yes	yes	yes	yes	001
+XAR	xar	archive	yes	yes	yes	yes	001
+PNA	pna	archive	yes	yes	yes	yes	001,partN.pna
+StuffIt	sit	archive	yes	yes	yes	yes	001
+Compact Pro	cpt	archive	yes	yes	yes	yes	001
+ZPAQ	zpaq	archive	yes	yes	yes	yes	001
+WIM	wim	image	yes	yes	yes	yes	001
+SWM	swm	image	yes	yes	yes	yes	swm
+ESD · LZMS	esd	image	yes	yes	yes	yes	001
+SquashFS	squashfs	image	yes	yes	yes	yes	001
+CramFS	cramfs	image	yes	yes	yes	yes	001
+ISO 9660	iso	image	yes	yes	yes	yes	001
+UDF	udf	image	yes	yes	yes	yes	001
+UUEncode	uue	encoding	yes	yes	yes	yes	001
+XXEncode	xxe	encoding	yes	yes	yes	yes	001
+MacBinary	macbin	encoding	yes	yes	yes	yes	001
+AppleSingle	applesingle	encoding	yes	yes	yes	yes	001
+AppleDouble	appledouble	encoding	yes	yes	yes	yes	001
+BinHex 4.0	hqx	encoding	yes	yes	yes	yes	001
+RPM	rpm	package	yes	yes	yes	yes	001
+ARC	arc	archive	yes	yes	yes	yes	001
+ZOO	zoo	archive	yes	yes	yes	yes	001
+ACE	ace	archive	yes	yes	yes	yes	001
+Amiga LZX	lzx	archive	yes	yes	yes	yes	001
+HA	ha	archive	yes	yes	yes	yes	001
+DOS JAR	j	legacy	yes	yes	yes	no	-
+UC2	uc2	archive	yes	yes	yes	yes	001
+SQ	sq	legacy	yes	yes	yes	yes	001
+SQZ	sqz	archive	yes	yes	yes	yes	001
+HYP	hyp	archive	yes	yes	yes	yes	001
+DOS ICE	ice	stream	yes	yes	yes	yes	001
+Pack-Ice	pi9	stream	yes	yes	yes	yes	001
+D64	d64	image	yes	yes	yes	yes	001
+T64	t64	image	yes	yes	yes	yes	001
+Lynx	lnx	archive	yes	yes	yes	yes	001
+ADF	adf	image	yes	yes	yes	yes	001
+HDF	hdf	image	yes	yes	yes	yes	001
+DMS	dms	image	yes	yes	yes	yes	001
+FAT12	img	image	yes	yes	yes	yes	001
+Atari MSA	msa	image	yes	yes	yes	yes	001
+ImageDisk IMD	imd	image	yes	yes	yes	yes	001
+D88	d88	image	yes	yes	yes	yes	001
+TeleDisk TD0	td0	image	yes	yes	yes	yes	001
+CopyQM CQM	cqm	image	yes	yes	yes	yes	001
+CPCEMU DSK / EDSK	edsk	image	yes	yes	yes	yes	001
+ATR	atr	image	yes	yes	yes	yes	001
+TAR + Gzip	tar.gz	combination	yes	yes	yes	yes	001
+TAR + Bzip2	tar.bz2	combination	yes	yes	yes	yes	001
+TAR + XZ	tar.xz	combination	yes	yes	yes	yes	001
+TAR + Zstandard	tar.zst	combination	yes	yes	yes	yes	001
+TAR + LZ4	tar.lz4	combination	yes	yes	yes	yes	001
+TAR + LZMA	tar.lzma	combination	yes	yes	yes	yes	001
+TAR + Lzip	tar.lz	combination	yes	yes	yes	yes	001
+TAR + Brotli	tar.br	combination	yes	yes	yes	yes	001
+TAR + Snappy	tar.sz	combination	yes	yes	yes	yes	001
+TAR + Compress	tar.Z	combination	yes	yes	yes	yes	001
+TAR + Zlib	tar.zlib	combination	yes	yes	yes	yes	001
+TAR + Deflate	tar.deflate	combination	yes	yes	yes	yes	001
+TAR + LZOP	tar.lzo	combination	yes	yes	yes	yes	001
+TAR + LZF	tar.lzf	combination	yes	yes	yes	yes	001
+TAR + LZFSE	tar.lzfse	combination	yes	yes	yes	yes	001
+TAR + Bzip3	tar.bz3	combination	yes	yes	yes	yes	001
+CPIO + Gzip	cpio.gz	combination	yes	yes	yes	yes	001
+CPIO + Bzip2	cpio.bz2	combination	yes	yes	yes	yes	001
+CPIO + XZ	cpio.xz	combination	yes	yes	yes	yes	001
+CPIO + Zstandard	cpio.zst	combination	yes	yes	yes	yes	001
+CPIO + LZ4	cpio.lz4	combination	yes	yes	yes	yes	001
+CPIO + LZMA	cpio.lzma	combination	yes	yes	yes	yes	001
+CPIO + Lzip	cpio.lz	combination	yes	yes	yes	yes	001
+CPIO + Brotli	cpio.br	combination	yes	yes	yes	yes	001
+CPIO + Snappy	cpio.sz	combination	yes	yes	yes	yes	001
+CPIO + Compress	cpio.Z	combination	yes	yes	yes	yes	001
+CPIO + Zlib	cpio.zlib	combination	yes	yes	yes	yes	001
+CPIO + Deflate	cpio.deflate	combination	yes	yes	yes	yes	001
+CPIO + LZOP	cpio.lzo	combination	yes	yes	yes	yes	001
+CPIO + LZF	cpio.lzf	combination	yes	yes	yes	yes	001
+CPIO + LZFSE	cpio.lzfse	combination	yes	yes	yes	yes	001
+CPIO + Bzip3	cpio.bz3	combination	yes	yes	yes	yes	001
+Gzip	gz	stream	yes	yes	yes	yes	001
+Bzip2	bz2	stream	yes	yes	yes	yes	001
+XZ	xz	stream	yes	yes	yes	yes	001
+Zstandard	zst	stream	yes	yes	yes	yes	001
+LZ4	lz4	stream	yes	yes	yes	yes	001
+LZMA	lzma	stream	yes	yes	yes	yes	001
+Lzip	lz	stream	yes	yes	yes	yes	001
+Brotli	br	stream	yes	yes	yes	yes	001
+Snappy	sz	stream	yes	yes	yes	yes	001
+Compress	Z	stream	yes	yes	yes	yes	001
+Zlib	zlib	stream	yes	yes	yes	yes	001
+Deflate	deflate	stream	yes	yes	yes	yes	001
+LZOP	lzo	stream	yes	yes	yes	yes	001
+LZF	lzf	stream	yes	yes	yes	yes	001
+LZFSE	lzfse	stream	yes	yes	yes	yes	001
+Bzip3	bz3	stream	yes	yes	yes	yes	001

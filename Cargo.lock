@@ -4306,7 +4306,7 @@ dependencies = [
 
 [[package]]
 name = "spacelibre-zip"
-version = "0.1.59"
+version = "0.1.60"
 dependencies = [
  "amiga-lzx",
  "ar",

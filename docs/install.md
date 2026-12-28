@@ -14,11 +14,11 @@
 
 ## 更新行为
 
-从 0.1.58 起，安装版在启动和每隔六小时检查一次签名版本信息，不后台下载升级包。没有升级提示时，点击右下角版本号可开关自动检查。发现新版本时出现带有脉动圆点的「点击升级」按钮。点击一次后开始下载，完成后等待空闲再自动重启。便携版保持免安装，不自动更新或注册右键菜单。0.1.57 及更早版本仍使用旧更新器，第一次升级到新机制需要完整便携包。
+从 0.1.60 起，安装版默认在启动时和运行中每小时检查更新。单击右下角的版本号开启并立即检查，右键关闭。发现新稳定版后自动下载，右下角显示进度状态，校验通过后等待空闲并自动重启。关闭应用时不会驻留，也不设置开机任务。沿用用户之前的关闭设置。0.1.58 和 0.1.59 升级时仍需点击一次，0.1.57 及更早的安装版需要完整便携包。便携版不自动更新。
 
-客户端读取便携 ZIP 首项 `update.map`。发布工具和客户端使用相同的 Rust 内容分块算法，把本机已安装文件的 DEFLATE 块按 SHA-256 匹配。通过 HTTPS Range 请求获取缺失的区间、ZIP 文件头和目录。下载量取决于实际变化，工具链变化或可复用内容过少时可能接近全包。不会下载 Setup，也不在不支持 Range 的情况下静默改用全量。更新时在内存重建 ZIP，并对照签名清单校验，未经验证的索引不能决定本地路径或下载地址。新版本目录中内容完全一致的文件在文件系统允许时使用硬链接，无法复用时重新写入。
+优先下载从本机版本到目标版本的独立签名 `.delta` 文件。客户端先验证包含目标摘要、长度和补丁摘要的签名头，再按 512 KiB 分段下载。断网重试和重新打开应用时复用已校验的分段。使用安装目录中白名单文件的原始内容还原差异，只有重建的 ZIP 与签名清单完全一致才会启用。关闭自动更新不会删除压缩文件或更改独立注册的 MCP。 若跳过版本或没有对应补丁，使用便携 ZIP 首项 `update.map`。发布工具和客户端使用相同的 Rust 内容分块算法，把本机已安装文件的 DEFLATE 块按 SHA-256 匹配。通过 HTTPS Range 请求获取缺失的区间、ZIP 文件头和目录。下载量取决于实际变化，工具链变化或可复用内容过少时可能接近全包。不会下载 Setup 或整包，服务器不支持 Range 或完全没有块可复用时停止并保留旧版。更新时在内存重建 ZIP，并对照签名清单校验，未经验证的索引不能决定本地路径或下载地址。新版本目录中内容完全一致的文件在文件系统允许时使用硬链接，无法复用时重新写入。
 
-优先使用官网，传输失败后尝试固定 GitHub 仓库中同一版本、同一摘要的资源。两条路径都要求内置 Ed25519 公钥验证清单签名，再核对文件 SHA-256、包内 VERSION 和必要文件。验证失败停止切换。签名不能替代 Windows 代码签名或 Apple 公证。安装目录按版本并存。压缩、解压、草稿和密码窗口等结束后再切换，启动新版并关闭旧窗口。普通归档会尝试重新打开，密码不会传给新进程。若下载或校验失败，当前程序继续运行。若系统无法创建新进程，会尝试恢复旧版入口。应用启动后的崩溃不属于该回退范围。
+优先使用官网，传输失败后尝试固定 GitHub 仓库中同一版本、同一摘要的资源。两条路径都要求内置 Ed25519 公钥验证清单签名，再核对文件 SHA-256、包内 VERSION 和必要文件。验证失败停止切换。签名不能替代 Windows 代码签名或 Apple 公证。安装目录按版本并存。压缩、解压、草稿和密码窗口和受保护的归档等关闭后再切换，启动新版并关闭旧窗口。普通归档会尝试重新打开，密码不会传给新进程。若下载或校验失败，当前程序继续运行。若系统无法创建新进程，会尝试恢复旧版入口。应用启动后的崩溃不属于该回退范围。
 
 桌面更新不会修改已注册的外部 MCP 服务、工作目录和权限。安装包附带对应版本的 MCP 和 Skill，注册方式见 [MCP 文档](mcp.md)。
 
@@ -35,4 +35,4 @@
 
 The release tool validates a separate Rust bootstrap executable built after platform signing. It pins the desktop and MCP SHA-256 values and contains a single copy of the portable ZIP. Windows and Linux use an executable with an appended payload, SHA-256, length and trailer. macOS keeps the signed universal executable intact and stores the payload in the bundle resources. The desktop reader stages a fixed file list in a fresh directory and checks the VERSION marker before activation.
 
-Run `cargo test --release --locked --bin spacelibre-zip delivery` for local checks. The ignored `download_from_website` and `download_current_release` checks download a public archive into a temporary directory. For `offline_installer`, set SETUP_PACKAGE to the matching .exe, .run or extracted macOS Resources/package.bin and SETUP_PORTABLE to the corresponding portable ZIP. Run `cargo test --release --locked --bin spacelibre-zip offline_installer -- --ignored`. These checks do not register the application on the host.
+Run `cargo test --release --locked --bin spacelibre-zip delivery` for local checks. For the ignored live checks set ZIP_BASE_DIR to the installed bin directory and ZIP_UPGRADE_FROM to that build's version. These checks only stage a signed public update in a temporary directory. For `offline_installer`, set SETUP_PACKAGE to the matching .exe, .run or extracted macOS Resources/package.bin and SETUP_PORTABLE to the corresponding portable ZIP. Run `cargo test --release --locked --bin spacelibre-zip offline_installer -- --ignored`. These checks do not register the application on the host.

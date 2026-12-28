@@ -1,10 +1,10 @@
 match key {
-    Key::Install => "Pasang SpaceLibre ZIP dengan kompresi klik kanan? Aplikasi langsung terbuka. Klik pemberitahuan kanan bawah untuk memperbarui dan memulai ulang saat menganggur.",
+    Key::Install => "Pasang SpaceLibre ZIP dengan kompresi klik kanan? Aplikasi langsung terbuka. Mengunduh perubahan secara otomatis dan memulai ulang saat menganggur.",
     Key::QuickZip => "Kompres ke ZIP · SpaceLibre",
     Key::InstallFailed => "Pemasangan gagal",
     Key::UpdateFailed => "Pembaruan gagal, versi dipertahankan",
-    Key::UpdatesOn => "Pemeriksaan aktif. Klik untuk menonaktifkan.",
-    Key::UpdatesOff => "Aktifkan pemeriksaan versi.",
+    Key::UpdatesOn => "Pembaruan otomatis aktif. Klik untuk memeriksa, klik kanan untuk menonaktifkan.",
+    Key::UpdatesOff => "Klik untuk mengaktifkan pembaruan otomatis.",
     Key::Upgrade => "Klik untuk memperbarui",
     Key::Updating => "Memperbarui",
     Key::Waiting => "Mulai ulang saat senggang",

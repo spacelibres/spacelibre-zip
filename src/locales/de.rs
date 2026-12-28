@@ -1,10 +1,10 @@
 match key {
-    Key::Install => "SpaceLibre ZIP mit Rechtsklick-Komprimierung installieren? Die App startet danach. Klicken Sie unten rechts auf den Hinweis, um zu aktualisieren und im Leerlauf neu zu starten.",
+    Key::Install => "SpaceLibre ZIP mit Rechtsklick-Komprimierung installieren? Die App startet danach. Lädt Änderungen automatisch und startet bei Inaktivität neu.",
     Key::QuickZip => "Als ZIP packen · SpaceLibre",
     Key::InstallFailed => "Installation fehlgeschlagen",
     Key::UpdateFailed => "Update fehlgeschlagen. Version bleibt.",
-    Key::UpdatesOn => "Updatesuche aktiv. Zum Abschalten klicken.",
-    Key::UpdatesOff => "Klicken, um nach Updates zu suchen.",
+    Key::UpdatesOn => "Automatische Updates aktiv. Klicken zum Prüfen, Rechtsklick zum Deaktivieren.",
+    Key::UpdatesOff => "Klicken, um automatische Updates zu aktivieren.",
     Key::Upgrade => "Jetzt aktualisieren",
     Key::Updating => "Aktualisierung",
     Key::Waiting => "Neustart im Leerlauf",

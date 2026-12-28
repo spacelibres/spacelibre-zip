@@ -1,10 +1,10 @@
 match key {
-    Key::Install => "Cài SpaceLibre ZIP và nén bằng chuột phải? Ứng dụng sẽ mở ngay. Nhấp vào thông báo dưới cùng bên phải để cập nhật và khởi động lại khi rảnh.",
+    Key::Install => "Cài SpaceLibre ZIP và nén bằng chuột phải? Ứng dụng sẽ mở ngay. Tự tải các thay đổi và khởi động lại khi rảnh.",
     Key::QuickZip => "Nén thành ZIP · SpaceLibre",
     Key::InstallFailed => "Cài đặt thất bại",
     Key::UpdateFailed => "Cập nhật lỗi, giữ phiên bản cũ",
-    Key::UpdatesOn => "Đang bật kiểm tra. Nhấp để tắt.",
-    Key::UpdatesOff => "Bật kiểm tra bản mới.",
+    Key::UpdatesOn => "Đã bật tự động cập nhật. Nhấp để kiểm tra, nhấp chuột phải để tắt.",
+    Key::UpdatesOff => "Nhấp để bật tự động cập nhật.",
     Key::Upgrade => "Nhấp để cập nhật",
     Key::Updating => "Đang cập nhật",
     Key::Waiting => "Khởi động lại khi rảnh",

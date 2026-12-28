@@ -1,10 +1,10 @@
 match key {
-    Key::Install => "Nainstalovat SpaceLibre ZIP s kompresí pravým tlačítkem? Aplikace se hned otevře. Kliknutím na oznámení vpravo dole ji aktualizujete a v nečinnosti restartujete.",
+    Key::Install => "Nainstalovat SpaceLibre ZIP s kompresí pravým tlačítkem? Aplikace se hned otevře. Automaticky stáhne změny a při nečinnosti se restartuje.",
     Key::QuickZip => "Zabalit do ZIP · SpaceLibre",
     Key::InstallFailed => "Instalace selhala",
     Key::UpdateFailed => "Aktualizace selhala, verze zachována",
-    Key::UpdatesOn => "Kontrola zapnuta. Kliknutím vypnete.",
-    Key::UpdatesOff => "Zapnout kontrolu aktualizací.",
+    Key::UpdatesOn => "Automatické aktualizace zapnuty. Kliknutím zkontrolujete, pravým vypnete.",
+    Key::UpdatesOff => "Kliknutím zapnete automatické aktualizace.",
     Key::Upgrade => "Kliknutím aktualizovat",
     Key::Updating => "Aktualizace",
     Key::Waiting => "Restart při nečinnosti",

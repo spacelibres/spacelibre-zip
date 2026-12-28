@@ -1,10 +1,10 @@
 match key {
-    Key::Install => "Instalar SpaceLibre ZIP com compactação pelo botão direito? Ele abrirá ao concluir. Clique no aviso inferior direito para atualizar e reiniciar quando ocioso.",
+    Key::Install => "Instalar SpaceLibre ZIP com compactação pelo botão direito? Ele abrirá ao concluir. Baixa as alterações automaticamente e reinicia quando ocioso.",
     Key::QuickZip => "Compactar em ZIP · SpaceLibre",
     Key::InstallFailed => "Falha na instalação",
     Key::UpdateFailed => "Falha ao atualizar. Versão mantida.",
-    Key::UpdatesOn => "Verificação ativa. Clique para desativar.",
-    Key::UpdatesOff => "Clique para ativar a verificação de versões.",
+    Key::UpdatesOn => "Atualizações automáticas ativas. Clique para verificar, botão direito para desativar.",
+    Key::UpdatesOff => "Clique para ativar as atualizações automáticas.",
     Key::Upgrade => "Clique para atualizar",
     Key::Updating => "Atualizando",
     Key::Waiting => "Reinício quando ocioso",

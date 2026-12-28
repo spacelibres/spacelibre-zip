@@ -1,10 +1,10 @@
 match key {
-    Key::Install => "Telepíti a SpaceLibre ZIP programot a jobb gombos tömörítéssel? Azonnal elindul. Kattintson a jobb alsó értesítésre a frissítéshez és az üresjárati újraindításhoz.",
+    Key::Install => "Telepíti a SpaceLibre ZIP programot a jobb gombos tömörítéssel? Azonnal elindul. Automatikusan letölti a változásokat, majd üresjáratban újraindul.",
     Key::QuickZip => "Tömörítés ZIP-be · SpaceLibre",
     Key::InstallFailed => "Sikertelen telepítés",
     Key::UpdateFailed => "Sikertelen frissítés, verzió megtartva",
-    Key::UpdatesOn => "Keresés aktív. Kattintson a kikapcsoláshoz.",
-    Key::UpdatesOff => "Frissítéskeresés bekapcsolása.",
+    Key::UpdatesOn => "Automatikus frissítés bekapcsolva. Kattintás az ellenőrzéshez, jobb kattintás a kikapcsoláshoz.",
+    Key::UpdatesOff => "Kattintson az automatikus frissítés bekapcsolásához.",
     Key::Upgrade => "Kattintson a frissítéshez",
     Key::Updating => "Frissítés",
     Key::Waiting => "Újraindítás üresjáratban",

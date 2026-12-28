@@ -70,6 +70,16 @@ pub(super) fn rebuild(
     }
     bytes.extend(&map);
     let cache = cache(dir)?;
+    // Refuse an implicit full ZIP transfer even if the server supports
+    // ranges but the installed files cannot provide a single reusable block.
+    if !map[4..]
+        .as_chunks::<RECORD>()
+        .0
+        .iter()
+        .any(|item| cache.contains_key(&item[8..]))
+    {
+        return Err(invalid());
+    }
     let mut prev = base;
     let mut gaps = 0;
     for record in map[4..].as_chunks::<RECORD>().0 {
@@ -151,6 +161,16 @@ mod tests {
         wire.extend(data);
         wire.extend([3, 0]);
         let sha = checksum(&wire);
+        let empty = tempfile::tempdir().unwrap();
+        let mut calls = 0;
+        assert!(
+            rebuild(empty.path(), "1.0.1", &sha, |r| {
+                calls += 1;
+                Ok((wire.len(), wire[r].to_vec()))
+            })
+            .is_err()
+        );
+        assert_eq!(calls, 2);
         let mut downloaded = 0;
         let pkg = rebuild(dir.path(), "1.0.1", &sha, |r| {
             downloaded += r.len();

@@ -228,28 +228,122 @@ impl Offer {
         debug_assert_eq!(result.bytes.len().max(transferred), result.bytes.len());
         Ok(result)
     }
-    pub(super) fn download(self) -> io::Result<Ready> {
-        let base = root()?;
-        let dir = base.join(format!("v{VERSION}")).join(BIN_DIR);
+    // A missing adjacent patch is normal after skipping a release. Only
+    // a confirmed 404 selects ZIP ranges. Never download a full response.
+    fn adjacent(&self, base: &Path, old: &str, dir: &Path) -> io::Result<Option<Package>> {
+        let v = &self.version;
+        let name = format!("spacelibre-zip-{PLATFORM}-{old}-to-{v}.delta");
+        let url = if self.asset.is_some() {
+            format!("https://github.com/spacelibres/spacelibre-zip/releases/download/v{v}/{name}")
+        } else {
+            format!("{MIRROR}/v{v}/{name}")
+        };
+        let client = agent();
+        let read = |r: std::ops::Range<usize>| -> io::Result<(usize, Vec<u8>)> {
+            let spec = format!("{}-{}", r.start, r.end - 1);
+            let mut response = client
+                .get(&url)
+                .header("Accept-Encoding", "identity")
+                .header("Range", format!("bytes={spec}"))
+                .call()
+                .map_err(|e| match e {
+                    ureq::Error::StatusCode(404) => io::ErrorKind::NotFound.into(),
+                    _ => io::Error::other(e),
+                })?;
+            if response.status() != 206 {
+                return Err(invalid());
+            }
+            let total = response
+                .headers()
+                .get("Content-Range")
+                .and_then(|h| h.to_str().ok())
+                .and_then(|s| s.strip_prefix(&format!("bytes {spec}/")))
+                .and_then(|s| s.parse::<usize>().ok())
+                .ok_or_else(invalid)?;
+            if total > LIMIT as usize || r.end > total {
+                return Err(invalid());
+            }
+            let data = response
+                .body_mut()
+                .with_config()
+                .limit(r.len() as u64 + 1)
+                .read_to_vec()
+                .map_err(io::Error::other)?;
+            if data.len() != r.len() {
+                return Err(invalid());
+            }
+            Ok((total, data))
+        };
+        let (total, header) = match read(0..patch::HEADER) {
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
+            r => r?,
+        };
+        let store = base.join("delta-cache");
+        let mut received = header.len();
+        let input = partial::resume(&store, &header, total, &self.sha, channel::KEY, |r| {
+            let (n, data) = read(r)?;
+            if n != total {
+                return Err(invalid());
+            }
+            received += data.len();
+            Ok(data)
+        })?;
+        let result = partial::apply(dir, v, &self.sha, &input)?;
+        #[cfg(test)]
+        eprintln!(
+            "signed patch transferred {received} bytes of {total}, rebuilt {} ZIP bytes",
+            result.bytes.len()
+        );
+        debug_assert!(received <= total);
+        Ok(Some(result))
+    }
+    fn incremental(&self, base: &Path, current: &str) -> io::Result<Package> {
+        version(current)?;
+        let dir = base.join(format!("v{current}")).join(BIN_DIR);
+        if let Some(package) = self.adjacent(base, current, &dir)? {
+            return Ok(package);
+        }
+        self.transfer(&dir)
+    }
+    pub(super) fn stage_update(self, base: &Path, current: &str) -> io::Result<Ready> {
+        let guard = fs::File::options()
+            .write(true)
+            .read(true)
+            .create(true)
+            .truncate(false)
+            .open(base.join("download.lock"))?;
+        guard.try_lock().map_err(io::Error::other)?;
+        let active = fs::read_to_string(base.join("current"))?;
+        if active != current || version(&self.version)? <= version(&active)? {
+            return Err(invalid());
+        }
         let package = if self.asset.is_none() {
-            prefer_mirror(self.transfer(&dir), || {
-                let other = github(VERSION)?.ok_or_else(invalid)?;
+            prefer_mirror(self.incremental(base, current), || {
+                let other = github(current)?.ok_or_else(invalid)?;
                 if self.sha != other.sha || self.version != other.version {
                     return Err(invalid());
                 }
-                other.transfer(&dir)
+                other.incremental(base, current)
             })?
         } else {
-            self.transfer(&dir)?
+            self.incremental(base, current)?
         };
-        package.stage(&base)
+        let ready = package.stage(base)?;
+        Ok(ready)
+    }
+    pub(super) fn download(self) -> io::Result<Ready> {
+        if self.sha.len() != 64 || version(&self.version)? <= version(VERSION)? {
+            return Err(invalid());
+        }
+        let base = root()?;
+        self.stage_update(&base, VERSION)
     }
 }
 #[cfg(test)]
 mod tests {
     use super::*;
     #[test]
-    fn checks_never_start_a_transfer() {
+    fn available_release_starts_automatically_and_failure_backs_off() {
         let (tx, rx) = std::sync::mpsc::channel();
         let mut updater = Updater {
             pending: Some(rx),
@@ -262,11 +356,19 @@ mod tests {
         }))))
         .unwrap();
         let ctx = eframe::egui::Context::default();
-        for idle in [true, false, true] {
-            assert!(!updater.poll(&ctx, idle, Lang::En, None).unwrap());
-            assert_eq!(updater.version(), Some("1.2.3"));
-            assert!(!updater.downloading() && !updater.waiting() && updater.pending.is_none());
+        assert!(!updater.poll(&ctx, false, Lang::En, None).unwrap());
+        assert_eq!(updater.version(), Some("1.2.3"));
+        assert!(updater.downloading());
+        for _ in 0..200 {
+            if updater.poll(&ctx, false, Lang::En, None).is_err() {
+                assert!(!updater.downloading());
+                assert!(updater.next > Instant::now());
+                assert!(updater.version().is_some());
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(5))
         }
+        panic!("invalid test offer should fail without network");
     }
     #[test]
     fn mirror_first_and_no_retry_on_failed_integrity() {
@@ -308,12 +410,12 @@ mod tests {
         assert!(r.select("0.1.99").is_err());
     }
     #[test]
-    #[ignore = "live public release download, never installs or executes"]
+    #[ignore = "requires ZIP_BASE_DIR from an earlier release; never activates"]
     fn download_from_website() {
         let p = mirror("0.0.0").unwrap().unwrap();
         let d = tempfile::tempdir().unwrap();
         assert!(
-            p.transfer(d.path())
+            p.transfer(&PathBuf::from(std::env::var_os("ZIP_BASE_DIR").unwrap()))
                 .unwrap()
                 .stage(d.path())
                 .unwrap()
@@ -324,14 +426,17 @@ mod tests {
     #[test]
     #[ignore = "live signed public release download"]
     fn download_current_release() {
-        let current = std::env::var("ZIP_UPGRADE_FROM").unwrap_or_else(|_| "0.0.0".into());
+        let current = std::env::var("ZIP_UPGRADE_FROM").unwrap();
+        version(&current).unwrap();
         let p = fetch(&current).unwrap().unwrap();
         assert!(version(&p.version).unwrap() > version(&current).unwrap());
         let d = tempfile::tempdir().unwrap();
-        let local = std::env::var_os("ZIP_BASE_DIR")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| d.path().to_path_buf());
-        let ready = p.transfer(&local).unwrap().stage(d.path()).unwrap();
+        let local = PathBuf::from(std::env::var_os("ZIP_BASE_DIR").unwrap());
+        let package = p
+            .adjacent(d.path(), &current, &local)
+            .unwrap()
+            .unwrap_or_else(|| p.transfer(&local).unwrap());
+        let ready = package.stage(d.path()).unwrap();
         assert!(ready.exe.is_file());
         println!(
             "Verified and staged {} from the public release",

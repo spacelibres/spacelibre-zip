@@ -1,10 +1,10 @@
 match key {
-    Key::Install => "SpaceLibre ZIP ve sağ tıkla sıkıştırma kurulsun mu? Hemen açılır. Güncelleme ve boşta yeniden başlatma için sağ alttaki bildirime tıklayın.",
+    Key::Install => "SpaceLibre ZIP ve sağ tıkla sıkıştırma kurulsun mu? Hemen açılır. Değişiklikleri otomatik indirir ve boşta yeniden başlar.",
     Key::QuickZip => "ZIP olarak sıkıştır · SpaceLibre",
     Key::InstallFailed => "Kurulum başarısız",
     Key::UpdateFailed => "Güncelleme başarısız, sürüm korundu",
-    Key::UpdatesOn => "Denetim açık. Kapatmak için tıklayın.",
-    Key::UpdatesOff => "Güncelleme denetimini açın.",
+    Key::UpdatesOn => "Otomatik güncelleme açık. Denetlemek için tıklayın, kapatmak için sağ tıklayın.",
+    Key::UpdatesOff => "Otomatik güncellemeyi açmak için tıklayın.",
     Key::Upgrade => "Güncellemek için tıklayın",
     Key::Updating => "Güncelleniyor",
     Key::Waiting => "Boşta yeniden başlatılacak",

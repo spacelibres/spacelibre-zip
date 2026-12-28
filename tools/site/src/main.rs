@@ -2,6 +2,8 @@
 //! repository and the pinned signing key are independent of webhook input.
 #[path = "../../../src/delivery/channel.rs"]
 mod channel;
+#[path = "../../../src/delivery/patch_sig.rs"]
+mod patch_sig;
 use hmac::{Hmac, KeyInit, Mac};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -112,7 +114,14 @@ fn sync(base: &Path) -> Result<()> {
         .timeout_global(Some(Duration::from_secs(300)))
         .build()
         .into();
-    let data: Value = serde_json::from_reader(request(&client, "latest", false)?.take(2 << 20))?;
+    // Revalidate the origin even when several webhook events share a stale
+    // CDN response. The parameter is generated locally, never from the event.
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)?
+        .as_secs();
+    let data: Value = serde_json::from_reader(
+        request(&client, &format!("latest?refresh={now}"), false)?.take(2 << 20),
+    )?;
     let version = data["tag_name"]
         .as_str()
         .and_then(|n| n.strip_prefix('v'))
@@ -151,6 +160,29 @@ fn sync(base: &Path) -> Result<()> {
     let mut files = vec![];
     for (name, digest) in signed.files {
         let (hash, size) = get(&client, assets, &name, dir, Some(&digest))?;
+        if let Some(prefix) = name.strip_suffix(&format!("-{version}.zip")) {
+            let from = format!("{prefix}-");
+            let to = format!("-to-{version}.delta");
+            let mut found = false;
+            for asset in assets {
+                let Some(patch) = asset["name"].as_str() else {
+                    continue;
+                };
+                let Some(old) = patch.strip_prefix(&from).and_then(|s| s.strip_suffix(&to)) else {
+                    continue;
+                };
+                if found
+                    || channel::number(old)? >= new
+                    || asset["size"].as_u64().unwrap_or(MAX) >= size
+                {
+                    return Err("invalid patch identity or size".into());
+                }
+                found = true;
+                get(&client, assets, patch, dir, None)?;
+                patch_sig::verify(&fs::read(dir.join(patch))?, &digest, channel::KEY)?;
+                println!("verified {patch}");
+            }
+        }
         files.push(json!({"name":name,"size":size,"sha256":hash}));
     }
     let meta = json!({"version":version,"published":data["published_at"],"files":files});

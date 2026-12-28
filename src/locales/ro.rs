@@ -1,10 +1,10 @@
 match key {
-    Key::Install => "Instalezi SpaceLibre ZIP cu comprimare prin clic dreapta? Se deschide imediat. Apasă notificarea din dreapta jos pentru actualizare și repornire în inactivitate.",
+    Key::Install => "Instalezi SpaceLibre ZIP cu comprimare prin clic dreapta? Se deschide imediat. Descarcă automat modificările și repornește în inactivitate.",
     Key::QuickZip => "Comprimă în ZIP · SpaceLibre",
     Key::InstallFailed => "Instalare eșuată",
     Key::UpdateFailed => "Actualizare eșuată, versiune păstrată",
-    Key::UpdatesOn => "Verificări active. Clic pentru oprire.",
-    Key::UpdatesOff => "Activează verificarea versiunilor.",
+    Key::UpdatesOn => "Actualizări automate active. Clic pentru verificare, clic dreapta pentru dezactivare.",
+    Key::UpdatesOff => "Clic pentru a activa actualizările automate.",
     Key::Upgrade => "Clic pentru actualizare",
     Key::Updating => "Actualizare",
     Key::Waiting => "Repornire în inactivitate",

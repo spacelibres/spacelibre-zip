@@ -315,14 +315,10 @@ impl App {
                 },
             );
             let hover = response.hovered() || response.has_focus();
-            let caption = if active {
-                format!("{}  v{next}", self.t(state))
-            } else {
-                self.t(state).to_owned()
-            };
+            let caption = format!("{}  v{next}", self.t(state));
             p.rect_filled(r, 9, if hover && active { c.ink } else { c.button() });
             let center = pos2(r.left() + 15., y);
-            if active {
+            if !update.waiting() {
                 let pulse = ui.input(|i| (i.time * std::f64::consts::PI).sin() as f32 * 0.5 + 0.5);
                 p.circle_filled(
                     center,
@@ -363,28 +359,30 @@ impl App {
                 FontId::monospace(14.),
                 c.muted,
             );
-            if self.updater.is_some()
-                && ui
+            if let Some(updater) = &mut self.updater {
+                let response = ui
                     .interact(
                         version_rect.expand(4.),
                         ui.scope_id().with("auto-update"),
                         Sense::click(),
                     )
                     .on_hover_cursor(CursorIcon::PointingHand)
-                    .on_hover_text(self.t(if self.settings.disable_updates {
+                    .on_hover_text(self.settings.lang.t(if self.settings.disable_updates {
                         UpdatesOff
                     } else {
                         UpdatesOn
-                    }))
-                    .clicked()
-            {
-                self.settings.disable_updates = !self.settings.disable_updates;
-                self.settings.save();
-                self.notice = Some(if self.settings.disable_updates {
-                    UpdatesOff
-                } else {
-                    UpdatesOn
-                });
+                    }));
+                if response.clicked() || response.secondary_clicked() {
+                    self.settings.disable_updates = response.secondary_clicked();
+                    self.settings.save();
+                    self.notice = Some(if self.settings.disable_updates {
+                        UpdatesOff
+                    } else {
+                        updater.check_now();
+                        UpdatesOn
+                    });
+                    ui.ctx().request_repaint();
+                }
             }
         }
         if ui.ctx().input(|i| !i.raw.hovered_files.is_empty()) && self.draft.is_none() {

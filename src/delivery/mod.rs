@@ -5,6 +5,8 @@ mod channel;
 mod delta;
 use crate::{Key, Lang};
 mod feed;
+mod partial;
+mod patch;
 mod quick;
 #[cfg(test)]
 mod setup;
@@ -53,12 +55,18 @@ impl Updater {
         {
             let mut preview = Self::empty();
             preview.available = Some(feed::Offer::preview());
+            preview.next = Instant::now() + Duration::from_secs(3600);
             return Some(preview);
         }
         (installed() && cfg!(any(target_arch = "x86_64", target_os = "macos"))).then(Self::empty)
     }
     pub fn version(&self) -> Option<&str> {
         self.available.as_ref().map(|v| v.version.as_str())
+    }
+    pub fn check_now(&mut self) {
+        if self.pending.is_none() {
+            self.next = Instant::now();
+        }
     }
     pub fn downloading(&self) -> bool {
         self.available.is_some() && self.pending.is_some()
@@ -102,10 +110,13 @@ impl Updater {
             };
             self.pending = None;
             match result {
-                Ok(Event::Checked(offer)) => self.available = offer,
+                Ok(Event::Checked(offer)) => {
+                    self.available = offer;
+                    self.upgrade(ctx);
+                }
                 Ok(Event::Staged(ready)) => self.staged = Some(ready),
                 Err(e) => {
-                    // Retain an offer so a failed transfer can be retried by click.
+                    // Keep manual retry available while the automatic retry backs off.
                     self.next = Instant::now() + Duration::from_secs(900);
                     ctx.request_repaint_after(Duration::from_secs(900));
                     return Err(e);
@@ -113,13 +124,21 @@ impl Updater {
             }
         }
         if idle && let Some(ready) = self.staged.take() {
-            ready.launch(lang, reopen)?;
+            if let Err(e) = ready.launch(lang, reopen) {
+                self.next = Instant::now() + Duration::from_secs(900);
+                ctx.request_repaint_after(Duration::from_secs(900));
+                return Err(e);
+            }
+            if let Ok(base) = root() {
+                partial::discard(&base.join("delta-cache"), LIMIT as usize);
+            }
             return Ok(true);
         }
-        if self.available.is_none() && self.staged.is_none() {
+        if self.pending.is_none() && self.staged.is_none() {
             let wait = self.next.saturating_duration_since(Instant::now());
             if wait.is_zero() {
-                self.next = Instant::now() + Duration::from_secs(6 * 3600);
+                self.available = None;
+                self.next = Instant::now() + Duration::from_secs(3600);
                 self.request(ctx, || feed::fetch(VERSION).map(Event::Checked));
             } else {
                 ctx.request_repaint_after(wait);

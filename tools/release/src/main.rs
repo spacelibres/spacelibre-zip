@@ -9,6 +9,11 @@ use std::{
     process::Command,
 };
 use zip::ZipArchive;
+#[path = "../../../src/delivery/channel.rs"]
+mod channel;
+#[path = "../../../src/delivery/patch.rs"]
+mod patch;
+mod patches;
 mod portable;
 mod setup;
 fn check_launcher(stub: &[u8], input: &[u8], exe: &str) {
@@ -211,6 +216,30 @@ fn tag_commit(tag: &str, sha: &str) {
     }
 }
 
+fn prior(v: &str, name: &str) -> Vec<u8> {
+    let path = Path::new("target/official")
+        .join(format!("v{v}"))
+        .join(name);
+    if path.is_file() {
+        return fs::read(path).unwrap();
+    }
+    let url = format!("https://github.com/{REPO}/releases/download/v{v}/{name}");
+    command(
+        "curl",
+        &[
+            "--fail",
+            "--silent",
+            "--show-error",
+            "--location",
+            "--retry",
+            "4",
+            "--proto",
+            "=https",
+            &url,
+        ],
+    )
+}
+
 fn main() {
     let args: Vec<_> = env::args().skip(1).collect();
     assert!(
@@ -258,6 +287,30 @@ fn main() {
     let artifacts = list["artifacts"].as_array().unwrap();
     let mut files = Vec::new();
     let mut sums = String::new();
+    let key = if args.len() == 2 {
+        let secret = env::var("ZIP_CHANNEL_ED25519").expect("missing signing material");
+        assert!(secret.len() == 64 && secret.bytes().all(|x| x.is_ascii_hexdigit()));
+        let key = ed25519_dalek::SigningKey::from_bytes(&std::array::from_fn(|i| {
+            u8::from_str_radix(&secret[i * 2..i * 2 + 2], 16).unwrap()
+        }));
+        assert_eq!(key.verifying_key().as_bytes(), channel::KEY);
+        Some(key)
+    } else {
+        None
+    };
+    let previous = changelog
+        .lines()
+        .filter_map(|s| s.strip_prefix("## "))
+        .find(|s| version(s).is_some_and(|n| n < number && n >= [0, 1, 59]));
+    let baseline = previous.map(|old| {
+        let index = channel::verified(
+            &prior(old, "SHA256SUMS.txt"),
+            &prior(old, "SHA256SUMS.txt.sig"),
+        )
+        .unwrap();
+        assert_eq!(index.version, old);
+        index
+    });
     for (platform, description, exe) in PLATFORMS {
         let id = format!("spacelibre-zip-{platform}");
         let mut matches = artifacts.iter().filter(|a| a["name"] == id);
@@ -287,6 +340,20 @@ fn main() {
         check_launcher(&starter, &bytes, exe);
         validate_archive(&bytes, sha, exe);
         let hash = checksum(&bytes);
+        if let Some(index) = &baseline {
+            let old_name = format!("{id}-{}.zip", index.version);
+            let old = prior(&index.version, &old_name);
+            assert_eq!(checksum(&old), index.files[&old_name]);
+            // In preview mode the throwaway signature never leaves memory.
+            let test_key = ed25519_dalek::SigningKey::from_bytes(&[7; 32]);
+            let delta = patches::build(&old, &bytes, key.as_ref().unwrap_or(&test_key));
+            let diff = format!("{id}-{}-to-{v}.delta", index.version);
+            println!("{diff} {} / {} bytes", delta.len(), bytes.len());
+            if key.is_some() && delta.len() < bytes.len() {
+                fs::write(dir.join(&diff), &delta).unwrap();
+                files.push((diff, checksum(&delta)));
+            }
+        }
         let (installer, package) = setup::build(platform, v, &starter, &bytes);
         let setup_hash = checksum(&package);
         fs::write(dir.join(&installer), package).unwrap();
@@ -300,17 +367,8 @@ fn main() {
         files.push((name, hash));
     }
     let checks = "SHA256SUMS.txt";
-    if args.len() == 2 {
-        use ed25519_dalek::{Signer, SigningKey};
-        let secret = env::var("ZIP_CHANNEL_ED25519").expect("missing signing material");
-        assert!(secret.len() == 64 && secret.bytes().all(|x| x.is_ascii_hexdigit()));
-        let key = SigningKey::from_bytes(&std::array::from_fn(|i| {
-            u8::from_str_radix(&secret[i * 2..i * 2 + 2], 16).unwrap()
-        }));
-        assert_eq!(
-            key.verifying_key().as_bytes(),
-            include_bytes!("../../../release.pub")
-        );
+    if let Some(key) = key {
+        use ed25519_dalek::Signer;
         let sig = key.sign(sums.as_bytes()).to_bytes();
         let name = "SHA256SUMS.txt.sig";
         fs::write(dir.join(name), sig).unwrap();
@@ -318,7 +376,7 @@ fn main() {
     }
     files.push((checks.to_string(), checksum(sums.as_bytes())));
     fs::write(dir.join(checks), sums).unwrap();
-    notes.push_str(&format!("\n安装版 · Windows 运行 .exe，Linux 给 .run 添加执行权限后运行，macOS 解压 .app.zip 后打开 SpaceLibre ZIP Setup。确认后安装到当前用户，添加右键压缩，启动应用。右下角提示新版本后点击升级，完成后空闲时自动重启。Windows 11 可在“显示更多选项”里找到压缩。\n\nSetup installs for the current user with click-to-update and automatic restart when idle. Run the .exe on Windows, make the .run executable on Linux, or unpack .app.zip on macOS. Windows setup is unsigned. [安装与更新说明](https://github.com/{REPO}/blob/{tag}/docs/install.md)\n\n便携版 · 下载对应系统的便携 ZIP，解压到新目录后启动上表中的文件。每个包均含桌面版、MCP、Skill 和许可说明，不含源码。源码独立提供，见下方 Source code。\n\nExtract the ZIP for your platform. On macOS and Linux, if needed, run `chmod +x spacelibre-zip spacelibre-zip-mcp` in the extracted folder. macOS uses ad hoc signing, without notarization. No Windows ARM64 or Linux ARM64 binaries in this release.\n\n[官网独立下载](https://zip.spacelibre.cn/) · [SHA-256 校验清单]({url}/{checks}) · [Ed25519 签名]({url}/{checks}.sig) · [构建记录](https://github.com/{REPO}/actions/runs/{run_id}) · [支持范围](https://github.com/{REPO}/blob/{tag}/docs/README.md) · [提交](https://github.com/{REPO}/commit/{sha})\n"));
+    notes.push_str(&format!("\n安装版 · Windows 运行 .exe，Linux 给 .run 添加执行权限后运行，macOS 解压 .app.zip 后打开 SpaceLibre ZIP Setup。确认后安装到当前用户，添加右键压缩，启动应用。自动下载变化的数据，校验后空闲时自动重启。`.delta` 文件由更新器自动使用，无需手动下载。Windows 11 可在“显示更多选项”里找到压缩。\n\nSetup installs for the current user with automatic differential updates and restart when idle. The updater handles `.delta` files automatically. Run the .exe on Windows, make the .run executable on Linux, or unpack .app.zip on macOS. Windows setup is unsigned. [安装与更新说明](https://github.com/{REPO}/blob/{tag}/docs/install.md)\n\n便携版 · 下载对应系统的便携 ZIP，解压到新目录后启动上表中的文件。每个包均含桌面版、MCP、Skill 和许可说明，不含源码。源码独立提供，见下方 Source code。\n\nExtract the ZIP for your platform. On macOS and Linux, if needed, run `chmod +x spacelibre-zip spacelibre-zip-mcp` in the extracted folder. macOS uses ad hoc signing, without notarization. No Windows ARM64 or Linux ARM64 binaries in this release.\n\n[官网独立下载](https://zip.spacelibre.cn/) · [SHA-256 校验清单]({url}/{checks}) · [Ed25519 签名]({url}/{checks}.sig) · [构建记录](https://github.com/{REPO}/actions/runs/{run_id}) · [支持范围](https://github.com/{REPO}/blob/{tag}/docs/README.md) · [提交](https://github.com/{REPO}/commit/{sha})\n"));
     let preview = dir.join("notes.md");
     fs::write(&preview, &notes).unwrap();
     println!("{tag} {sha} validated {} assets", files.len());

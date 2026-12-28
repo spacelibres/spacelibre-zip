@@ -66,12 +66,12 @@ macro_rules! strings {
     };
 }
 strings! {
-    Install:"安装 SpaceLibre ZIP 并添加右键压缩？安装后自动打开。发现新版时，点击右下角的升级提示即可更新，空闲时自动重启。","安裝 SpaceLibre ZIP 並加入右鍵壓縮？安裝後自動開啟。點選右下角的升級提示即可更新，閒置時自動重新啟動。","Install SpaceLibre ZIP with right-click compression? It opens after installation. Click the bottom-right update prompt to upgrade and restart when idle.","SpaceLibre ZIP と右クリック圧縮をインストールしますか？完了後に起動します。右下の更新通知をクリックすると更新され、待機時に再起動します。";
+    Install:"安装 SpaceLibre ZIP 并添加右键压缩？安装后自动打开。自动下载变化的部分，空闲时自动重启。","安裝 SpaceLibre ZIP 並加入右鍵壓縮？安裝後自動開啟。自動下載變更的部分，閒置時自動重新啟動。","Install SpaceLibre ZIP with right-click compression? It opens after installation. Downloads changes automatically and restarts when idle.","SpaceLibre ZIP と右クリック圧縮をインストールしますか？完了後に起動します。変更分を自動で取得し、待機時に再起動します。";
     QuickZip:"压缩到 ZIP · SpaceLibre","壓縮至 ZIP · SpaceLibre","Compress to ZIP · SpaceLibre","ZIP に圧縮 · SpaceLibre";
     InstallFailed:"安装失败","安裝失敗","Installation failed","インストールに失敗しました";
     UpdateFailed:"更新失败，保留原版本","更新失敗，保留原版本","Update failed. Version kept.","更新失敗。現行版を保持";
-    UpdatesOn:"已自动检查更新，点击关闭检查","自動檢查更新已開啟，點選關閉","Update checks on. Click to disable.","更新確認中。クリックで無効化";
-    UpdatesOff:"点击开启自动检查更新","點選開啟自動檢查更新","Click to enable update checks.","クリックで更新確認を有効化";
+    UpdatesOn:"自动更新已开启，单击检查，右键关闭","自動更新已開啟，按一下檢查，右鍵關閉","Auto-update on. Click to check, right-click to disable.","自動更新オン。クリックで確認、右クリックでオフ";
+    UpdatesOff:"单击开启自动更新","按一下開啟自動更新","Click to enable automatic updates.","クリックで自動更新を有効化";
     Upgrade:"点击升级","點選升級","Click to upgrade","クリックして更新";
     Updating:"正在更新","正在更新","Updating","更新中";
     Waiting:"等待空闲后重启","等待閒置後重新啟動","Restarting when idle","待機時に再起動";

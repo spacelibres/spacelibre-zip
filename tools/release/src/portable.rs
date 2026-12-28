@@ -2,7 +2,7 @@
 //! indexes compressed bytes only; no server-supplied path is used by the client.
 use super::{Cursor, Digest, Read, Sha256, ZipArchive};
 #[path = "../../../src/delivery/blocks.rs"]
-mod blocks;
+pub(super) mod blocks;
 use blocks::*;
 
 struct Entry {

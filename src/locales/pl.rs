@@ -1,10 +1,10 @@
 match key {
-    Key::Install => "Zainstalować SpaceLibre ZIP z pakowaniem pod prawym przyciskiem? Program otworzy się od razu. Kliknij powiadomienie w prawym dolnym rogu, by zaktualizować i uruchomić ponownie podczas bezczynności.",
+    Key::Install => "Zainstalować SpaceLibre ZIP z pakowaniem pod prawym przyciskiem? Program otworzy się od razu. Automatycznie pobiera zmiany i uruchamia się ponownie w czasie bezczynności.",
     Key::QuickZip => "Spakuj do ZIP · SpaceLibre",
     Key::InstallFailed => "Błąd instalacji",
     Key::UpdateFailed => "Błąd aktualizacji, zachowano wersję",
-    Key::UpdatesOn => "Sprawdzanie włączone. Kliknij, by wyłączyć.",
-    Key::UpdatesOff => "Włącz sprawdzanie aktualizacji.",
+    Key::UpdatesOn => "Automatyczne aktualizacje włączone. Kliknij, aby sprawdzić, prawym przyciskiem, aby wyłączyć.",
+    Key::UpdatesOff => "Kliknij, aby włączyć automatyczne aktualizacje.",
     Key::Upgrade => "Kliknij, by zaktualizować",
     Key::Updating => "Aktualizowanie",
     Key::Waiting => "Restart po zakończeniu pracy",

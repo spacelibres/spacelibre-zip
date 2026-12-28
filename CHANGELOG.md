@@ -1,5 +1,10 @@
 # 版本记录
 
+## 0.1.60
+
+- 安装版默认自动下载并校验差异，任务空闲后重启。相邻版本优先使用签名二进制差分补丁，可断点续传。单击右下角版本号开启并检查，右键关闭。0.1.58 和 0.1.59 仍需点击最后一次升级。
+- Installed desktops automatically download changes and restart when idle. Signed binary patches support resume. Click the version to enable and check, or right-click to disable. Versions 0.1.58 and 0.1.59 still require one click to upgrade.
+
 ## 0.1.59
 
 - 桌面程序在构建时生成六个主题的图像，Windows 按需读取系统字体。普通 ZIP 并行压缩时，选择原样存储的文件直接流式写入，减少整文件缓存。保留原有格式和 32 种界面语言。

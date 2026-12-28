@@ -1,10 +1,10 @@
 match key {
-    Key::Install => "Installera SpaceLibre ZIP med packning via högerklick? Appen öppnas direkt. Klicka på meddelandet nere till höger för att uppdatera och starta om vid inaktivitet.",
+    Key::Install => "Installera SpaceLibre ZIP med packning via högerklick? Appen öppnas direkt. Hämtar ändringar automatiskt och startar om vid inaktivitet.",
     Key::QuickZip => "Packa som ZIP · SpaceLibre",
     Key::InstallFailed => "Installationen misslyckades",
     Key::UpdateFailed => "Uppdatering misslyckades, versionen behålls",
-    Key::UpdatesOn => "Sökning på. Klicka för att stänga av.",
-    Key::UpdatesOff => "Aktivera uppdateringssökning.",
+    Key::UpdatesOn => "Automatiska uppdateringar är på. Klicka för att söka, högerklicka för att stänga av.",
+    Key::UpdatesOff => "Klicka för att aktivera automatiska uppdateringar.",
     Key::Upgrade => "Klicka för att uppdatera",
     Key::Updating => "Uppdaterar",
     Key::Waiting => "Omstart vid inaktivitet",

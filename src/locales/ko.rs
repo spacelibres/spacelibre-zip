@@ -1,10 +1,10 @@
 match key {
-    Key::Install => "SpaceLibre ZIP과 우클릭 압축을 설치할까요? 설치 후 실행됩니다. 오른쪽 아래 알림을 누르면 업데이트하고 유휴 시 다시 시작합니다.",
+    Key::Install => "SpaceLibre ZIP과 우클릭 압축을 설치할까요? 설치 후 실행됩니다. 변경 사항을 자동으로 다운로드하고 유휴 시 다시 시작합니다.",
     Key::QuickZip => "ZIP으로 압축 · SpaceLibre",
     Key::InstallFailed => "설치 실패",
     Key::UpdateFailed => "업데이트 실패, 기존 버전 유지",
-    Key::UpdatesOn => "업데이트 확인 켜짐. 눌러서 끄기",
-    Key::UpdatesOff => "눌러서 업데이트 확인 켜기",
+    Key::UpdatesOn => "자동 업데이트 켜짐. 클릭하여 확인하고 우클릭하여 끕니다.",
+    Key::UpdatesOff => "클릭하여 자동 업데이트를 켭니다.",
     Key::Upgrade => "눌러서 업데이트",
     Key::Updating => "업데이트 중",
     Key::Waiting => "유휴 시 다시 시작",

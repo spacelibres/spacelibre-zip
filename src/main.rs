@@ -476,6 +476,7 @@ impl eframe::App for App {
             let idle = self.job.is_none()
                 && self.draft.is_none()
                 && self.ask.is_none()
+                && !self.view.as_ref().is_some_and(|v| v.protected)
                 && self.error.is_none()
                 && !self.show_formats
                 && !ctx.input(|i| i.viewport().close_requested());

@@ -1,10 +1,10 @@
 match key {
-    Key::Install => "Asennetaanko SpaceLibre ZIP ja pikavalikon pakkaus? Sovellus avautuu heti. Päivitä napsauttamalla oikean alakulman ilmoitusta. Sovellus käynnistyy uudelleen joutilaana.",
+    Key::Install => "Asennetaanko SpaceLibre ZIP ja pikavalikon pakkaus? Sovellus avautuu heti. Lataa muutokset automaattisesti ja käynnistyy uudelleen joutilaana.",
     Key::QuickZip => "Pakkaa ZIP-muotoon · SpaceLibre",
     Key::InstallFailed => "Asennus epäonnistui",
     Key::UpdateFailed => "Päivitys epäonnistui, versio säilyi",
-    Key::UpdatesOn => "Tarkistus käytössä. Poista napsauttamalla.",
-    Key::UpdatesOff => "Ota päivitystarkistus käyttöön.",
+    Key::UpdatesOn => "Automaattiset päivitykset käytössä. Napsauta tarkistaaksesi, oikea painike poistaa käytöstä.",
+    Key::UpdatesOff => "Ota automaattiset päivitykset käyttöön napsauttamalla.",
     Key::Upgrade => "Päivitä napsauttamalla",
     Key::Updating => "Päivitetään",
     Key::Waiting => "Käynnistys joutilaana",

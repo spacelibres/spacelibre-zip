@@ -1,10 +1,10 @@
 match key {
-    Key::Install => "SpaceLibre ZIP met inpakken via rechtsklik installeren? De app opent meteen. Klik rechtsonder op de melding om bij te werken en bij inactiviteit te herstarten.",
+    Key::Install => "SpaceLibre ZIP met inpakken via rechtsklik installeren? De app opent meteen. Downloadt wijzigingen automatisch en start opnieuw bij inactiviteit.",
     Key::QuickZip => "Inpakken als ZIP · SpaceLibre",
     Key::InstallFailed => "Installatie mislukt",
     Key::UpdateFailed => "Update mislukt, versie behouden",
-    Key::UpdatesOn => "Controle aan. Klik om uit te zetten.",
-    Key::UpdatesOff => "Klik voor controle op updates.",
+    Key::UpdatesOn => "Automatische updates aan. Klik om te controleren, rechtsklik om uit te zetten.",
+    Key::UpdatesOff => "Klik om automatische updates in te schakelen.",
     Key::Upgrade => "Klik om bij te werken",
     Key::Updating => "Bijwerken",
     Key::Waiting => "Herstart bij inactiviteit",

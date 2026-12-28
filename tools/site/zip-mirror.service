@@ -24,5 +24,6 @@ ProtectControlGroups=yes
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
 CapabilityBoundingSet=
 MemoryMax=256M
+LimitNOFILE=8192
 [Install]
 WantedBy=multi-user.target

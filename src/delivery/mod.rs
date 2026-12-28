@@ -7,6 +7,7 @@ use crate::{Key, Lang};
 mod feed;
 mod partial;
 mod patch;
+mod push;
 mod quick;
 #[cfg(test)]
 mod setup;
@@ -16,7 +17,6 @@ mod tests;
 pub use quick::{nautilus, quick_destination};
 
 include!("common.rs");
-use std::time::{Duration, Instant};
 pub fn localize_shortcut(lang: Lang) -> io::Result<()> {
     shell::register(&std::env::current_exe()?, lang)
 }
@@ -34,7 +34,9 @@ enum Event {
     Staged(Ready),
 }
 pub struct Updater {
-    next: Instant,
+    listen: bool,
+    subscription: Option<push::Subscription>,
+    check: bool,
     pending: Option<std::sync::mpsc::Receiver<io::Result<Event>>>,
     available: Option<feed::Offer>,
     staged: Option<Ready>,
@@ -42,7 +44,9 @@ pub struct Updater {
 impl Updater {
     fn empty() -> Self {
         Self {
-            next: Instant::now(),
+            listen: false,
+            subscription: None,
+            check: false,
             pending: None,
             available: None,
             staged: None,
@@ -55,18 +59,24 @@ impl Updater {
         {
             let mut preview = Self::empty();
             preview.available = Some(feed::Offer::preview());
-            preview.next = Instant::now() + Duration::from_secs(3600);
             return Some(preview);
         }
-        (installed() && cfg!(any(target_arch = "x86_64", target_os = "macos"))).then(Self::empty)
+        (installed() && cfg!(any(target_arch = "x86_64", target_os = "macos"))).then(|| Self {
+            listen: true,
+            ..Self::empty()
+        })
     }
     pub fn version(&self) -> Option<&str> {
         self.available.as_ref().map(|v| v.version.as_str())
     }
     pub fn check_now(&mut self) {
         if self.pending.is_none() {
-            self.next = Instant::now();
+            self.check = true;
         }
+    }
+    pub fn unsubscribe(&mut self) {
+        self.subscription = None;
+        self.check = false;
     }
     pub fn downloading(&self) -> bool {
         self.available.is_some() && self.pending.is_some()
@@ -102,6 +112,9 @@ impl Updater {
         lang: Lang,
         reopen: Option<&Path>,
     ) -> io::Result<bool> {
+        if self.listen && self.subscription.is_none() {
+            self.subscription = Some(push::Subscription::start(ctx.clone()));
+        }
         if let Some(rx) = &self.pending {
             let result = match rx.try_recv() {
                 Ok(r) => r,
@@ -115,33 +128,25 @@ impl Updater {
                     self.upgrade(ctx);
                 }
                 Ok(Event::Staged(ready)) => self.staged = Some(ready),
-                Err(e) => {
-                    // Keep manual retry available while the automatic retry backs off.
-                    self.next = Instant::now() + Duration::from_secs(900);
-                    ctx.request_repaint_after(Duration::from_secs(900));
-                    return Err(e);
-                }
+                Err(e) => return Err(e),
             }
         }
         if idle && let Some(ready) = self.staged.take() {
-            if let Err(e) = ready.launch(lang, reopen) {
-                self.next = Instant::now() + Duration::from_secs(900);
-                ctx.request_repaint_after(Duration::from_secs(900));
-                return Err(e);
-            }
+            ready.launch(lang, reopen)?;
             if let Ok(base) = root() {
                 partial::discard(&base.join("delta-cache"), LIMIT as usize);
             }
             return Ok(true);
         }
         if self.pending.is_none() && self.staged.is_none() {
-            let wait = self.next.saturating_duration_since(Instant::now());
-            if wait.is_zero() {
+            let notified = self
+                .subscription
+                .as_ref()
+                .is_some_and(push::Subscription::notified);
+            if self.check || notified {
                 self.available = None;
-                self.next = Instant::now() + Duration::from_secs(3600);
+                self.check = false;
                 self.request(ctx, || feed::fetch(VERSION).map(Event::Checked));
-            } else {
-                ctx.request_repaint_after(wait);
             }
         }
         Ok(false)

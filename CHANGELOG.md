@@ -1,5 +1,10 @@
 # 版本记录
 
+## 0.1.61
+
+- 安装版改用官网实时推送。GitHub 发布稳定版后，官网通过 Webhook 同步，验签完成才通知客户端。取消客户端和官网的定时版本查询，重连时补发当前版本，仍然只下载差异并在空闲时重启。
+- Installed apps now subscribe to release events from the official site. The mirror publishes verified GitHub releases after a webhook. Reconnecting restores the current version without scheduled version checks. Signed incremental updates and idle restarts remain enabled.
+
 ## 0.1.60
 
 - 安装版默认自动下载并校验差异，任务空闲后重启。相邻版本优先使用签名二进制差分补丁，可断点续传。单击右下角版本号开启并检查，右键关闭。0.1.58 和 0.1.59 仍需点击最后一次升级。

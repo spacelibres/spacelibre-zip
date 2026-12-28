@@ -5,6 +5,11 @@ zip.spacelibre.cn {
     Content-Security-Policy "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'"
     Strict-Transport-Security "max-age=2592000"
   }
+  handle /events/releases {
+    reverse_proxy 127.0.0.1:18766 {
+      header_up Connection close
+    }
+  }
   handle /hooks/github {
     request_body {
       max_size 1MB

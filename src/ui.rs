@@ -376,6 +376,7 @@ impl App {
                     self.settings.disable_updates = response.secondary_clicked();
                     self.settings.save();
                     self.notice = Some(if self.settings.disable_updates {
+                        updater.unsubscribe();
                         UpdatesOff
                     } else {
                         updater.check_now();

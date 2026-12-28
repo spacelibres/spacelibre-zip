@@ -2,6 +2,8 @@
 //! repository and the pinned signing key are independent of webhook input.
 #[path = "../../../src/delivery/channel.rs"]
 mod channel;
+mod events;
+use events::{Message, Version};
 #[path = "../../../src/delivery/patch_sig.rs"]
 mod patch_sig;
 use hmac::{Hmac, KeyInit, Mac};
@@ -33,17 +35,35 @@ fn authenticate(key: &[u8], body: &[u8], header: &str) -> bool {
     mac.update(body);
     mac.verify_slice(&tag).is_ok()
 }
-fn accept(kind: &str, body: &[u8]) -> bool {
-    let Ok(data) = serde_json::from_slice::<Value>(body) else {
-        return false;
-    };
-    data["repository"]["full_name"] == "spacelibres/spacelibre-zip"
-        && (kind == "ping"
-            || kind == "release"
-                && matches!(
-                    data["action"].as_str(),
-                    Some("published" | "released" | "edited")
-                ))
+fn accept(kind: &str, body: &[u8]) -> Result<Option<Version>> {
+    let data: Value = serde_json::from_slice(body)?;
+    if data["repository"]["full_name"] != "spacelibres/spacelibre-zip" {
+        return Err("unexpected repository".into());
+    }
+    if kind == "ping" {
+        return Ok(Some([0; 3]));
+    }
+    if kind != "release" {
+        return Err("unexpected event".into());
+    }
+    let r = &data["release"];
+    if !matches!(
+        data["action"].as_str(),
+        Some("published" | "released" | "edited")
+    ) || r["draft"] != false
+        || r["prerelease"] != false
+    {
+        return Ok(None);
+    }
+    let v = r["tag_name"]
+        .as_str()
+        .and_then(|s| s.strip_prefix('v'))
+        .ok_or("no version")?;
+    Ok(Some(channel::number(v)?))
+}
+fn published(base: &Path) -> Option<Version> {
+    let dest = fs::read_link(base.join("releases/latest")).ok()?;
+    channel::number(dest.to_str()?.strip_prefix('v')?).ok()
 }
 fn request(client: &ureq::Agent, url: &str, binary: bool) -> Result<impl Read + use<>> {
     let accept = if binary {
@@ -112,7 +132,7 @@ fn get(
     file.sync_all()?;
     Ok((hex, size))
 }
-fn sync(base: &Path) -> Result<()> {
+fn sync(base: &Path, wanted: Version) -> Result<()> {
     let tls = ureq::tls::TlsConfig::builder()
         .unversioned_rustls_crypto_provider(Arc::new(rustls_rustcrypto::provider()))
         .build();
@@ -137,6 +157,9 @@ fn sync(base: &Path) -> Result<()> {
         .and_then(|n| n.strip_prefix('v'))
         .ok_or("no tag")?;
     let new = channel::number(version)?;
+    if new < wanted {
+        return Err("GitHub latest has not reached the published tag".into());
+    }
     if data["draft"] != false || data["prerelease"] != false || new < [0, 1, 55] {
         return Err("not a signed stable release".into());
     }
@@ -224,25 +247,48 @@ fn main() -> Result<()> {
         return Err("invalid key".into());
     }
     let server = Server::http("127.0.0.1:18766")?;
-    let (tx, rx) = mpsc::sync_channel(1);
+    let hub = events::start(published(Path::new(&root)));
+    let notify = hub.clone();
+    let (tx, rx) = mpsc::sync_channel::<Version>(32);
     std::thread::spawn(move || {
-        // A publication webhook can arrive before the public latest API cache expires.
-        // Recheck once after the burst without waiting for the regular reconciliation.
-        let mut webhook = false;
+        let base = Path::new(&root);
+        // Recover once at service startup. After that, block on authenticated
+        // events. Only a failed delivery has a finite retry budget.
+        let mut wanted = [0; 3];
         loop {
-            let result = sync(Path::new(&root));
-            let wait = if let Err(e) = result {
-                eprintln!("mirror refresh failed: {e}");
-                90
-            } else if webhook {
-                90
-            } else {
-                900
-            };
-            webhook = rx.recv_timeout(Duration::from_secs(wait)).is_ok();
+            if wanted == [0; 3] || published(base) < Some(wanted) {
+                for delay in [5, 30, 120, 600, 0] {
+                    match sync(base, wanted) {
+                        Ok(()) => {
+                            if let Some(v) = published(base) {
+                                let _ = notify.send(Message::Published(v));
+                            }
+                            break;
+                        }
+                        Err(e) => eprintln!("mirror refresh failed: {e}"),
+                    }
+                    if delay == 0 {
+                        break;
+                    }
+                    if let Ok(v) = rx.recv_timeout(Duration::from_secs(delay)) {
+                        wanted = wanted.max(v);
+                    }
+                }
+            }
+            let Ok(v) = rx.recv() else { return };
+            wanted = rx.try_iter().fold(v, Version::max);
         }
     });
     for mut req in server.incoming_requests() {
+        if req.method() == &Method::Get && req.url() == "/events/releases" {
+            use mpsc::TrySendError::{Disconnected, Full};
+            if let Err(Full(Message::Subscribe(req)) | Disconnected(Message::Subscribe(req))) =
+                hub.try_send(Message::Subscribe(req))
+            {
+                let _ = req.respond(Response::empty(503));
+            }
+            continue;
+        }
         if req.method() != &Method::Post || req.url() != "/hooks/github" {
             let _ = req.respond(Response::empty(404));
             continue;
@@ -268,12 +314,16 @@ fn main() -> Result<()> {
         let kind = header("X-GitHub-Event");
         let code = if !authenticate(&key, &body, header("X-Hub-Signature-256")) {
             403
-        } else if !accept(kind, &body) {
-            400
         } else {
-            println!("authenticated {kind}");
-            let _ = tx.try_send(());
-            202
+            match accept(kind, &body) {
+                Err(_) => 400,
+                Ok(None) => 204,
+                Ok(Some(v)) if tx.try_send(v).is_ok() => {
+                    println!("authenticated {kind} {v:?}");
+                    202
+                }
+                Ok(Some(_)) => 503,
+            }
         };
         let _ = req.respond(Response::empty(code));
     }
@@ -292,7 +342,7 @@ fn signed_deltas_have_binary_limits() {
 }
 #[test]
 fn reject_forged_or_unrelated() {
-    let msg = br#"{"action":"published","repository":{"full_name":"spacelibres/spacelibre-zip"}}"#;
+    let msg = br#"{"action":"published","repository":{"full_name":"spacelibres/spacelibre-zip"},"release":{"tag_name":"v0.1.61","draft":false,"prerelease":false}}"#;
     let mut mac = Hmac::<Sha256>::new_from_slice(b"fixture").unwrap();
     mac.update(msg);
     let mut tag = "sha256=".to_owned();
@@ -300,12 +350,24 @@ fn reject_forged_or_unrelated() {
         use std::fmt::Write;
         write!(tag, "{b:02x}").unwrap()
     }
-    assert!(authenticate(b"fixture", msg, &tag) && accept("release", msg));
+    assert!(authenticate(b"fixture", msg, &tag));
+    assert_eq!(accept("release", msg).unwrap(), Some([0, 1, 61]));
+    for field in ["draft", "prerelease"] {
+        let mut data: Value = serde_json::from_slice(msg).unwrap();
+        data["release"][field] = json!(true);
+        assert_eq!(
+            accept("release", &serde_json::to_vec(&data).unwrap()).unwrap(),
+            None
+        );
+    }
     assert!(!authenticate(b"fixture", b"changed", &tag));
     assert!(!authenticate(b"fixture", msg, "sha256=00"));
-    assert!(!accept("push", msg));
-    assert!(!accept(
-        "release",
-        br#"{"action":"published","repository":{"full_name":"elsewhere"}}"#
-    ));
+    assert!(accept("push", msg).is_err());
+    assert!(
+        accept(
+            "release",
+            br#"{"action":"published","repository":{"full_name":"elsewhere"}}"#
+        )
+        .is_err()
+    );
 }

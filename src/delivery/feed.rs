@@ -58,7 +58,7 @@ impl Asset {
             .ok_or_else(invalid)
     }
 }
-fn agent() -> ureq::Agent {
+pub(super) fn agent() -> ureq::Agent {
     let tls = ureq::tls::TlsConfig::builder()
         .unversioned_rustls_crypto_provider(std::sync::Arc::new(rustls_rustcrypto::provider()))
         .build();
@@ -343,7 +343,7 @@ impl Offer {
 mod tests {
     use super::*;
     #[test]
-    fn available_release_starts_automatically_and_failure_backs_off() {
+    fn available_release_starts_automatically_and_failure_does_not_poll() {
         let (tx, rx) = std::sync::mpsc::channel();
         let mut updater = Updater {
             pending: Some(rx),
@@ -362,7 +362,9 @@ mod tests {
         for _ in 0..200 {
             if updater.poll(&ctx, false, Lang::En, None).is_err() {
                 assert!(!updater.downloading());
-                assert!(updater.next > Instant::now());
+                assert!(!updater.check);
+                assert!(!updater.poll(&ctx, false, Lang::En, None).unwrap());
+                assert!(updater.pending.is_none());
                 assert!(updater.version().is_some());
                 return;
             }

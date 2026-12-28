@@ -205,8 +205,23 @@ impl App {
             .height(340.)
             .selected_text(self.t(Language))
             .show_ui(&mut h, |ui| {
+                ui.set_min_width(230.);
+                ui.add(
+                    TextEdit::singleline(&mut self.language_query)
+                        .desired_width(214.)
+                        .hint_text("Language · ISO"),
+                );
+                let filter = self.language_query.trim().to_lowercase();
                 for &lang in Lang::ALL {
-                    ui.selectable_value(&mut self.settings.lang, lang, lang.t(Language));
+                    let name = format!("{}   ·   {}", lang.t(Language), lang.code());
+                    if name.to_lowercase().contains(&filter)
+                        && ui
+                            .selectable_value(&mut self.settings.lang, lang, name)
+                            .clicked()
+                    {
+                        self.language_query.clear();
+                        ui.close();
+                    }
                 }
             });
         h.add_space(8.);

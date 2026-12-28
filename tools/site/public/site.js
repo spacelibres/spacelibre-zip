@@ -7,7 +7,13 @@ const platforms=[
 ];
 const picker=$("#lang"),primary=$("#primary");
 let locale,release,portable=false;
-const matchLanguage=s=>s&&Object.hasOwn(languages,s)?s:/^zh/i.test(s)?(/Hant|HK|TW|MO/i.test(s)?"zh-TW":"zh-CN"):s?.split("-")[0];
+function matchLanguage(tag){
+  if(!tag)return;
+  const s=tag.toLowerCase().replaceAll("_","-");
+  if(/^zh(-|$)/.test(s))return /hans/.test(s)?"zh-CN":/hant|hk|tw|mo/.test(s)?"zh-TW":"zh-CN";
+  const raw=s.split("-")[0],code=({iw:"he",jw:"jv",fil:"tl",in:"id"})[raw]||raw;
+  return Object.keys(languages).find(id=>id.split("-")[0]===code);
+}
 for(const [id,text] of Object.entries(languages)){
   const name=text.split("|")[0];
   picker.add(new Option(name,id));
@@ -15,7 +21,7 @@ for(const [id,text] of Object.entries(languages)){
 function selectLanguage(preferences){
   locale=preferences.map(matchLanguage).find(id=>Object.hasOwn(languages,id))||"en";
   document.documentElement.lang=picker.value=locale;
-  document.documentElement.dir=["ar","fa","he","ur"].includes(locale)?"rtl":"ltr";
+  document.documentElement.dir=["ar","fa","he","ur","yi","ps","sd","ug","bal","ckb"].includes(locale)?"rtl":"ltr";
   const strings=languages[locale].split("|");
   document.querySelectorAll("[data-t]").forEach(el=>el.textContent=strings[el.dataset.t]);
   const guide=guides[locale].split("|");
@@ -33,7 +39,7 @@ function selectLanguage(preferences){
 }
 function render(){
   const t=languages[locale].split("|");
-  $("#langCount").textContent=Object.keys(languages).length;
+  $("#langCount").textContent=new Set(Object.keys(languages).map(s=>s.split("-")[0])).size;
   const ua=navigator.userAgent;
   const os=/Android|iPad|iPhone|CrOS/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?"":/Windows/.test(ua)?"Windows":/Mac/.test(ua)?"macOS":/Linux/.test(ua)?"Linux":"";
   $("#primary span").textContent=t[6];
@@ -145,7 +151,7 @@ function filterFormats(){
   $(".matrix").scrollTop=0;
 }
 async function loadFormats(){
-  const response=await fetch("/formats.tsv?v=013");
+  const response=await fetch("/formats.tsv?v=014");
   if(!response.ok)throw Error("formats");
   const records=(await response.text()).trim().split(/\r?\n/).slice(1).map(line=>line.split("\t"));
   if(!records.length||records.some(row=>row.length!==8))throw Error("formats");
@@ -163,7 +169,8 @@ async function loadFormats(){
       cell.textContent=value==="yes"?"✓":"—";
     }
     row.insertCell().textContent=split==="-"?"—":split.split(",").map(mode=>mode==="ZIP64"?mode:"."+mode).join("  ");
-    return {row,terms:[name,suffix,split].join(" ").toLowerCase()};
+    const aliases=({glb:"vrm draco meshopt obj", "tar.gz":"tgz unitypackage"})[suffix]||"";
+    return {row,terms:[name,suffix,split,aliases].join(" ").toLowerCase()};
   });
   $("#search").oninput=filterFormats;
   filterFormats();

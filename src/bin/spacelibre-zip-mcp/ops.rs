@@ -200,6 +200,18 @@ impl Workspace {
                 "name":f.label, "suffix":f.suffix, "create":f.writable(),
                 "single_file":f.single(), "levels":f.levels(), "split":modes
             });
+            if f.codec == Some("gzip") {
+                row["profile"] = json!({"levels":{"0-8":"Gzip / DEFLATE","9":"Zopfli / DEFLATE (slow)"},"default_level":6});
+            }
+            if f.kind == Kind::Glb {
+                row["profile"] = json!({"container":"GLB 2.0", "external_resources":false,
+                  "extract":["JSON","BIN","embedded images","Draco streams","static triangle OBJ when decodable"],
+                  "max_input_bytes":134217728,"max_triangles":500000,"aliases":["vrm"]});
+            }
+            if f.kind == Kind::ModelZip {
+                row["profile"] =
+                    json!({"container":"ZIP","extract":"members only","semantic_validation":false});
+            }
             if f.kind == Kind::Rpm {
                 row["profile"] = json!({"write_version":"4","write":["cpio","cpio.gz"],
                     "arch":"noarch","signed":false,"scripts":false,"install_root":"/opt/spacelibre-data-<id>/",

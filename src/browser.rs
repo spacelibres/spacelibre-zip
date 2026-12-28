@@ -18,6 +18,7 @@ pub struct View {
     pub catalog: Arc<Catalog>,
     pub selection: HashSet<String>,
     pub protected: bool,
+    viewer: Option<crate::model_view::Viewer>,
     image: Option<crate::archive::optical::Image>,
     pub unavailable: Option<crate::archive::Error>,
     folder: String,
@@ -42,6 +43,11 @@ impl View {
             } else {
                 None
             },
+            viewer: (cat.mesh.is_some()
+                || cat.entries.iter().any(|e| e.name == "scene.json")
+                    && crate::archive::format(&path)
+                        .is_some_and(|f| f.kind == crate::archive::Kind::Glb))
+            .then(crate::model_view::Viewer::default),
             unavailable: None,
             path,
             catalog: Arc::new(cat),
@@ -153,6 +159,27 @@ impl App {
                 true,
             );
         let mut y = y + 58.;
+        if let Some(viewer) = &mut v.viewer {
+            if viewer.show(
+                ui,
+                area(x, y, w, r.bottom() - y),
+                c,
+                v.catalog.mesh.as_ref(),
+                lang.model_labels(),
+            ) {
+                v.selection.clear();
+                if test {
+                    self.request_unpack(None)
+                }
+                if extract
+                    && let Some(folder) = rfd::FileDialog::new().set_title(t(Target)).pick_folder()
+                {
+                    self.request_unpack(Some(folder))
+                }
+                return;
+            }
+            y += 48.;
+        }
         if let Some(image) = v.image {
             use crate::{
                 archive::optical::Image,

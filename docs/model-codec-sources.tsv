@@ -1,0 +1,57 @@
+repository	language	github_spdx	archived	head	snapshot
+3MFConsortium/lib3mf	C	BSD-2-Clause	False	bfb5df00057fae7e306c511fa7c6ff476dfaad28	https://github.com/3MFConsortium/lib3mf/tree/bfb5df00057fae7e306c511fa7c6ff476dfaad28
+AcademySoftwareFoundation/openexr	C	BSD-3-Clause	False	b1dcf0edb6292d51cad3ad0b4554d2f6fe4c28de	https://github.com/AcademySoftwareFoundation/openexr/tree/b1dcf0edb6292d51cad3ad0b4554d2f6fe4c28de
+AcademySoftwareFoundation/openvdb	C++	Apache-2.0	False	d59cb0cbb4cc48a363d21892ed2ff0f216bdc4af	https://github.com/AcademySoftwareFoundation/openvdb/tree/d59cb0cbb4cc48a363d21892ed2ff0f216bdc4af
+alembic/alembic	C++	NOASSERTION	False	2bcc4e59d5ca66c41badad7713786c79dc030d4e	https://github.com/alembic/alembic/tree/2bcc4e59d5ca66c41badad7713786c79dc030d4e
+apache/arrow-rs	Rust	Apache-2.0	False	aa1980e4f29f03b730d1448a38985508e10cfe28	https://github.com/apache/arrow-rs/tree/aa1980e4f29f03b730d1448a38985508e10cfe28
+apache/parquet-format	Thrift	Apache-2.0	False	c71c5eff3c6c9a1ce9352b83693bc589cf299b74	https://github.com/apache/parquet-format/tree/c71c5eff3c6c9a1ce9352b83693bc589cf299b74
+assimp/assimp	C++	NOASSERTION	False	443680bc3b414fe2044114676067eeb1ee177d17	https://github.com/assimp/assimp/tree/443680bc3b414fe2044114676067eeb1ee177d17
+BinomialLLC/basis_universal	C++	Apache-2.0	False	c0a6c16fdc2bc1e0c8478d5834fec88af3550e6a	https://github.com/BinomialLLC/basis_universal/tree/c0a6c16fdc2bc1e0c8478d5834fec88af3550e6a
+BurntSushi/rust-snappy	Rust	BSD-3-Clause	False	29fcab53647bcd8cd1550c06bde0cd42777e5565	https://github.com/BurntSushi/rust-snappy/tree/29fcab53647bcd8cd1550c06bde0cd42777e5565
+CesiumGS/3d-tiles	Batchfile		False	e016c7eff7c252b3eb431306b07d8a2d35810abb	https://github.com/CesiumGS/3d-tiles/tree/e016c7eff7c252b3eb431306b07d8a2d35810abb
+dropbox/divans	Rust	Apache-2.0	False	23459c22f8a63e0a70ef1b968402ae0b3682168f	https://github.com/dropbox/divans/tree/23459c22f8a63e0a70ef1b968402ae0b3682168f
+dropbox/lepton	C++	Apache-2.0	True	f34c7f42d2e0d688239cb880648dc152713c4eae	https://github.com/dropbox/lepton/tree/f34c7f42d2e0d688239cb880648dc152713c4eae
+dropbox/rust-brotli	Rust	BSD-3-Clause	False	013d682bc5b8b80208e27e461c747018d1f59aa3	https://github.com/dropbox/rust-brotli/tree/013d682bc5b8b80208e27e461c747018d1f59aa3
+Esri/i3s-spec		NOASSERTION	False	6cfdef9024ca1abc6c9f3b408ce941abfe287f0e	https://github.com/Esri/i3s-spec/tree/6cfdef9024ca1abc6c9f3b408ce941abfe287f0e
+Filyus/draco-rust	Rust	Apache-2.0	False	933ed95cb6ad6ea0cdda506b1813c2792228ace8	https://github.com/Filyus/draco-rust/tree/933ed95cb6ad6ea0cdda506b1813c2792228ace8
+FreeCAD/FreeCAD	C++	LGPL-2.1	False	11685958c0c2ad879847431a00a62a24e8a2315b	https://github.com/FreeCAD/FreeCAD/tree/11685958c0c2ad879847431a00a62a24e8a2315b
+gildor2/UEViewer	C++	MIT	False	a0bfb468d42be831b126632fd8a0ae6b3614f981	https://github.com/gildor2/UEViewer/tree/a0bfb468d42be831b126632fd8a0ae6b3614f981
+gltf-rs/gltf	Rust	Apache-2.0	False	50d65229477fe5f785c2c90df21eb59c93ea2261	https://github.com/gltf-rs/gltf/tree/50d65229477fe5f785c2c90df21eb59c93ea2261
+google/brotli	TypeScript	MIT	False	eb91887887564007363be8e098a1809bae3967b0	https://github.com/google/brotli/tree/eb91887887564007363be8e098a1809bae3967b0
+google/brunsli	C++	NOASSERTION	False	c18b9625ef045b0b89ebb4439ae2339e2160df71	https://github.com/google/brunsli/tree/c18b9625ef045b0b89ebb4439ae2339e2160df71
+google/draco	C++	Apache-2.0	False	d6c1acf366a9c8745e6f1e96d94c2ddcad279e21	https://github.com/google/draco/tree/d6c1acf366a9c8745e6f1e96d94c2ddcad279e21
+google/guetzli	C++	Apache-2.0	True	214f2bb42abf5a577c079d00add5d6cc470620d3	https://github.com/google/guetzli/tree/214f2bb42abf5a577c079d00add5d6cc470620d3
+google/jpegli	C++	BSD-3-Clause	False	c7d342c25d3587ac0110c915989ad94f414b6c8d	https://github.com/google/jpegli/tree/c7d342c25d3587ac0110c915989ad94f414b6c8d
+google/pik	C++	MIT	True	be30e6e06c10b7830b0d5843b6b25666654033cd	https://github.com/google/pik/tree/be30e6e06c10b7830b0d5843b6b25666654033cd
+google/snappy	C++	NOASSERTION	False	946606459314e55d029c85f9a8c46f8809467f0f	https://github.com/google/snappy/tree/946606459314e55d029c85f9a8c46f8809467f0f
+google/woff2	C++	MIT	False	116d85cea28f27754acda0d0469ff8c0cc92e593	https://github.com/google/woff2/tree/116d85cea28f27754acda0d0469ff8c0cc92e593
+google/wuffs	C	NOASSERTION	False	f2828ab7f9c1df8ae4a0494ca623e69e0d99ef1e	https://github.com/google/wuffs/tree/f2828ab7f9c1df8ae4a0494ca623e69e0d99ef1e
+google/zopfli	C++	Apache-2.0	False	9b5629e1d1e9890661902d5e0265de2e7359865b	https://github.com/google/zopfli/tree/9b5629e1d1e9890661902d5e0265de2e7359865b
+GPUOpen-Tools/compressonator	C++		False	095a143ad8cfbf9ed5afa4ea63c735bfd0fd04dd	https://github.com/GPUOpen-Tools/compressonator/tree/095a143ad8cfbf9ed5afa4ea63c735bfd0fd04dd
+HDFGroup/hdf5	C	NOASSERTION	False	198066bea550049d2dd5c0343c92cbc13b8dbaf6	https://github.com/HDFGroup/hdf5/tree/198066bea550049d2dd5c0343c92cbc13b8dbaf6
+IfcOpenShell/IfcOpenShell	C++	LGPL-3.0	False	2c3c7dd9dbe6d30d534c5a4671620e3cb26bc346	https://github.com/IfcOpenShell/IfcOpenShell/tree/2c3c7dd9dbe6d30d534c5a4671620e3cb26bc346
+ip7z/7zip	C++		False	d3296e39e1f1f92c7b41c0c3848e65640428d42d	https://github.com/ip7z/7zip/tree/d3296e39e1f1f92c7b41c0c3848e65640428d42d
+K0lb3/UnityPy	Python	MIT	False	5ede011be3a9e2613085690995ff529ff2a96e9f	https://github.com/K0lb3/UnityPy/tree/5ede011be3a9e2613085690995ff529ff2a96e9f
+KhronosGroup/glTF	HTML	NOASSERTION	False	748284ce8a88a147e7369ac404963d561a80b44f	https://github.com/KhronosGroup/glTF/tree/748284ce8a88a147e7369ac404963d561a80b44f
+KhronosGroup/glTF-Sample-Assets	TypeScript		False	6927e3f720516e33929f0361d564a2c075f4b3d2	https://github.com/KhronosGroup/glTF-Sample-Assets/tree/6927e3f720516e33929f0361d564a2c075f4b3d2
+KhronosGroup/glTF-Validator	Dart	Apache-2.0	False	40a561dad1bfaee4f1adbcb3d0fb0718fdf6b200	https://github.com/KhronosGroup/glTF-Validator/tree/40a561dad1bfaee4f1adbcb3d0fb0718fdf6b200
+KhronosGroup/KTX-Software	C++	NOASSERTION	False	186a0b4a3a02f4c3606344f83c4e246033799a63	https://github.com/KhronosGroup/KTX-Software/tree/186a0b4a3a02f4c3606344f83c4e246033799a63
+KhronosGroup/OpenCOLLADA	C++		False	6031fa956e1da4bbdd910af3a8f9e924ef0fca7a	https://github.com/KhronosGroup/OpenCOLLADA/tree/6031fa956e1da4bbdd910af3a8f9e924ef0fca7a
+ladislav-zezula/StormLib	C	MIT	False	d60b7e6d3501474f4d92c7b9c752a37e78385f67	https://github.com/ladislav-zezula/StormLib/tree/d60b7e6d3501474f4d92c7b9c752a37e78385f67
+LASzip/LASzip	C++	Apache-2.0	False	6d0e35b903f1207873a88cb2f47954e082b1778c	https://github.com/LASzip/LASzip/tree/6d0e35b903f1207873a88cb2f47954e082b1778c
+Latias94/baozi	Rust	Apache-2.0	False	b601ca12b01b8e352c43c6c640b9a8b27ab15ad1	https://github.com/Latias94/baozi/tree/b601ca12b01b8e352c43c6c640b9a8b27ab15ad1
+laz-rs/laz-rs	Rust	NOASSERTION	False	122946816ccc6eeeb379b8831f80cd537c6ad4a3	https://github.com/laz-rs/laz-rs/tree/122946816ccc6eeeb379b8831f80cd537c6ad4a3
+libarchive/libarchive	C	NOASSERTION	False	2d3a853910193791ca11e71784542603e17f4924	https://github.com/libarchive/libarchive/tree/2d3a853910193791ca11e71784542603e17f4924
+libjxl/libjxl	C++	BSD-3-Clause	False	191cf7e134add38459a460624ddb5fe7a16a176c	https://github.com/libjxl/libjxl/tree/191cf7e134add38459a460624ddb5fe7a16a176c
+MacPaw/XADMaster	C	LGPL-2.1	False	2e41cd0e1f656393faf00c644ec5e296d2c432fd	https://github.com/MacPaw/XADMaster/tree/2e41cd0e1f656393faf00c644ec5e296d2c432fd
+OpenCOLLADA/OpenCOLLADA	C++		False	4b0757f8e74b7ceeb97b65c01d828225711ba7ab	https://github.com/OpenCOLLADA/OpenCOLLADA/tree/4b0757f8e74b7ceeb97b65c01d828225711ba7ab
+openzim/libzim	C++	GPL-2.0	False	b84f15ca3104215fdfc231bfa1149ff356be795c	https://github.com/openzim/libzim/tree/b84f15ca3104215fdfc231bfa1149ff356be795c
+PixarAnimationStudios/OpenUSD	C++	NOASSERTION	False	c90657089762f2031ee24a0f253b545c18c53840	https://github.com/PixarAnimationStudios/OpenUSD/tree/c90657089762f2031ee24a0f253b545c18c53840
+temisu/ancient	C++	BSD-2-Clause	False	6d175ebe5b0472897b7a6a9795a24f9bdb77e3d8	https://github.com/temisu/ancient/tree/6d175ebe5b0472897b7a6a9795a24f9bdb77e3d8
+Unidata/netcdf-c	C	BSD-3-Clause	False	e14cad6669c21a560fad6c2de0eb887932df61ff	https://github.com/Unidata/netcdf-c/tree/e14cad6669c21a560fad6c2de0eb887932df61ff
+Unity-Technologies/UnityCsReference	C#	NOASSERTION	False	0b5e4793185fd48e2c5971e0975df8005981fd96	https://github.com/Unity-Technologies/UnityCsReference/tree/0b5e4793185fd48e2c5971e0975df8005981fd96
+ValveResourceFormat/ValveResourceFormat	C#	MIT	False	afc26b9e3a930fcc58da19726c3484a424e6a983	https://github.com/ValveResourceFormat/ValveResourceFormat/tree/afc26b9e3a930fcc58da19726c3484a424e6a983
+webmproject/libwebp	C	BSD-3-Clause	False	7dbad401961690e1803006f638add386ac38e6c4	https://github.com/webmproject/libwebp/tree/7dbad401961690e1803006f638add386ac38e6c4
+zarr-developers/zarr-specs		CC-BY-4.0	False	4e23adef533123465e7906ada2082ae2ecbdea68	https://github.com/zarr-developers/zarr-specs/tree/4e23adef533123465e7906ada2082ae2ecbdea68
+zeux/meshoptimizer	C++	MIT	False	67a14bf4845963b35b67f857234ab3baf62260d9	https://github.com/zeux/meshoptimizer/tree/67a14bf4845963b35b67f857234ab3baf62260d9
+zopfli-rs/zopfli	Rust	Apache-2.0	False	66a16b8b4d379824cf3e0beb25586b8e2ff7bd31	https://github.com/zopfli-rs/zopfli/tree/66a16b8b4d379824cf3e0beb25586b8e2ff7bd31

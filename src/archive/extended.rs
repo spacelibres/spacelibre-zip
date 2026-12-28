@@ -127,6 +127,7 @@ pub(super) fn visit(
     match fmt.kind {
         Kind::Wim | Kind::Swm | Kind::Esd => wim::visit(file, p, mode)?,
         Kind::Squash | Kind::Cram => images::visit(file, fmt.kind, p, mode)?,
+        Kind::Glb => glb::visit(file, p, mode)?,
         Kind::Xar => xar::visit(file, p, mode)?,
         Kind::Pna => pna::visit(file, p, mode)?,
         Kind::Sit => sit::visit(file, p, mode)?,

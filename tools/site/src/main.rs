@@ -354,9 +354,10 @@ fn site_catalog_and_tour_follow_the_product() {
         .filter_map(|line| line.strip_prefix('\'')?.split_once("':").map(|p| p.0))
         .collect();
     assert_eq!(codes.len(), map.as_object().unwrap().len());
+    assert_eq!(codes.len(), 228);
     for code in codes {
         let text = map[code].as_str().unwrap();
-        assert_eq!(text.split('|').count(), 23, "{code}");
+        assert_eq!(text.split('|').count(), 33, "{code}");
         assert!(text.split('|').all(|s| !s.trim().is_empty()), "{code}");
     }
 }

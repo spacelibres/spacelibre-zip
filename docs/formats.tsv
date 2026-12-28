@@ -1,5 +1,15 @@
 format	suffix	profile	list	test	extract	create	split
 ZIP	zip	archive	yes	yes	yes	yes	001,z01,ZIP64
+GLB 2.0	glb	model	yes	yes	yes	no	-
+3MF	3mf	zip-package	yes	yes	yes	no	-
+KMZ	kmz	zip-package	yes	yes	yes	no	-
+USDZ	usdz	zip-package	yes	yes	yes	no	-
+COLLADA ZAE	zae	zip-package	yes	yes	yes	no	-
+IFCZIP	ifczip	zip-package	yes	yes	yes	no	-
+FreeCAD FCStd	fcstd	zip-package	yes	yes	yes	no	-
+3DXML	3dxml	zip-package	yes	yes	yes	no	-
+3D Tiles 3TZ	3tz	zip-package	yes	yes	yes	no	-
+I3S SLPK	slpk	zip-package	yes	yes	yes	no	-
 7Z	7z	archive	yes	yes	yes	yes	001
 RAR 5	rar	archive	yes	yes	yes	yes	partNN.rar
 TAR	tar	archive	yes	yes	yes	yes	001

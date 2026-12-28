@@ -25,14 +25,33 @@ pub struct Text {
     done: &'static str,
 }
 impl Text {
+    #[cfg(test)]
+    pub fn all(&self) -> [&'static str; 8] {
+        [
+            self.write,
+            self.hybrid,
+            self.data,
+            self.warning,
+            self.empty,
+            self.type_id,
+            self.verify,
+            self.done,
+        ]
+    }
     pub fn new(lang: Lang) -> Self {
-        let mut fields = include_str!("messages.txt")
-            .lines()
-            .find_map(|s| {
-                let (code, rest) = s.split_once('|')?;
-                (code == lang.code()).then(|| rest.split('|'))
-            })
-            .expect("USB translation");
+        let mut fields = if let Some(line) = lang.global() {
+            let mut fields = line.split('\t');
+            fields.nth(Key::ALL.len() - 1);
+            fields
+        } else {
+            include_str!("messages.txt")
+                .lines()
+                .find_map(|s| {
+                    let (code, rest) = s.split_once('|')?;
+                    (code == lang.code()).then(|| rest.split('|'))
+                })
+                .expect("USB translation")
+        };
         let mut next = || fields.next().expect("USB field");
         Self {
             write: next(),

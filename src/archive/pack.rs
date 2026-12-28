@@ -74,6 +74,45 @@ pub(super) fn write(
     password: &str,
     p: &Progress,
 ) -> Result<()> {
+    if fmt.codec == Some("gzip") {
+        let send = |dst: &mut dyn Write| -> Result<()> {
+            if fmt.kind == Kind::Stream {
+                p.copy(&mut File::open(&paths[0])?, dst, entries[0].size)
+            } else {
+                archive_data(dst, fmt.kind, entries, paths, p)
+            }
+        };
+        let mut dest = BufWriter::new(out);
+        match level {
+            9 => {
+                // Keep Zopfli opt-in. Bound each expensive optimization pass
+                // independently of the size of the enclosing TAR or CPIO.
+                let mut encoder = zopfli::GzipEncoder::new(
+                    zopfli::Options::default(),
+                    zopfli::BlockType::Dynamic,
+                    &mut dest,
+                )?;
+                {
+                    let mut blocks = BufWriter::with_capacity(256 << 10, &mut encoder);
+                    send(&mut blocks)?;
+                    blocks.flush()?;
+                }
+                p.check()?;
+                encoder.finish()?;
+            }
+            0..=8 => {
+                let mut encoder = flate2::write::GzEncoder::new(
+                    &mut dest,
+                    flate2::Compression::new(level as u32),
+                );
+                send(&mut encoder)?;
+                encoder.finish()?;
+            }
+            _ => return Err(Error::Unsupported),
+        }
+        dest.flush()?;
+        return Ok(());
+    }
     if let Some(id) = fmt.codec.filter(|id| blocks::handles(id)) {
         return blocks::write(out, id, fmt.kind, entries, paths, p);
     }

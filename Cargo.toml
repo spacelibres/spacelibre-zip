@@ -1,6 +1,6 @@
 [package]
 name = "spacelibre-zip"
-version = "0.1.63"
+version = "0.1.64"
 default-run = "spacelibre-zip"
 edition = "2024"
 license = "MIT"
@@ -8,6 +8,10 @@ repository = "https://github.com/spacelibres/spacelibre-zip"
 description = "A multilingual native desktop archive manager"
 
 [dependencies]
+baozi-core = "=0.4.0"
+baozi-import = { version = "=0.4.0", default-features = false }
+baozi-format-gltf = "=0.4.0"
+baozi-draco = "=0.4.0"
 ed25519-dalek = "=3.0.0"
 ureq = { version = "3.6.1", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
 rustls-rustcrypto = "=0.1.0-pre.0"
@@ -49,6 +53,7 @@ stuffr = { version = "0.31", default-features = false, features = ["legacy", "ar
 dirs = "7"
 eframe = { version = "0.37", default-features = false, features = ["glow", "clipboard", "x11", "wayland"] }
 flate2 = "1"
+zopfli = { version = "=0.8.4", default-features = false, features = ["std", "gzip"] }
 rfd = "0.18"
 rars = { version = "0.13.6", default-features = false, features = ["write", "encryption", "cjk-names"] }
 serde = { version = "1", features = ["derive"] }

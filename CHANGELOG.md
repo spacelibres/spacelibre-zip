@@ -1,5 +1,14 @@
 # 版本记录
 
+## 0.1.64
+
+- Gzip、tar.gz 和 cpio.gz 增加可选的 Zopfli 档（级别 9），以更长的编码时间换取进一步减小文件的机会。默认级别 6。
+- 客户端、安装器和官网覆盖 227 个不同主语言代码，中文提供简体与繁体两套，共 228 套。新增目录采用机器翻译，尚未逐种人工校对。语言菜单可按名称或代码搜索。写盘前请确认备份及目标标识。
+- GLB 2.0 可提取 JSON、BIN、内嵌图片、Draco 数据及可解码的静态三角网格 OBJ。桌面可旋转和缩放预览。增加 9 个 ZIP 模型包的只读入口，含原有的 3MF、KMZ 别名。官网增加 ISO 写盘条件和风险说明。
+- Gzip, tar.gz and cpio.gz offer opt-in Zopfli at level 9. Standard compression remains the default.
+- Desktop, setup and website now cover 227 primary language codes across 228 locales. New translations are machine generated and have not all been manually reviewed.
+- Extract GLB 2.0 resources and supported static triangle geometry, including Draco and EXT_meshopt samples. Rotate and zoom the local geometry preview. Nine ZIP-based model package profiles include two existing aliases. USB imaging remains experimental and destructive.
+
 ## 0.1.63
 
 - 修复从旧版自动升级后缺少 ISO 入口的问题。Windows 和 Linux 安装版首次启动时更新一次桌面入口。保留默认打开方式，便携版不注册菜单。

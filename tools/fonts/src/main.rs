@@ -10,6 +10,7 @@ fn main() {
         "src/ui.rs",
         "src/dialogs.rs",
         "src/browser.rs",
+        "src/usb/messages.txt",
     ]
     .map(Into::into)
     .into_iter()

@@ -18,6 +18,7 @@ mod extraction;
 pub use extraction::OutputStage;
 mod floppy;
 mod formats;
+pub mod glb;
 mod ha;
 mod hyp;
 mod ice;
@@ -179,6 +180,7 @@ pub struct Entry {
 
 #[derive(Debug, Default)]
 pub struct Catalog {
+    pub mesh: Option<glb::Mesh>,
     /// One-based ZPAQ journal transaction used for both listing and extraction.
     pub snapshot: Option<usize>,
     /// ZPAQ transaction timestamps in archive order, YYYYMMDDhhmmss UTC.
@@ -355,7 +357,7 @@ pub fn inspect_snapshot(
         return Err(Error::Unsupported);
     }
     match fmt.kind {
-        Kind::Zip => {
+        Kind::Zip | Kind::ModelZip => {
             let zip = ZipArchive::new(BufReader::new(file))?;
             for i in 0..zip.len() {
                 progress.check()?;
@@ -874,7 +876,7 @@ pub fn unpack(
         return Err(Error::Changed);
     }
     match fmt.kind {
-        Kind::Zip if parallel_zip => {
+        Kind::Zip | Kind::ModelZip if parallel_zip => {
             zip_io::extract(
                 file,
                 &mut pending,
@@ -883,7 +885,7 @@ pub fn unpack(
                 progress,
             )?;
         }
-        Kind::Zip => {
+        Kind::Zip | Kind::ModelZip => {
             let mut zip = ZipArchive::new(BufReader::new(file))?;
             for i in 0..zip.len() {
                 progress.check()?;

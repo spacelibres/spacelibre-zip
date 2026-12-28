@@ -2,6 +2,10 @@
 
 服务采用 [MCP Rust SDK](https://github.com/modelcontextprotocol/rust-sdk) 和 [stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)。桌面和服务共用同一个 Rust 归档引擎。服务不启动桌面窗口，不监听网络端口。客户端会收到条目名称、相对路径、大小等元数据，文件内容不作为工具结果返回。
 
+## 模型与高压缩模式
+
+0.1.64 支持 [GLB 和 ZIP 模型包](model-support.md)。先查询 glb，再查看实际条目。只有目录中存在 geometry.obj 时才能提取解码后的静态几何。MCP 不显示窗口，不请求外部纹理。gz、tar.gz 和 cpio.gz 的 level 9 表示 Zopfli，默认值 6。
+
 ## 接入
 
 [快捷安装版](install.md) 也包含 MCP 和 Skill。桌面自动更新不会重新注册或重启独立的 MCP 进程。使用独立服务时，请保留所注册的程序路径。

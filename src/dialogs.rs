@@ -173,6 +173,33 @@ impl Draft {
         let t = |k| lang.t(k);
         ui.set_width(540.);
         heading(ui, t(Create));
+        let fmt = FORMATS[self.format].standard_dsk(self.standard_dsk);
+        ScrollArea::vertical()
+            .id_salt("archive-options")
+            .max_height((ui.ctx().content_rect().height() - 176.).max(160.))
+            .show(ui, |ui| self.options(ui, c, lang, fmt));
+        ui.add_space(8.);
+        let mut valid = !self.paths.is_empty()
+            && (!self.encrypt || (!self.password.is_empty() && self.password == self.confirm));
+        if valid && fmt.single() && (self.paths.len() != 1 || !self.paths[0].is_file()) {
+            valid = false;
+        }
+        if valid && fmt.flat() && self.paths.iter().any(|p| p.is_dir()) {
+            valid = false;
+            ui.colored_label(c.warning, t(Flat));
+        }
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            let save = ui.add_enabled(valid, primary(c, t(Save))).clicked();
+            if ui.button(t(Cancel)).clicked() {
+                ui.close()
+            }
+            save
+        })
+        .inner
+    }
+    fn options(&mut self, ui: &mut Ui, c: Palette, lang: Lang, fmt: crate::archive::Format) {
+        let t = |k| lang.t(k);
+        ui.set_width(540.);
         ui.horizontal_wrapped(|ui| {
             if ui.button(t(Files)).clicked()
                 && let Some(paths) = rfd::FileDialog::new().pick_files()
@@ -226,8 +253,7 @@ impl Draft {
                     }
                 }
             });
-        let fmt = FORMATS[self.format].standard_dsk(self.standard_dsk);
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(t(Type));
             let title = format!("{}    .{}       ", fmt.label, fmt.suffix);
             let button = ui.add(
@@ -384,7 +410,12 @@ impl Draft {
                     Best
                 };
                 for (i, k) in [Store, Fast, Standard, last].into_iter().enumerate() {
-                    ui.selectable_value(&mut self.level, i, t(k));
+                    let label = if i == 3 && fmt.codec == Some("gzip") {
+                        "Zopfli"
+                    } else {
+                        t(k)
+                    };
+                    ui.selectable_value(&mut self.level, i, label);
                 }
             });
         }
@@ -467,24 +498,6 @@ impl Draft {
                 );
             });
         }
-        ui.add_space(8.);
-        let mut valid = !self.paths.is_empty()
-            && (!self.encrypt || (!self.password.is_empty() && self.password == self.confirm));
-        if valid && fmt.single() && (self.paths.len() != 1 || !self.paths[0].is_file()) {
-            valid = false;
-        }
-        if valid && fmt.flat() && self.paths.iter().any(|p| p.is_dir()) {
-            valid = false;
-            ui.colored_label(c.warning, t(Flat));
-        }
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            let save = ui.add_enabled(valid, primary(c, t(Save))).clicked();
-            if ui.button(t(Cancel)).clicked() {
-                ui.close()
-            }
-            save
-        })
-        .inner
     }
 }
 #[test]

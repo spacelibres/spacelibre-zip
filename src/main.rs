@@ -6,6 +6,7 @@ mod browser;
 mod delivery;
 mod dialogs;
 mod i18n;
+mod model_view;
 mod ui;
 mod usb;
 mod vi;
@@ -133,6 +134,7 @@ struct App {
     settings: Settings,
     show_formats: bool,
     format_query: String,
+    language_query: String,
     colors: Vec<Palette>,
     art: Art,
     view: Option<browser::View>,
@@ -173,6 +175,7 @@ impl App {
             updater: delivery::Updater::new(),
             show_formats: false,
             format_query: String::new(),
+            language_query: String::new(),
             settings,
             colors,
             art: Art::new(ctx, c),

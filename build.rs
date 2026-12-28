@@ -13,11 +13,55 @@ fn main() {
         "assets/horizontal-primary.svg",
         "assets/archive.svg",
         "assets/fonts",
+        "src/locales/global.tsv",
+        "src/i18n.rs",
     ] {
         println!("cargo:rerun-if-changed={file}");
     }
 
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    // One deflate stream per added language. The menu can read names without
+    // decompressing all translations. Preserve enum names in saved settings.
+    let raw = fs::read_to_string("src/locales/global.tsv").unwrap();
+    let mut rows = raw.lines();
+    let header = rows.next().unwrap().split('\t').collect::<Vec<_>>();
+    let source = fs::read_to_string("src/i18n.rs").unwrap();
+    let keys: Vec<_> = source
+        .split_once("strings! {")
+        .unwrap()
+        .1
+        .split_once("\n}")
+        .unwrap()
+        .0
+        .lines()
+        .filter_map(|s| s.trim().split_once(':').map(|x| x.0))
+        .collect();
+    assert_eq!(keys, &header[1..header.len() - 8], "translation key order");
+    let name_column = header.iter().position(|s| *s == "Language").unwrap();
+    let mut global = String::from("global_languages! { key;\n");
+    for line in rows {
+        let fields = line.split('\t').collect::<Vec<_>>();
+        let code = fields[0];
+        assert!(code.chars().all(|c| c.is_ascii_alphabetic() || c == '-'));
+        assert_eq!(fields.len(), header.len(), "{code}");
+        assert!(fields.iter().all(|s| !s.trim().is_empty()));
+        let name = fields[name_column];
+        let mut stream = DeflateEncoder::new(Vec::new(), Compression::best());
+        stream
+            .write_all(line.split_once('\t').unwrap().1.as_bytes())
+            .unwrap();
+        fs::write(
+            out.join(format!("{code}.deflate")),
+            stream.finish().unwrap(),
+        )
+        .unwrap();
+        global.push_str(&format!(
+            "Locale{} => ({code:?},{name:?}),\n",
+            code.replace('-', "").to_ascii_uppercase()
+        ));
+    }
+    global.push('}');
+    fs::write(out.join("languages.rs"), global).unwrap();
     // Pack exactly the same built-in typefaces as epaint's default_fonts,
     // plus the multilingual fallback set. Never depend on external downloads.
     use epaint_default_fonts::{EGUI_ICONS, HACK_REGULAR, UBUNTU_LIGHT};
@@ -51,6 +95,20 @@ fn main() {
         "NotoSansHebrew-Regular.ttf",
         "NotoSansThai-Regular.ttf",
         "CJK-UI.otf",
+        "NotoSansArmenian-Regular.ttf",
+        "NotoSansEthiopic-Regular.ttf",
+        "NotoSansGeorgian-Regular.ttf",
+        "NotoSansGujarati-Regular.ttf",
+        "NotoSansGurmukhi-Regular.ttf",
+        "NotoSansKannada-Regular.ttf",
+        "NotoSansKhmer-Regular.ttf",
+        "NotoSansLao-Regular.ttf",
+        "NotoSansMalayalam-Regular.ttf",
+        "NotoSansMyanmar-Regular.ttf",
+        "NotoSansOriya-Regular.ttf",
+        "NotoSansSinhala-Regular.ttf",
+        "NotoSansTamil-Regular.ttf",
+        "NotoSansTelugu-Regular.ttf",
     ] {
         pack(name, &fs::read(format!("assets/fonts/{name}")).unwrap());
     }

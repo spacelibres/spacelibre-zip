@@ -227,6 +227,53 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
+name = "baozi-core"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "59e8aef442b61d2294a652bb921ecec382ecf39fff13f80f3ac447fc691e5faa"
+dependencies = [
+ "thiserror 2.0.24",
+]
+
+[[package]]
+name = "baozi-draco"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7909d592fa94ec2cae1fe57b0ea039d0a070ff5c2de9fdcfd74cfe68908c3509"
+dependencies = [
+ "baozi-core",
+ "baozi-format-gltf",
+ "baozi-import",
+ "draco-core",
+]
+
+[[package]]
+name = "baozi-format-gltf"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fe003c755cb61e73bee1665d36ebe72a16a451529486125ef9c44e52bb4f274f"
+dependencies = [
+ "baozi-core",
+ "baozi-import",
+ "bytemuck",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "baozi-import"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ae24b3eda6e652fa129fbc71865486c058dbb177ce23ab242ed8f97a1cb710f0"
+dependencies = [
+ "baozi-core",
+ "base64 0.23.1",
+ "fluent-uri",
+ "memchr",
+ "thiserror 2.0.24",
+]
+
+[[package]]
 name = "base16ct"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -395,6 +442,12 @@ dependencies = [
  "byteorder",
  "cipher",
 ]
+
+[[package]]
+name = "borrow-or-share"
+version = "0.2.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dc0b364ead1874514c8c2855ab558056ebfeb775653e7ae45ff72f28f8f3166c"
 
 [[package]]
 name = "brotli"
@@ -1136,6 +1189,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 
 [[package]]
+name = "draco-core"
+version = "2.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f8988cf631934c7cb351b4947a7d41eaca56241ec0670101b517c70aaf071e5c"
+dependencies = [
+ "bytemuck",
+]
+
+[[package]]
 name = "dsk-floppy"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1542,6 +1604,17 @@ name = "float-cmp"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "98de4bbd547a563b716d8dfa9aad1cb19bfab00f4fa09a6a4ed21dbcf44ce9c4"
+
+[[package]]
+name = "fluent-uri"
+version = "0.4.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bc74ac4d8359ae70623506d512209619e5cf8f347124910440dbc221714b328e"
+dependencies = [
+ "borrow-or-share",
+ "ref-cast",
+ "serde",
+]
 
 [[package]]
 name = "foldhash"
@@ -4306,13 +4379,17 @@ dependencies = [
 
 [[package]]
 name = "spacelibre-zip"
-version = "0.1.63"
+version = "0.1.64"
 dependencies = [
  "amiga-lzx",
  "ar",
  "atlas-cramfs",
  "atlas-fs-core",
  "atlas-wim",
+ "baozi-core",
+ "baozi-draco",
+ "baozi-format-gltf",
+ "baozi-import",
  "binhex-rs",
  "bzip3-rs",
  "cab",
@@ -4373,6 +4450,7 @@ dependencies = [
  "windows-sys 0.61.2",
  "winresource",
  "zip",
+ "zopfli",
 ]
 
 [[package]]

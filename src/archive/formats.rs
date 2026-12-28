@@ -4,6 +4,8 @@ use std::path::Path;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Zip,
+    ModelZip,
+    Glb,
     Seven,
     Rar,
     Tar,
@@ -86,7 +88,10 @@ impl Format {
         self
     }
     pub fn writable(self) -> bool {
-        !matches!(self.kind, Kind::SourceRpm | Kind::DosJar)
+        !matches!(
+            self.kind,
+            Kind::SourceRpm | Kind::DosJar | Kind::Glb | Kind::ModelZip
+        )
     }
     pub fn single(self) -> bool {
         matches!(
@@ -122,20 +127,21 @@ impl Format {
         matches!(self.kind, Kind::Zip | Kind::Seven | Kind::Rar)
     }
     pub fn levels(self) -> bool {
-        matches!(
-            self.kind,
-            Kind::Zip
-                | Kind::Seven
-                | Kind::Rar
-                | Kind::Td0
-                | Kind::Dms
-                | Kind::Ace
-                | Kind::Rpm
-                | Kind::Arc
-                | Kind::Zoo
-                | Kind::Lzx
-                | Kind::Ha
-        )
+        self.codec == Some("gzip")
+            || matches!(
+                self.kind,
+                Kind::Zip
+                    | Kind::Seven
+                    | Kind::Rar
+                    | Kind::Td0
+                    | Kind::Dms
+                    | Kind::Ace
+                    | Kind::Rpm
+                    | Kind::Arc
+                    | Kind::Zoo
+                    | Kind::Lzx
+                    | Kind::Ha
+            )
     }
     pub fn matches(self, path: &Path) -> bool {
         path.file_name().and_then(|s| s.to_str()).is_some_and(|s| {
@@ -160,6 +166,16 @@ macro_rules! formats {
 }
 formats! {
     Zip "zip" "ZIP",
+    Glb "glb" "GLB 2.0",
+    ModelZip "3mf" "3MF",
+    ModelZip "kmz" "KMZ",
+    ModelZip "usdz" "USDZ",
+    ModelZip "zae" "COLLADA ZAE",
+    ModelZip "ifczip" "IFCZIP",
+    ModelZip "fcstd" "FreeCAD FCStd",
+    ModelZip "3dxml" "3DXML",
+    ModelZip "3tz" "3D Tiles 3TZ",
+    ModelZip "slpk" "I3S SLPK",
     Seven "7z" "7Z",
     Rar "rar" "RAR 5",
     Tar "tar" "TAR",
@@ -240,7 +256,8 @@ const ALIASES: &[(&str, &[&str])] = &[
     ("tar.bz3", &["tbz3"]),
     ("lzo", &["lzop"]),
     ("bz3", &["bzip3"]),
-    ("tar.gz", &["tgz", "crate"]),
+    ("glb", &["vrm"]),
+    ("tar.gz", &["tgz", "crate", "unitypackage"]),
     ("tar.Z", &["taz"]),
     ("uc2", &["ue2"]),
     ("sq", &["sq2", "qqq"]),
@@ -295,12 +312,10 @@ const ALIASES: &[(&str, &[&str])] = &[
             "vsix",
             "nupkg",
             "whl",
-            "kmz",
             "appx",
             "msix",
             "msixbundle",
             "appxbundle",
-            "3mf",
             "ora",
             "kra",
             "npz",
@@ -450,6 +465,7 @@ pub(super) fn detect(path: &Path, file: &mut std::fs::File) -> super::Result<For
     }
     let sigs: &[(&[u8], &str)] = &[
         (b"PK\x03\x04", "zip"),
+        (b"glTF", "glb"),
         (b"DMS!", "dms"),
         (&[0, 5, 22, 0], "applesingle"),
         (&[0, 22, 5, 0], "applesingle"),

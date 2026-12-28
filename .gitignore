@@ -1,2 +1,4 @@
 /target/
 /tools/release/target/
+/tools/fonts/target/
+/tools/site/target/

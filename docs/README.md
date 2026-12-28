@@ -6,7 +6,8 @@
 
 | 文件 | 回答的问题 | 本次范围 |
 | --- | --- | --- |
-| [formats.tsv](formats.tsv) | 当前桌面应用能执行哪些操作 | 70 个基础格式、32 个组合，含归档、镜像、单文件流和编码。别名不重复计数 |
+| [模型解包](model-support.md) · [格式调研](format-research.md) | GLB、3D 包、Google 项目与待验证格式 | 区分静态几何预览、资源提取和完整格式支持 |
+| [formats.tsv](formats.tsv) | 当前桌面应用能执行哪些操作 | 80 个基础条目（含 9 个 ZIP 模型包入口）、32 个组合，含归档、镜像、单文件流和编码。别名不重复计数 |
 | [codec-sources.tsv](codec-sources.tsv) | 实际使用了哪些压缩、容器和文件系统库 | 47 个 Rust crate，包含不同版本共 54 份源码包。列出项目地址、版本、许可证表达式和 SHA-256 |
 | [github-candidates.tsv](github-candidates.tsv) | 有哪些仓库值得进一步筛选 | GitHub 搜索结果去重后 1,897 个候选，其中主语言为 Rust 的有 1,594 个 |
 

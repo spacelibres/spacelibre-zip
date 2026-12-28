@@ -259,7 +259,7 @@ pub fn fonts(ctx: &Context, lang: crate::Lang) {
     add_fallbacks(&mut fonts, &families);
     // Keep spaces and letters together in one shaping run even without OS fonts.
     if lang.rtl() && !cfg!(windows) {
-        let face = if lang == crate::Lang::He {
+        let face = if matches!(lang.code(), "he" | "yi") {
             "NotoSansHebrew-Regular.ttf"
         } else {
             "NotoSansArabic-Regular.ttf"
@@ -320,25 +320,31 @@ fn bundled_fonts_cover_translations() {
     let mut fonts = base_fonts();
     add_fallbacks(&mut fonts, &[FontFamily::Proportional]);
     ctx.set_fonts(fonts);
-    let _ =
-        ctx.run_ui(Default::default(), |ui| {
-            ui.fonts_mut(|fonts| {
-                let mut missing = std::collections::BTreeSet::new();
-                let font = FontId::proportional(16.);
-                for &lang in Lang::ALL {
-                    for &key in Key::ALL {
-                        for c in lang.t(key).chars().filter(|c| {
-                            !c.is_whitespace() && !matches!(*c, '\u{200c}' | '\u{200d}')
-                        }) {
-                            if !fonts.has_glyph(&font, c) {
-                                missing.insert(c);
-                            }
+    let _ = ctx.run_ui(Default::default(), |ui| {
+        ui.fonts_mut(|fonts| {
+            let mut missing = std::collections::BTreeSet::new();
+            let font = FontId::proportional(16.);
+            for &lang in Lang::ALL {
+                let extra = crate::usb::Text::new(lang);
+                for text in Key::ALL
+                    .iter()
+                    .map(|&k| lang.t(k))
+                    .chain(lang.model_labels())
+                    .chain(extra.all())
+                {
+                    for c in text
+                        .chars()
+                        .filter(|c| !c.is_whitespace() && !matches!(*c, '\u{200c}' | '\u{200d}'))
+                    {
+                        if !fonts.has_glyph(&font, c) {
+                            missing.insert(c);
                         }
                     }
                 }
-                assert!(missing.is_empty(), "{missing:?}");
-            });
+            }
+            assert!(missing.is_empty(), "{missing:?}");
         });
+    });
 }
 
 #[cfg(test)]

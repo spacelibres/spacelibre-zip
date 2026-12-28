@@ -1,26 +1,47 @@
 use crate::archive::Error;
 use serde::{Deserialize, Serialize};
 
-// Each added catalog is an exhaustive match. A missing key fails the build.
+// The original language names are preserved for settings compatibility.
+use std::sync::OnceLock;
 macro_rules! languages {
-    ($arg:ident; $($lang:ident => $code:literal),*) => {
+    ($arg:ident; $($lang:ident => $code:literal),*; $($extra:ident => ($tag:literal,$label:literal),)*) => {
         #[derive(Debug,Clone,Copy,PartialEq,Serialize,Deserialize)]
-        pub enum Lang { Hans,Hant,En,Ja,$($lang,)* }
+        pub enum Lang { Hans,Hant,En,Ja,$($lang,)* $(#[serde(rename=$tag)] $extra,)* }
         impl Lang {
-            pub const ALL: &'static [Self] = &[Self::Hans,Self::Hant,Self::En,Self::Ja,$(Self::$lang,)*];
+            pub const ALL: &'static [Self] = &[Self::Hans,Self::Hant,Self::En,Self::Ja,$(Self::$lang,)* $(Self::$extra,)*];
             pub fn code(self)->&'static str {
-                match self { Self::Hans=>"zh-CN",Self::Hant=>"zh-TW",Self::En=>"en", Self::Ja=>"ja", $(Self::$lang=>$code,)* }
+                match self { Self::Hans=>"zh-CN",Self::Hant=>"zh-TW",Self::En=>"en", Self::Ja=>"ja", $(Self::$lang=>$code,)* $(Self::$extra=>$tag,)* }
+            }
+            pub fn global(self) -> Option<&'static str> {
+                match self {
+                    $(Self::$extra=>{
+                        static DATA:OnceLock<String>=OnceLock::new();
+                        Some(DATA.get_or_init(||unpack_table(include_bytes!(concat!(env!("OUT_DIR"),"/",$tag,".deflate")))))
+                    },)*
+                    _=>None,
+                }
             }
             fn catalog(self, $arg: Key)->Option<&'static str>{
                 Some(match self {
                     Self::Hans|Self::Hant|Self::En|Self::Ja=>return None,
-                    $(Self::$lang=>include!(concat!("locales/", $code, ".rs")),)*
+                    $(Self::$lang=>include!(concat!(env!("CARGO_MANIFEST_DIR"),"/src/locales/", $code, ".rs")),)*
+                    $(Self::$extra if matches!($arg,Key::Language)=>$label,)*
+                    _=>self.global()?.split('\t').nth($arg as usize).expect("validated catalog"),
                 })
             }
         }
     }
 }
-languages! { key;
+fn unpack_table(data: &[u8]) -> String {
+    use std::io::Read;
+    let mut text = String::new();
+    flate2::read::DeflateDecoder::new(data)
+        .read_to_string(&mut text)
+        .expect("embedded translation");
+    text
+}
+macro_rules! global_languages {
+    ($key:ident; $($extra:tt)*)=>{languages! { $key;
     Ko => "ko",
     Es => "es",
     Pt => "pt",
@@ -48,14 +69,16 @@ languages! { key;
     Cs => "cs",
     Fi => "fi",
     Da => "da",
-    Hu => "hu"
+    Hu => "hu"; $($extra)*
+    }}
 }
+include!(concat!(env!("OUT_DIR"), "/languages.rs"));
 macro_rules! strings {
     ($($key:ident: $cn:literal,$tw:literal,$en:literal,$ja:literal;)*) => {
         #[derive(Debug,Clone,Copy)]
         #[allow(dead_code, reason="installer and desktop use different keys in the same catalog")]
         pub enum Key { $($key,)* }
-        #[cfg(test)]
+        #[allow(dead_code)]
         impl Key { pub const ALL: &[Key] = &[$(Self::$key,)*]; }
         impl Lang {
             pub fn t(self, key: Key) -> &'static str {
@@ -188,8 +211,20 @@ strings! {
     Exists:"文件已存在，请换一个名称","檔案已存在，請使用其他名稱","File already exists. Choose another name.","同名のファイルがあります。別の名前を指定してください";
 }
 impl Lang {
+    pub fn model_labels(self) -> [&'static str; 4] {
+        let (_, line) = include_str!("locales/preview.tsv")
+            .lines()
+            .filter_map(|s| s.split_once('\t'))
+            .find(|(code, _)| *code == self.code())
+            .expect("model labels");
+        let mut cells = line.split('\t');
+        std::array::from_fn(|_| cells.next().expect("model label"))
+    }
     pub fn rtl(self) -> bool {
-        matches!(self, Self::Ar | Self::He | Self::Ur | Self::Fa)
+        matches!(
+            self.code(),
+            "ar" | "he" | "fa" | "ur" | "ckb" | "yi" | "ps" | "sd" | "ug" | "bal"
+        )
     }
     pub fn from_tag(tag: &str) -> Option<Self> {
         let normalized = tag
@@ -214,13 +249,15 @@ impl Lang {
                 return Some(if traditional { Self::Hant } else { Self::Hans });
             }
             "iw" => "he",
+            "jw" => "jv",
+            "fil" => "tl",
             "in" => "id",
             other => other,
         };
         Self::ALL
             .iter()
             .copied()
-            .find(|lang| lang.code() == primary)
+            .find(|lang| lang.code().split('-').next() == Some(primary))
     }
 }
 impl Default for Lang {
@@ -295,9 +332,21 @@ mod tests {
         let mut desktop: Vec<_> = Lang::ALL.iter().map(|l| l.code()).collect();
         desktop.sort_unstable();
         assert_eq!(desktop, codes);
-        assert_eq!(Lang::ALL.len(), 32);
+        assert_eq!(Lang::ALL.len(), 228);
+        assert_eq!(
+            desktop
+                .iter()
+                .map(|s| s.split('-').next().unwrap())
+                .collect::<std::collections::BTreeSet<_>>()
+                .len(),
+            227
+        );
         for &lang in Lang::ALL {
             assert_eq!(Lang::from_tag(lang.code()), Some(lang));
+            assert!(lang.model_labels().iter().all(|s| !s.is_empty()));
+            if let Some(data) = lang.global() {
+                assert_eq!(data.split('\t').count(), Key::ALL.len() + 8);
+            }
             assert_eq!(
                 serde_json::from_str::<Lang>(&serde_json::to_string(&lang).unwrap()).unwrap(),
                 lang

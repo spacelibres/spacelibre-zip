@@ -1,5 +1,10 @@
 # 版本记录
 
+## 0.1.63
+
+- 修复从旧版自动升级后缺少 ISO 入口的问题。Windows 和 Linux 安装版首次启动时更新一次桌面入口。保留默认打开方式，便携版不注册菜单。
+- Restore ISO integration after an older updater starts the new app. Windows and Linux installed copies refresh shortcuts once. Portable copies and default file associations are unchanged.
+
 ## 0.1.62
 
 - 打开 ISO 时识别光盘和混合引导结构。保留浏览、选择解压和测试功能。对检测到支持的磁盘引导结构的单文件 ISO，新增实验性的「写入 U 盘」，需要手动选择设备、确认备份并输入目标标识。写入会破坏目标盘原有数据，取消不能撤销。写完回读校验，不保证固件能启动，也不将普通安装光盘转换为 USB 镜像。

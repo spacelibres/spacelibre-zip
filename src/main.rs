@@ -196,6 +196,10 @@ impl App {
             }
             return app;
         }
+        #[cfg(any(windows, target_os = "linux"))]
+        if let Err(e) = delivery::upgrade_shortcuts(app.settings.lang) {
+            app.error = Some(e.into());
+        }
         let explicit = args.peek().is_some_and(|x| x == "--quick-zip");
         if explicit {
             args.next();

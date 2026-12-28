@@ -20,6 +20,40 @@ include!("common.rs");
 pub fn localize_shortcut(lang: Lang) -> io::Result<()> {
     shell::register(&std::env::current_exe()?, lang)
 }
+
+// Updates through 0.1.61 register only the old shortcut set before starting
+// the new binary. Run this migration once per installation, including when a
+// client skips versions. A later user removal must survive normal starts.
+#[cfg(any(windows, target_os = "linux"))]
+fn migrate_iso_entry(
+    base: &Path,
+    exe: &Path,
+    refresh: impl FnOnce() -> io::Result<()>,
+) -> io::Result<()> {
+    let marker = base.join("shell-iso-v1");
+    if marker.try_exists()? {
+        return Ok(());
+    }
+    let _guard = lock(base)?;
+    if marker.try_exists()?
+        || fs::read_to_string(base.join("current"))? != VERSION
+        || executable(base, VERSION).canonicalize()? != exe.canonicalize()?
+    {
+        return Ok(());
+    }
+    refresh()?;
+    fs::File::create_new(marker)?;
+    Ok(())
+}
+
+#[cfg(any(windows, target_os = "linux"))]
+pub fn upgrade_shortcuts(lang: Lang) -> io::Result<()> {
+    if installed() {
+        let exe = std::env::current_exe()?;
+        migrate_iso_entry(&root()?, &exe, || shell::register(&exe, lang))?;
+    }
+    Ok(())
+}
 pub fn installed() -> bool {
     let (Ok(base), Ok(exe)) = (root(), std::env::current_exe()) else {
         return false;

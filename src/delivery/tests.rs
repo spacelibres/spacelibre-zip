@@ -1,5 +1,27 @@
 use super::*;
 
+#[cfg(any(windows, target_os = "linux"))]
+#[test]
+fn previous_updater_shortcuts_migrate_once_only_in_active_installation() {
+    let tmp = tempfile::tempdir().unwrap();
+    let base = tmp.path();
+    let app = executable(base, VERSION);
+    fs::create_dir_all(app.parent().unwrap()).unwrap();
+    fs::write(&app, "installed").unwrap();
+    let portable = base.join("portable");
+    fs::write(&portable, "portable").unwrap();
+    fs::write(base.join("current"), "0.1.61").unwrap();
+    migrate_iso_entry(base, &app, || panic!("inactive version")).unwrap();
+    fs::write(base.join("current"), VERSION).unwrap();
+    migrate_iso_entry(base, &portable, || panic!("portable")).unwrap();
+    assert!(migrate_iso_entry(base, &app, || Err(invalid())).is_err());
+    let iso = base.join("iso-command");
+    migrate_iso_entry(base, &app, || fs::write(&iso, "ISO")).unwrap();
+    assert_eq!(fs::read_to_string(&iso).unwrap(), "ISO");
+    fs::remove_file(&iso).unwrap();
+    migrate_iso_entry(base, &app, || panic!("already migrated")).unwrap();
+}
+
 #[test]
 fn child_process() {
     if let Some(flag) = std::env::var_os("SLZIP_TEST_FLAG") {

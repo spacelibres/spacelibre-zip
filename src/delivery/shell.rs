@@ -158,6 +158,31 @@ pub(crate) mod win {
         Ok(())
     }
 
+    // Ask the shell to expand its stored path. Raw path data may contain short
+    // names or environment variables, and the .lnk encoding is not fixed.
+    fn link_target(shell: &IShellLinkW, link: &Path) -> windows::core::Result<PathBuf> {
+        use std::os::windows::ffi::OsStringExt;
+        let persist: IPersistFile = shell.cast()?;
+        let mut buf = vec![0u16; 32768];
+        unsafe {
+            persist.Load(&HSTRING::from(link.as_os_str()), STGM_READ)?;
+            shell.GetPath(&mut buf, std::ptr::null_mut(), 0)?;
+        }
+        let n = buf.iter().position(|x| *x == 0).unwrap_or(buf.len());
+        Ok(std::ffi::OsString::from_wide(&buf[..n]).into())
+    }
+
+    fn our_link(target: &Path, base: &Path) -> bool {
+        let Some(parent) = target.ancestors().nth(3) else {
+            return false;
+        };
+        let Ok(expected) = base.canonicalize() else {
+            return false;
+        };
+        target.ends_with(r"bin\spacelibre-zip.exe")
+            && parent.canonicalize().is_ok_and(|actual| actual == expected)
+    }
+
     fn shortcut(exe: &Path, link: &Path, owned: Option<&Path>) -> windows::core::Result<()> {
         // Use the Shell Link API. No command interpreter processes user paths.
         unsafe {
@@ -171,12 +196,7 @@ pub(crate) mod win {
                     if !meta.is_file() {
                         return Ok(());
                     }
-                    persist.Load(&HSTRING::from(link.as_os_str()), STGM_READ)?;
-                    let mut buf = vec![0u16; 32768];
-                    shell.GetPath(&mut buf, std::ptr::null_mut(), SLGP_RAWPATH.0 as u32)?;
-                    let n = buf.iter().position(|x| *x == 0).unwrap_or(buf.len());
-                    let target = PathBuf::from(String::from_utf16_lossy(&buf[..n]));
-                    if !target.starts_with(base) || !target.ends_with(r"bin\spacelibre-zip.exe") {
+                    if !our_link(&link_target(&shell, link)?, base) {
                         return Ok(());
                     }
                     shell.SetArguments(windows::core::w!(""))?;
@@ -233,18 +253,18 @@ pub(crate) mod win {
         let ours = dir.path().join("SpaceLibre ZIP.lnk");
         shortcut(&old, &ours, Some(&base)).unwrap();
         shortcut(&new, &ours, Some(&base)).unwrap();
-        let expected = new
-            .to_str()
-            .unwrap()
-            .encode_utf16()
-            .flat_map(u16::to_le_bytes)
-            .collect::<Vec<_>>();
-        assert!(
-            fs::read(&ours)
-                .unwrap()
-                .windows(expected.len())
-                .any(|w| w == expected)
-        );
+        assert!(our_link(&new, &dir.path().join("INSTALLED")));
+        assert!(!our_link(&new, dir.path()));
+        let target = unsafe {
+            CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok().unwrap();
+            let shell: IShellLinkW =
+                CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER).unwrap();
+            let result = link_target(&shell, &ours);
+            drop(shell);
+            CoUninitialize();
+            result.unwrap()
+        };
+        assert_eq!(target.canonicalize().unwrap(), new.canonicalize().unwrap());
         let test = CURRENT_USER.create(&key).unwrap();
         let previous = test.create(r"Software\Classes\.zip").unwrap();
         previous.set_string("", "Other.App").unwrap();

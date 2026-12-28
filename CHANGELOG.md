@@ -1,5 +1,11 @@
 # 版本记录
 
+## 0.1.65
+
+- 安装时创建桌面快捷方式，旧版升级后补齐，已删除的桌面快捷方式不会在每次启动时重建。
+- 支持的文件类型使用 SpaceLibre ZIP 的打开命令和品牌图标。Windows 注册 176 个扩展名，点击「支持的格式 → 默认应用」进入系统确认。Linux 安装器提供默认应用选择。macOS 在 Finder 中通过「打开方式」更改默认应用。
+- Setup adds a desktop shortcut and advertises supported file types with the SpaceLibre ZIP icon. Existing installations migrate on upgrade. Windows requires confirmation in Default apps. Linux Setup offers XDG defaults. On macOS use Finder’s Open With menu.
+
 ## 0.1.64
 
 - Gzip、tar.gz 和 cpio.gz 增加可选的 Zopfli 档（级别 9），以更长的编码时间换取进一步减小文件的机会。默认级别 6。

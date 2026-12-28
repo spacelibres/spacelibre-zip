@@ -176,7 +176,7 @@ impl Package {
             let plist = Path::new(BIN_DIR).parent().unwrap().join("Info.plist");
             fs::write(
                 tmp.path().join(&plist),
-                include_str!("Info.plist").replace("@VERSION@", &self.version),
+                shell::plist(&self.version),
             )?;
             files.push(plist);
         }

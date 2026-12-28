@@ -1,6 +1,6 @@
 [package]
 name = "spacelibre-zip"
-version = "0.1.64"
+version = "0.1.65"
 default-run = "spacelibre-zip"
 edition = "2024"
 license = "MIT"
@@ -139,6 +139,8 @@ rustix = { version = "1.1.7", features = ["fs"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 core-foundation-sys = "0.8"
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSAppleEventManager", "NSAppleEventDescriptor", "NSURL", "NSString", "NSObject"] }
 
 [target.'cfg(windows)'.dependencies]
 memmap2 = "0.9.12"

@@ -211,6 +211,16 @@ strings! {
     Exists:"文件已存在，请换一个名称","檔案已存在，請使用其他名稱","File already exists. Choose another name.","同名のファイルがあります。別の名前を指定してください";
 }
 impl Lang {
+    #[allow(dead_code)] // Setup on all platforms, plus Windows desktop settings.
+    pub fn shell_labels(self) -> [&'static str; 4] {
+        let (_, line) = include_str!("locales/shell.tsv")
+            .lines()
+            .filter_map(|s| s.split_once('\t'))
+            .find(|(code, _)| *code == self.code())
+            .expect("shell labels");
+        let mut cells = line.split('\t');
+        std::array::from_fn(|_| cells.next().expect("shell label"))
+    }
     pub fn model_labels(self) -> [&'static str; 4] {
         let (_, line) = include_str!("locales/preview.tsv")
             .lines()
@@ -344,6 +354,7 @@ mod tests {
         for &lang in Lang::ALL {
             assert_eq!(Lang::from_tag(lang.code()), Some(lang));
             assert!(lang.model_labels().iter().all(|s| !s.is_empty()));
+            assert!(lang.shell_labels().iter().all(|s| !s.trim().is_empty()));
             if let Some(data) = lang.global() {
                 assert_eq!(data.split('\t').count(), Key::ALL.len() + 8);
             }

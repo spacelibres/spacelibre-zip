@@ -99,7 +99,19 @@ impl App {
                 heading(ui, t(Formats));
                 format_grid(ui, c, lang, None, &mut self.format_query);
                 ui.add_space(6.);
-                ui.add(primary(c, t(Ok))).clicked()
+                ui.horizontal_wrapped(|ui| {
+                    let close = ui.add(primary(c, t(Ok))).clicked();
+                    #[cfg(windows)]
+                    if self.updater.is_some()
+                        && ui.button(lang.shell_labels()[0]).clicked()
+                        && let Err(e) = crate::delivery::default_apps()
+                    {
+                        self.error = Some(e.into());
+                        return true;
+                    }
+                    close
+                })
+                .inner
             });
             if result.inner || result.should_close() {
                 self.show_formats = false;

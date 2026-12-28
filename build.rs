@@ -141,6 +141,29 @@ fn main() {
     }
     table.push(']');
     fs::write(out.join("art.rs"), table).unwrap();
+    let palettes: serde_json::Value =
+        serde_json::from_str(include_str!("assets/palette-tokens.json")).unwrap();
+    let svg = resolve(MARK, &palettes[0]["colors"]);
+    fs::write(out.join("desktop.svg"), &svg).unwrap();
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+        let mut icns = b"icns\0\0\0\0".to_vec();
+        for (tag, width) in [
+            (b"icp4", 16),
+            (b"icp5", 32),
+            (b"icp6", 64),
+            (b"ic07", 128),
+            (b"ic08", 256),
+            (b"ic09", 512),
+        ] {
+            let png = raster(&svg, width).encode_png().unwrap();
+            icns.extend_from_slice(tag);
+            icns.extend_from_slice(&(png.len() as u32 + 8).to_be_bytes());
+            icns.extend_from_slice(&png);
+        }
+        let size = icns.len() as u32;
+        icns[4..8].copy_from_slice(&size.to_be_bytes());
+        fs::write(out.join("desktop.icns"), icns).unwrap();
+    }
     #[cfg(windows)]
     windows_icon();
 }

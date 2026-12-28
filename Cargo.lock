@@ -4379,7 +4379,7 @@ dependencies = [
 
 [[package]]
 name = "spacelibre-zip"
-version = "0.1.64"
+version = "0.1.65"
 dependencies = [
  "amiga-lzx",
  "ar",
@@ -4418,6 +4418,8 @@ dependencies = [
  "md-5",
  "memmap2",
  "ms-compress",
+ "objc2 0.6.5",
+ "objc2-foundation 0.3.2",
  "oxiarc-lzhuf",
  "percent-encoding",
  "rars 0.13.6",

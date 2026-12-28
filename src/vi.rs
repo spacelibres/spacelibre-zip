@@ -330,6 +330,7 @@ fn bundled_fonts_cover_translations() {
                     .iter()
                     .map(|&k| lang.t(k))
                     .chain(lang.model_labels())
+                    .chain([lang.shell_labels()[0]])
                     .chain(extra.all())
                 {
                     for c in text

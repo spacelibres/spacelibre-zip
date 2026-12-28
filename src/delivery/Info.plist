@@ -7,5 +7,14 @@
 <key>CFBundleShortVersionString</key><string>@VERSION@</string>
 <key>CFBundleVersion</key><string>@VERSION@</string>
 <key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleIconFile</key><string>SpaceLibre.icns</string>
+<key>CFBundleDocumentTypes</key>
+<array><dict>
+<key>CFBundleTypeName</key><string>SpaceLibre ZIP</string>
+<key>CFBundleTypeRole</key><string>Viewer</string>
+<key>CFBundleTypeIconFile</key><string>SpaceLibre.icns</string>
+<key>LSHandlerRank</key><string>Default</string>
+<key>CFBundleTypeExtensions</key><array><!-- extensions --></array>
+</dict></array>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>

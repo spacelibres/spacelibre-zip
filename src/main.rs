@@ -5,6 +5,8 @@ mod artwork;
 mod browser;
 mod delivery;
 mod dialogs;
+#[cfg(target_os = "macos")]
+mod finder;
 mod i18n;
 mod model_view;
 mod ui;
@@ -199,7 +201,6 @@ impl App {
             }
             return app;
         }
-        #[cfg(any(windows, target_os = "linux"))]
         if let Err(e) = delivery::upgrade_shortcuts(app.settings.lang) {
             app.error = Some(e.into());
         }
@@ -559,6 +560,10 @@ impl eframe::App for App {
                     .collect()
             }));
             if self.draft.is_none() {
+                #[cfg(target_os = "macos")]
+                if self.job.is_none() {
+                    self.drop_paths(finder::take(&ctx));
+                }
                 if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::O)) {
                     self.open()
                 }
@@ -592,6 +597,8 @@ fn main() -> eframe::Result {
             .with_drag_and_drop(true),
         ..Default::default()
     };
+    #[cfg(target_os = "macos")]
+    let _documents = finder::listen();
     eframe::run_native(
         "spacelibre ZIP",
         options,

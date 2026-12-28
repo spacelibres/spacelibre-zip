@@ -21,16 +21,19 @@ pub fn localize_shortcut(lang: Lang) -> io::Result<()> {
     shell::register(&std::env::current_exe()?, lang)
 }
 
-// Updates through 0.1.61 register only the old shortcut set before starting
-// the new binary. Run this migration once per installation, including when a
-// client skips versions. A later user removal must survive normal starts.
-#[cfg(any(windows, target_os = "linux"))]
-fn migrate_iso_entry(
+#[cfg(windows)]
+pub fn default_apps() -> io::Result<()> {
+    shell::win::defaults()
+}
+
+// An older updater registers its own set of extensions before launching us.
+// Refresh once from the new executable, including skipped versions.
+fn migrate_shell(
     base: &Path,
     exe: &Path,
     refresh: impl FnOnce() -> io::Result<()>,
 ) -> io::Result<()> {
-    let marker = base.join("shell-iso-v1");
+    let marker = base.join(format!("shell-files-{VERSION}"));
     if marker.try_exists()? {
         return Ok(());
     }
@@ -46,11 +49,10 @@ fn migrate_iso_entry(
     Ok(())
 }
 
-#[cfg(any(windows, target_os = "linux"))]
 pub fn upgrade_shortcuts(lang: Lang) -> io::Result<()> {
     if installed() {
         let exe = std::env::current_exe()?;
-        migrate_iso_entry(&root()?, &exe, || shell::register(&exe, lang))?;
+        migrate_shell(&root()?, &exe, || shell::register(&exe, lang))?;
     }
     Ok(())
 }

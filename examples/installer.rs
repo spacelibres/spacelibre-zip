@@ -18,12 +18,35 @@ pub fn install(lang: Lang) -> io::Result<bool> {
     let package = setup::read()?.ok_or_else(invalid)?;
     if rfd::MessageDialog::new()
         .set_title(format!("SpaceLibre ZIP {VERSION}"))
-        .set_description(lang.t(Key::Install))
+        .set_description({
+            let labels = lang.shell_labels();
+            let mut prompt = format!("{}\n\n{}", lang.t(Key::Install), labels[1]);
+            if cfg!(windows) {
+                prompt.push('\n');
+                prompt.push_str(labels[2]);
+            }
+            prompt
+        })
         .set_buttons(rfd::MessageButtons::OkCancel)
         .show()
         == rfd::MessageDialogResult::Ok
     {
         package.stage(&root()?)?.launch(lang, None)?;
+        #[cfg(windows)]
+        let _ = shell::win::defaults();
+        #[cfg(target_os = "linux")]
+        if rfd::MessageDialog::new()
+            .set_title(format!("SpaceLibre ZIP · {}", lang.shell_labels()[0]))
+            .set_description(format!(
+                "{}\n\nZIP · 7Z · RAR · ISO · GLB · DOCX · XLSX · APK · DEB · RPM …",
+                lang.shell_labels()[3]
+            ))
+            .set_buttons(rfd::MessageButtons::YesNo)
+            .show()
+            == rfd::MessageDialogResult::Yes
+        {
+            shell::mime::set_defaults()?;
+        }
     }
     Ok(true)
 }

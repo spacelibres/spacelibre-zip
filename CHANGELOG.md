@@ -1,5 +1,10 @@
 # 版本记录
 
+## 0.1.68
+
+- 修复发布后清理打包暂存目录时报错的问题。发布工具与临时下载使用同一 Cargo 工作目录，上传后检查暂存目录已移除。
+- Release packaging now stages downloads inside the release tool’s Cargo target directory so cleanup can validate and remove the staging area after upload.
+
 ## 0.1.67
 
 - 增加 Rust 构建入口 `cargo latest verify`。同一轮测试和编译共用临时目录，任务结束后自动清理。构建失败时保留上次成功的桌面程序与 MCP。

@@ -138,6 +138,11 @@ jobs:
     needs: build
     if: github.repository == 'spacelibres/spacelibre-zip' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # The release tool stages packages under ./target. Let Cargo create and
+    # own that directory before staging so cargo clean can validate it.
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      CARGO_BUILD_BUILD_DIR: ${{ github.workspace }}/target
     permissions:
       contents: write
       actions: read
@@ -158,5 +163,7 @@ jobs:
       - name: Clean release staging and compiler outputs
         if: always() && runner.environment == 'github-hosted' && hashFiles('Cargo.toml') != ''
         run: |
-          cargo clean --offline --manifest-path tools/release/Cargo.toml --target-dir "$GITHUB_WORKSPACE/tools/release/target"
-          cargo clean --offline --target-dir "$GITHUB_WORKSPACE/target"
+          if [ -d "$GITHUB_WORKSPACE/target" ]; then
+            cargo clean --offline --manifest-path tools/release/Cargo.toml --target-dir "$GITHUB_WORKSPACE/target"
+            test ! -e "$GITHUB_WORKSPACE/target/releases"
+          fi

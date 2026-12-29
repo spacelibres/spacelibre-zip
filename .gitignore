@@ -1,4 +1,7 @@
 /target/
+/tools/build/target/
 /tools/release/target/
+/.cargo/local.toml
+/.cargo/local-build/
 /tools/fonts/target/
 /tools/site/target/

@@ -1,5 +1,11 @@
 # 版本记录
 
+## 0.1.67
+
+- 增加 Rust 构建入口 `cargo latest verify`。同一轮测试和编译共用临时目录，任务结束后自动清理。构建失败时保留上次成功的桌面程序与 MCP。
+- 三平台构建及发布任务结束后清理工作目录。正式发布的安装包、增量补丁和签名保留原有下载地址。
+- The new Rust build command keeps the latest successful desktop and MCP pair and removes its temporary build files. CI cleans its workspace after upload or failure. Published downloads are unchanged.
+
 ## 0.1.66
 
 - 关联文件换用首页的蓝色拉链文件夹图标。应用和桌面快捷方式保留原来的标志。更新沿用现有的默认应用选择。

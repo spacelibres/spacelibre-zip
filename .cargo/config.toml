@@ -1,0 +1,8 @@
+# Optional machine settings stay outside version control.
+include = [{ path = "local.toml", optional = true }]
+
+[alias]
+latest = ["run", "--quiet", "--locked", "--release", "--manifest-path", "tools/build/Cargo.toml", "--"]
+
+[build]
+incremental = false

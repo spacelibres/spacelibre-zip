@@ -30,6 +30,10 @@ jobs:
         run: rustup update stable --no-self-update
       - name: Check formatting
         run: cargo +stable fmt --check
+      - name: Verify build retention
+        run: |
+          cargo +stable fmt --manifest-path tools/build/Cargo.toml --check
+          cargo +stable test --locked --manifest-path tools/build/Cargo.toml
       - name: Test
         run: cargo +stable test --locked --release
       - name: Verify image and volume exchange with system tools
@@ -122,6 +126,13 @@ jobs:
             target/compact/LZMS-NOTICE.md
             target/compact/LGPL-2.1.txt
           if-no-files-found: error
+          retention-days: 1
+      - name: Clean temporary compiler outputs after upload or failure
+        if: always() && runner.environment == 'github-hosted' && hashFiles('Cargo.toml') != ''
+        shell: bash
+        run: |
+          cargo +stable clean --offline --manifest-path tools/build/Cargo.toml --target-dir "$GITHUB_WORKSPACE/tools/build/target"
+          cargo +stable clean --offline --target-dir "$GITHUB_WORKSPACE/target"
 
   release:
     needs: build
@@ -144,3 +155,8 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           cargo run --release --locked --manifest-path tools/release/Cargo.toml -- "$GITHUB_RUN_ID" --publish
+      - name: Clean release staging and compiler outputs
+        if: always() && runner.environment == 'github-hosted' && hashFiles('Cargo.toml') != ''
+        run: |
+          cargo clean --offline --manifest-path tools/release/Cargo.toml --target-dir "$GITHUB_WORKSPACE/tools/release/target"
+          cargo clean --offline --target-dir "$GITHUB_WORKSPACE/target"
